@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="760" viewBox="0 0 1440 760" role="img" aria-labelledby="title desc">
+  <title id="title">Shor算法的三个主要环节</title>
+  <desc id="desc">先用经典计算选择底数并检查最大公约数，再由量子电路寻找模幂周期，最后用经典计算和最大公约数提取因数。</desc>
+  <rect width="1440" height="760" rx="28" fill="#f7f9fc"/>
+  <text x="72" y="82" fill="#172b4d" font-size="38" font-weight="700" font-family="PingFang SC,Microsoft YaHei,sans-serif">Shor 算法：把整数分解转化为周期寻找</text>
+  <text x="72" y="132" fill="#53657d" font-size="23" font-family="PingFang SC,Microsoft YaHei,sans-serif">量子计算负责最关键的周期寻找，前后的数论计算仍由经典计算机完成</text>
+  <g font-family="PingFang SC,Microsoft YaHei,sans-serif">
+    <rect x="58" y="184" width="378" height="438" rx="24" fill="#eaf2ff" stroke="#8bb5f4" stroke-width="2"/>
+    <rect x="58" y="184" width="378" height="66" rx="24" fill="#2463b7"/>
+    <text x="247" y="226" fill="#ffffff" text-anchor="middle" font-size="25" font-weight="700">① 经典准备</text>
+    <text x="94" y="300" fill="#172b4d" font-size="25" font-weight="700">输入要分解的 N</text>
+    <text x="94" y="350" fill="#344a66" font-size="22">选择一个整数 a</text>
+    <text x="94" y="402" fill="#344a66" font-size="22">计算 gcd(a, N)</text>
+    <rect x="90" y="432" width="312" height="72" rx="14" fill="#ffffff"/>
+    <text x="246" y="462" fill="#1d63c5" text-anchor="middle" font-size="19" font-weight="700">如果 gcd 大于 1</text>
+    <text x="246" y="488" fill="#344a66" text-anchor="middle" font-size="18">已经找到因数</text>
+    <text x="94" y="554" fill="#344a66" font-size="20">若互质，进入周期寻找</text>
+
+    <rect x="531" y="184" width="378" height="438" rx="24" fill="#f2edff" stroke="#b99ae9" stroke-width="2"/>
+    <rect x="531" y="184" width="378" height="66" rx="24" fill="#7650b5"/>
+    <text x="720" y="226" fill="#ffffff" text-anchor="middle" font-size="25" font-weight="700">② 量子周期寻找</text>
+    <text x="567" y="300" fill="#172b4d" font-size="24" font-weight="700">编码模幂运算</text>
+    <text x="567" y="350" fill="#344a66" font-size="21">利用量子叠加和可逆计算</text>
+    <text x="567" y="402" fill="#172b4d" font-size="24" font-weight="700">量子傅里叶变换</text>
+    <text x="567" y="452" fill="#344a66" font-size="21">把周期结构转成测量特征</text>
+    <rect x="563" y="486" width="312" height="72" rx="14" fill="#ffffff"/>
+    <text x="719" y="516" fill="#7650b5" text-anchor="middle" font-size="20" font-weight="700">测量并恢复周期 r</text>
+    <text x="719" y="542" fill="#344a66" text-anchor="middle" font-size="18">必要时重复运行</text>
+
+    <rect x="1004" y="184" width="378" height="438" rx="24" fill="#eaf7f0" stroke="#83c9a1" stroke-width="2"/>
+    <rect x="1004" y="184" width="378" height="66" rx="24" fill="#16834b"/>
+    <text x="1193" y="226" fill="#ffffff" text-anchor="middle" font-size="25" font-weight="700">③ 经典提取因数</text>
+    <text x="1040" y="300" fill="#172b4d" font-size="23" font-weight="700">检查 r 是否为偶数</text>
+    <text x="1040" y="350" fill="#344a66" font-size="21">计算 x = aʳ⁄² mod N</text>
+    <text x="1040" y="402" fill="#344a66" font-size="21">求 gcd(x − 1, N)</text>
+    <text x="1040" y="446" fill="#344a66" font-size="21">求 gcd(x + 1, N)</text>
+    <rect x="1036" y="486" width="312" height="72" rx="14" fill="#ffffff"/>
+    <text x="1192" y="516" fill="#16834b" text-anchor="middle" font-size="20" font-weight="700">得到非平凡因数</text>
+    <text x="1192" y="542" fill="#344a66" text-anchor="middle" font-size="18">例如 N = p × q</text>
+  </g>
+  <path d="M 444 402 L 515 402" stroke="#71839b" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 502 390 L 516 402 L 502 414" fill="none" stroke="#71839b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 917 402 L 988 402" stroke="#71839b" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 975 390 L 989 402 L 975 414" fill="none" stroke="#71839b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="58" y="660" width="1324" height="58" rx="16" fill="#17365f"/>
+  <text x="720" y="698" text-anchor="middle" fill="#ffffff" font-size="23" font-weight="700" font-family="PingFang SC,Microsoft YaHei,sans-serif">量子计算的关键任务：高效寻找周期 r；最大公约数等步骤仍可由经典计算完成</text>
+</svg>

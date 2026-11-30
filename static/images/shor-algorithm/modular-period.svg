@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="650" viewBox="0 0 1440 650" role="img" aria-labelledby="title desc">
+  <title id="title">模15下2的幂次余数周期</title>
+  <desc id="desc">从2的零次幂到七次幂，对15取余，结果依次为1、2、4、8并重复，周期为4。</desc>
+  <rect width="1440" height="650" rx="28" fill="#f7f9fc"/>
+  <text x="72" y="82" fill="#172b4d" font-size="38" font-weight="700" font-family="PingFang SC,Microsoft YaHei,sans-serif">余数不是一直变大，而是在一个有限范围内循环</text>
+  <text x="72" y="132" fill="#53657d" font-size="23" font-family="PingFang SC,Microsoft YaHei,sans-serif">计算 2ᵏ mod 15：每次先求 2 的 k 次幂，再除以 15，只保留余数</text>
+  <g font-family="PingFang SC,Microsoft YaHei,sans-serif">
+    <g transform="translate(72 180)">
+      <rect width="292" height="154" rx="20" fill="#eaf2ff" stroke="#8bb5f4" stroke-width="2"/>
+      <text x="26" y="38" fill="#49627f" font-size="20">指数 k = 0</text>
+      <text x="26" y="82" fill="#172b4d" font-size="28" font-weight="600">2⁰ = 1</text>
+      <text x="26" y="126" fill="#1d63c5" font-size="24" font-weight="700">余数：1</text>
+    </g>
+    <g transform="translate(414 180)">
+      <rect width="292" height="154" rx="20" fill="#eaf7f0" stroke="#83c9a1" stroke-width="2"/>
+      <text x="26" y="38" fill="#49627f" font-size="20">指数 k = 1</text>
+      <text x="26" y="82" fill="#172b4d" font-size="28" font-weight="600">2¹ = 2</text>
+      <text x="26" y="126" fill="#16834b" font-size="24" font-weight="700">余数：2</text>
+    </g>
+    <g transform="translate(756 180)">
+      <rect width="292" height="154" rx="20" fill="#fff5e8" stroke="#e8b86c" stroke-width="2"/>
+      <text x="26" y="38" fill="#49627f" font-size="20">指数 k = 2</text>
+      <text x="26" y="82" fill="#172b4d" font-size="28" font-weight="600">2² = 4</text>
+      <text x="26" y="126" fill="#a96512" font-size="24" font-weight="700">余数：4</text>
+    </g>
+    <g transform="translate(1098 180)">
+      <rect width="270" height="154" rx="20" fill="#f4edff" stroke="#b99ae9" stroke-width="2"/>
+      <text x="26" y="38" fill="#49627f" font-size="20">指数 k = 3</text>
+      <text x="26" y="82" fill="#172b4d" font-size="28" font-weight="600">2³ = 8</text>
+      <text x="26" y="126" fill="#7650b5" font-size="24" font-weight="700">余数：8</text>
+    </g>
+    <g transform="translate(72 374)">
+      <rect width="292" height="154" rx="20" fill="#eaf2ff" stroke="#8bb5f4" stroke-width="2"/>
+      <text x="26" y="38" fill="#49627f" font-size="20">指数 k = 4</text>
+      <text x="26" y="82" fill="#172b4d" font-size="28" font-weight="600">2⁴ = 16</text>
+      <text x="26" y="126" fill="#1d63c5" font-size="24" font-weight="700">余数：1</text>
+    </g>
+    <g transform="translate(414 374)">
+      <rect width="292" height="154" rx="20" fill="#eaf7f0" stroke="#83c9a1" stroke-width="2"/>
+      <text x="26" y="38" fill="#49627f" font-size="20">指数 k = 5</text>
+      <text x="26" y="82" fill="#172b4d" font-size="28" font-weight="600">2⁵ = 32</text>
+      <text x="26" y="126" fill="#16834b" font-size="24" font-weight="700">余数：2</text>
+    </g>
+    <g transform="translate(756 374)">
+      <rect width="292" height="154" rx="20" fill="#fff5e8" stroke="#e8b86c" stroke-width="2"/>
+      <text x="26" y="38" fill="#49627f" font-size="20">指数 k = 6</text>
+      <text x="26" y="82" fill="#172b4d" font-size="28" font-weight="600">2⁶ = 64</text>
+      <text x="26" y="126" fill="#a96512" font-size="24" font-weight="700">余数：4</text>
+    </g>
+    <g transform="translate(1098 374)">
+      <rect width="270" height="154" rx="20" fill="#f4edff" stroke="#b99ae9" stroke-width="2"/>
+      <text x="26" y="38" fill="#49627f" font-size="20">指数 k = 7</text>
+      <text x="26" y="82" fill="#172b4d" font-size="28" font-weight="600">2⁷ = 128</text>
+      <text x="26" y="126" fill="#7650b5" font-size="24" font-weight="700">余数：8</text>
+    </g>
+  </g>
+  <path d="M 1230 346 C 1230 356 210 356 210 366" fill="none" stroke="#71839b" stroke-width="3" stroke-dasharray="9 9"/>
+  <path d="M 201 356 L 210 368 L 219 356" fill="none" stroke="#71839b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="72" y="562" width="1296" height="58" rx="16" fill="#17365f"/>
+  <text x="720" y="600" text-anchor="middle" fill="#ffffff" font-size="25" font-weight="700" font-family="PingFang SC,Microsoft YaHei,sans-serif">1 → 2 → 4 → 8 → 1 …… 最小周期 r = 4</text>
+</svg>
