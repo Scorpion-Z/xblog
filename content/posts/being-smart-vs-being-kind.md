@@ -23,4 +23,3 @@ summary: "聪明让人容易看出问题，善意让别人愿意把真实的问�
 
 下次听到一个不成熟的想法，我想先问一句：**“你为什么会这么想？”**
 
-资料：[《花了 20 年才理解 being smart vs being kind》](https://pmthinking.notion.site/20-being-smart-vs-being-kind-2b42f8e86e15803c9cbad54c87ce88b8)，其中注明英文原文作者为 Visakan Veerasamy。

@@ -252,15 +252,4 @@ worse_query 的技术原理有些绕，但它说明的问题并不复杂：**一
 
 当文件路径能够转向其他地方，而授权检查没有充分跟上时，原本彼此隔离的应用数据就可能暴露。
 
-## 参考资料
-
-1. forcequitOS：[worse_query 原始项目](https://github.com/forcequitOS/worse_query)
-2. forcequitOS：[worse_query.m 核心源码](https://github.com/forcequitOS/worse_query/blob/main/worse_query/worse_query.m)
-3. forcequitOS：[pathleak.m 路径枚举实现](https://github.com/forcequitOS/worse_query/blob/main/worse_query/pathleak.m)
-4. forcequitOS：[bad_query 早期项目](https://github.com/forcequitOS/bad_query)
-5. Apple：[iOS 27.2.1 安全公告](https://support.apple.com/en-us/149715)
-6. kolbicz：[WQ Files](https://github.com/kolbicz/WQFiles)
-7. huamidev：[GestaltX](https://github.com/huamidev/GestaltX)
-8. jailbreakdotparty：[Erosion](https://github.com/jailbreakdotparty/Erosion)
-
 *资料核查日期：2026 年 11 月 11 日。本文区分公开演示、作者声明与正式安全公告。漏洞适用范围及修复状态可能随系统更新而变化。*

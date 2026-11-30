@@ -160,15 +160,4 @@ TocOpen: true
 
 这并不意味着自我意识毫无价值。恰恰因为我们能够反思自己的判断，才有机会检查那些听起来很合理、却可能缺少证据的解释。
 
----
-
-## 资料来源
-
-1. Michael S. Gazzaniga，*The Dartmouth Split-Brain Cases: Discovering the Interpreter*，收录于 *The History of Neuroscience in Autobiography*，Vol. 7，第118—121页。美国神经科学学会[原文 PDF](https://www.sfn.org/-/media/SfN/Documents/TheHistoryofNeuroscience/Volume-7/c3.pdf)，尤其参见第119页的“walk / coke”实验描述。
-2. Michael S. Gazzaniga，1998年接受 NPR《Fresh Air》[访谈](https://freshairarchive.org/segments/cognitive-neuroscientist-michael-gazzaniga-brain-hemispheres-and-behavior)，本人讲述患者“去喝点东西”的版本。
-3. Petter Johansson 等，2005年，《Science》：[Failure to Detect Mismatches Between Intention and Outcome in a Simple Decision Task](https://pubmed.ncbi.nlm.nih.gov/16210542/)，DOI: 10.1126/science.1111709。
-4. Yair Pinto 等，2017年，《Brain》：[Split brain: divided perception but undivided consciousness](https://academic.oup.com/brain/article/140/5/1231/2951052)。
-5. Edward H. F. de Haan 等，2020年，《Neuropsychology Review》：[Split-Brain: What We Know Now and Why This is Important for Understanding Consciousness](https://pmc.ncbi.nlm.nih.gov/articles/PMC7305066/)。
-6. 美国国家精神卫生研究所（NIMH）：[Schizophrenia](https://www.nimh.nih.gov/health/publications/schizophrenia)，关于精神分裂症与分离性身份障碍的区别。
-
 *本文延续前文的裂脑科普讨论，区分实验观察、研究者解释与个人理解，不作为临床诊断依据。*

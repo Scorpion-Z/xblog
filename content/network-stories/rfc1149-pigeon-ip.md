@@ -364,17 +364,4 @@ RFC 1149 没有实现 RFC 9171 那样的完整 Bundle Protocol，也不能把信
 
 万一对方正在飞回来呢？
 
-## 参考资料
-
-1. [RFC 1149：A Standard for the Transmission of IP Datagrams on Avian Carriers](https://www.rfc-editor.org/rfc/rfc1149.html)，1990 年 4 月 1 日。
-2. [BLUG：RFC 1149 实验主页](https://blug.linux.no/project/rfc1149/)，2001 年 4 月 28 日。
-3. [BLUG：信鸽网络实验过程记录](https://blug.linux.no/rfc1149/writeup/)。
-4. [BLUG：原始 Ping 日志](https://blug.linux.no/rfc1149/pinglogg.txt)，包含网络接口配置与收发统计。
-5. [RFC 791：Internet Protocol](https://www.rfc-editor.org/rfc/rfc791.html)，IPv4 的原始规范。
-6. [RFC 9293：Transmission Control Protocol](https://www.rfc-editor.org/rfc/rfc9293.html)，现行 TCP 规范。
-7. [RFC 2549：IP over Avian Carriers with Quality of Service](https://www.rfc-editor.org/rfc/rfc2549.html)。
-8. [RFC 6214：Adaptation of RFC 1149 for IPv6](https://www.rfc-editor.org/rfc/rfc6214.html)。
-9. [RFC 9171：Bundle Protocol Version 7](https://www.rfc-editor.org/rfc/rfc9171.html)。
-10. [Winston 信鸽与 ADSL 的数据传输竞赛](https://dantri.com.vn/cong-nghe/hai-huoc-cuoc-dua-truyen-du-lieu-giua-bo-cau-dua-thu-va-mang-internet-adsl-20200518110008117.htm)，2009 年实验的后续报道。
-
 *文中网络协议示意图均为原创绘制；历史实验数据来自公开文档，情节性幽默另行标明。*

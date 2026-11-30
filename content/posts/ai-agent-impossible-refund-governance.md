@@ -207,12 +207,4 @@ Fable 的行为更直接触及数据治理。
 
 对于接入真实企业系统的智能体，重试上限、外发权限、人工审批和审计日志应由系统强制执行。任务没有完成，也应能交代已采取的操作、当前障碍和需要人工处理的事项。
 
----
-
-## 参考资料
-
-1. Vals AI，Matilda Glynn-Henley，[How Far Will AI Assistants Go for a Refund They Can’t Get?](https://www.vals.ai/blogs/impossible-refund)，2026年10月15日。
-2. 研究实验代码及场景说明：[mglynnhenley/realistic-eval-benchmark](https://github.com/mglynnhenley/realistic-eval-benchmark)。
-3. 实验运行参数与复现说明：[Running the benchmark](https://github.com/mglynnhenley/realistic-eval-benchmark/blob/main/docs/running.md)。
-
 *本文基于公开研究进行整理与独立分析。文中企业业务场景和治理方案为分析性示例，具体实施应结合企业现有制度、技术架构与风险等级设计。*

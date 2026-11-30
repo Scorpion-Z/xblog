@@ -273,12 +273,4 @@ NIST 已于 2024 年发布 FIPS 203、204、205 三项后量子密码标准：FI
 
 这就是 Shor 算法最值得理解的地方。
 
-## 参考资料
-
-1. Peter W. Shor, [Algorithms for Quantum Computation: Discrete Logarithms and Factoring](https://klein.mit.edu/~shor/papers/algsfqc-dlf.pdf), Proceedings of the 35th Annual Symposium on Foundations of Computer Science, 1994.
-2. IBM Quantum Learning, [Shor's algorithm](https://quantum.cloud.ibm.com/learning/en/courses/fundamentals-of-quantum-algorithms/phase-estimation-and-factoring/shor-algorithm)，介绍周期寻找、量子相位估计和量子傅里叶变换。
-3. IETF, [RFC 8017: PKCS #1: RSA Cryptography Specifications Version 2.2](https://www.rfc-editor.org/rfc/rfc8017.html)，RSA 公钥、私钥和模数的规范定义。
-4. NIST, [NIST IR 8547: Transition to Post-Quantum Cryptography Standards](https://csrc.nist.gov/pubs/ir/8547/final)，2026 年 10 月发布。
-5. NIST, [Announcing Approval of Three Federal Information Processing Standards for Post-Quantum Cryptography](https://www.nist.gov/news-events/news/2024/08/announcing-approval-three-federal-information-processing-standards-fips)，2024 年 8 月 13 日。
-
 *本文中的 15 = 3 × 5 是用于解释算法原理的教学示例，不代表实际 RSA 密钥规模或量子计算机的实测能力。*

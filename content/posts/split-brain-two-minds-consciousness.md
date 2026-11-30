@@ -305,21 +305,4 @@ TocOpen: true
 
 人们可以自信地解释自己的选择，却未必掌握解释所需的全部信息。至于大脑怎样整合分散的信息加工活动，形成连续的主观体验，现有研究仍无法给出完整答案。
 
----
-
-## 阅读资料与来源
-
-### 原视频
-
-- 老高与小茉，2020年7月29日：[《把左腦和右腦分割之後產生的不可思議的現象》](https://www.youtube.com/watch?v=pDZyb1xhLPE)，约20分38秒。本文依照原视频的议题顺序整理。
-
-### 神经科学与临床参考
-
-1. Roger W. Sperry，1981年诺贝尔奖演讲：[Some Effects of Disconnecting the Cerebral Hemispheres](https://www.nobelprize.org/prizes/medicine/1981/sperry/lecture/)。
-2. Michael S. Gazzaniga，2000年，《Brain》：[Cerebral specialization and interhemispheric communication](https://people.psych.ucsb.edu/gazzaniga/michael/PDF/cerebral%20specialization%20and%20interhemispheric%20communication.pdf)。
-3. Yair Pinto 等，2017年，《Brain》：[Split brain: divided perception but undivided consciousness](https://academic.oup.com/brain/article/140/5/1231/2951052)。
-4. Edward H. F. de Haan 等，2020年，《Neuropsychology Review》：[Split-Brain: What We Know Now and Why This is Important for Understanding Consciousness](https://pmc.ncbi.nlm.nih.gov/articles/PMC7305066/)。
-5. 美国国家神经疾病与卒中研究所：[Epilepsy and Seizures](https://www.ninds.nih.gov/sites/default/files/2025-05/epilepsy-and-seizures.pdf)，关于胼胝体切断术的治疗目的及限制。
-6. Cleveland Clinic：[Alien Hand Syndrome](https://my.clevelandclinic.org/health/diseases/alien-hand-syndrome)，关于异己手综合征的表现及相关脑区。
-
 *本文为科普与个人阅读思考，不作为临床诊断或治疗建议。*

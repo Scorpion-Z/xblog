@@ -327,12 +327,3 @@ HC1的意义在于证明：如果愿意牺牲模型更新的灵活性，围绕�
 
 不同架构的性能数据需要在可比较的条件下使用：模型质量、上下文长度、并发量和量化精度应尽量一致，再比较首Token延迟、输出速度、系统吞吐量、功耗和长期成本。
 
-## 参考资料
-
-1. [NVIDIA A40规格](https://www.nvidia.com/en-us/data-center/a40/)
-2. [NVIDIA：Inside NVIDIA Groq 3 LPX](https://developer.nvidia.com/blog/inside-nvidia-groq-3-lpx-the-low-latency-inference-accelerator-for-the-nvidia-vera-rubin-platform/)
-3. [Taalas：The Path to Ubiquitous AI](https://taalas.com/the-path-to-ubiquitous-ai/)
-4. [Taalas HC1产品参数](https://taalas.com/products/)
-5. [EE Times：Taalas Specializes to Extremes for Extraordinary Token Speed](https://www.eetimes.com/taalas-specializes-to-extremes-for-extraordinary-token-speed/)
-6. [Llama 3.1 8B模型配置示例](https://huggingface.co/ModelsLab/llama-3.1-8b/blob/main/config.json)
-7. [vLLM官方文档](https://docs.vllm.ai/)

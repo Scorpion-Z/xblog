@@ -177,13 +177,3 @@ TocOpen: true
 
 **颜色提供识别线索，证据决定参考价值。**
 
----
-
-## 参考资料
-
-1. [社会科学文献出版社皮书数据库：《何谓皮书》](https://www.pishu.com.cn/psbk/psxl/gyps/29980.shtml)，介绍国内“皮书系列”的来源、定义与连续出版特点。
-2. [皮书数据库：《关于我们》](https://www.pishu.com.cn/skwx_ps/content/preview?ContentType=Article&ID=67313)，介绍蓝皮书、绿皮书、黄皮书等年度专题研究报告的出版体系。
-3. [中华人民共和国外交部：《外交史上的今天·11月1日》](https://www.mfa.gov.cn/ziliao_674904/historytoday_674971/200311/t20031101_9284667.shtml)，记载1991年中国政府首次发表《中国的人权状况》白皮书。
-4. [中华人民共和国驻菲律宾共和国大使馆：《白皮书里说中国》](https://ph.china-embassy.gov.cn/chn/zggk/zfbps/201201/t20120113_1336005.htm)，介绍政府白皮书的政策说明功能。
-5. [英国国家档案馆：Types of parliamentary paper](https://www.nationalarchives.gov.uk/information-management/producing-official-publications/parliamentary-papers-guidance/types-parliamentary-paper/)，说明英国白皮书与绿皮书在官方文书中的常见用途。
-6. [全国科学技术名词审定委员会：《科技名词｜皮书》（转载）](https://www.sohu.com/a/811239677_121106822)，介绍中文出版语境下不同颜色皮书的常见分类。

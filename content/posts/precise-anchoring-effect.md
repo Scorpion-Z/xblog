@@ -132,10 +132,3 @@ TocOpen: true
 
 回答了这些问题，数字才真正有助于判断。
 
-## 参考资料
-
-1. Tversky, A., & Kahneman, D. (1974). [Judgment under Uncertainty: Heuristics and Biases](https://doi.org/10.1126/science.185.4157.1124). *Science*, 185(4157), 1124–1131.
-2. Mason, M. F., Lee, A. J., Wiley, E. A., & Ames, D. R. (2013). [Precise offers are potent anchors: Conciliatory counteroffers and attributions of knowledge in negotiations](https://doi.org/10.1016/j.jesp.2013.02.012). *Journal of Experimental Social Psychology*, 49(4), 759–763.
-3. Loschelder, D. D., Friese, M., Schaerer, M., & Galinsky, A. D. (2016). [The Too-Much-Precision Effect: When and Why Precise Anchors Backfire With Experts](https://doi.org/10.1177/0956797616666074). *Psychological Science*, 27(12).
-4. Loschelder, D. D., Friese, M., & Trötschel, R. (2017). [How and why precise anchors distinctly affect anchor recipients and senders](https://doi.org/10.1016/j.jesp.2016.11.001). *Journal of Experimental Social Psychology*, 70, 164–176.
-5. Lee, A. J., Loschelder, D. D., Schweinsberg, M., Mason, M. F., & Galinsky, A. D. (2018). [Too precise to pursue: How precise first offers create barriers-to-entry in negotiations and markets](https://doi.org/10.1016/j.obhdp.2018.03.001). *Organizational Behavior and Human Decision Processes*, 148, 87–100.

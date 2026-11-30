@@ -410,12 +410,4 @@ RFC 2324 本是对扩展 HTTP 的幽默尝试。418 后来被广泛使用，RFC 
 
 **我是一个茶壶。**
 
-## 参考资料
-
-1. [RFC 2324：Hyper Text Coffee Pot Control Protocol](https://www.rfc-editor.org/rfc/rfc2324.html)，Larry Masinter，1998 年 4 月 1 日。
-2. [RFC 7168：HTCPCP for Tea Efflux Appliances](https://www.rfc-editor.org/rfc/rfc7168.html)，Ian Nazar，2014 年 4 月 1 日。
-3. [RFC 9110：HTTP Semantics，第 15.5.19 节](https://www.rfc-editor.org/rfc/rfc9110.html#name-418-unused)，2022 年 6 月。
-4. [MDN：418 I'm a teapot](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/418)。
-5. [RFC 2325：Coffee Pot MIB](https://www.rfc-editor.org/rfc/rfc2325.html)，与 RFC 2324 同日发布的另一份趣味技术文档。
-
 *本文所有技术图解均为原创绘制。Python 示例仅供本地教学，未连接真实硬件。*
