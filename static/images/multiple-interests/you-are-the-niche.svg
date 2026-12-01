@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc">
+  <title id="title">你就是你的细分领域</title>
+  <desc id="desc">从改变的愿望出发，通过独特路径积累技能与经验，逐渐走向理想的未来。你走过的路可以帮助处于早期阶段的人。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10" fill="none" stroke="#aeb2ba" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="680" rx="24" fill="#101114"/>
+  <text x="600" y="78" fill="#f5f5f5" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="34" letter-spacing="7" text-anchor="middle">你就是你的细分领域</text>
+  <text x="940" y="145" fill="#f5f5f5" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="22" font-weight="700" text-anchor="middle">理想的未来</text>
+  <text x="190" y="540" fill="#f5f5f5" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="22" font-weight="700" text-anchor="middle">改变的愿望</text>
+  <path d="M165 485 L205 485 L250 465" fill="none" stroke="#aeb2ba" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <path d="M250 465
+           L285 442 L320 458 L355 430 L390 444 L425 421
+           L460 447 L495 437 L530 455 L565 415 L600 430
+           L635 440 L670 405 L705 427 L740 414 L775 450
+           L810 385 L845 397 L880 350 L915 360 L950 285
+           L985 270 L1020 195"
+        fill="none" stroke="#f0f1f3" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#f0f1f3">
+    <circle cx="250" cy="465" r="6"/><circle cx="320" cy="458" r="5"/><circle cx="425" cy="421" r="5"/>
+    <circle cx="565" cy="415" r="5"/><circle cx="705" cy="427" r="5"/><circle cx="810" cy="385" r="6"/>
+    <circle cx="915" cy="360" r="5"/><circle cx="1020" cy="195" r="7"/>
+  </g>
+  <g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" fill="#c6c9cf" font-size="21">
+    <text x="455" y="285" text-anchor="middle">技能积累与实践</text>
+    <path d="M455 302 L480 420" fill="none" stroke="#858a93" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="650" y="535" text-anchor="middle">独特的发展路径</text>
+    <path d="M650 510 L705 440" fill="none" stroke="#858a93" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="850" y="300" text-anchor="middle">你现在的位置</text>
+    <path d="M850 315 L815 378" fill="none" stroke="#858a93" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="295" y="385" text-anchor="middle">潜在客户可能在这里</text>
+    <path d="M295 398 L260 455" fill="none" stroke="#858a93" stroke-width="1.5" marker-end="url(#arrow)"/>
+  </g>
+  <text x="600" y="625" fill="#c5c7cc" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="22" text-anchor="middle">你走过的路，可能正是别人想走的路</text>
+</svg>
