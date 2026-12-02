@@ -1,0 +1,202 @@
+/*
+ * 超能日志 · Blue Hour / Midnight
+ * PaperMod extended stylesheet. Color-only overrides; layout and reading structure remain native.
+ */
+
+:root {
+  color-scheme: light;
+  --theme: #F7F8FC;
+  --entry: #FFFFFF;
+  --primary: #1E2A5A;
+  --secondary: #65708E;
+  --tertiary: #D7C3D3;
+  --content: #293653;
+  --code-block-bg: #101A37;
+  --code-bg: #EEF2F9;
+  --border: #E1E6F0;
+
+  --x-brand: #1E2A5A;
+  --x-action: #3E5A9A;
+  --x-link: #3E5A9A;
+  --x-link-hover: #1E2A5A;
+  --x-focus: #8FA6CF;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --theme: #04060F;
+  --entry: #0A1024;
+  --primary: #E7ECF8;
+  --secondary: #A4B0CA;
+  --tertiary: #22355F;
+  --content: #CAD4E8;
+  --code-block-bg: #0A1024;
+  --code-bg: #14213F;
+  --border: #22355F;
+
+  --x-brand: #22355F;
+  --x-action: #3E5A9A;
+  --x-link: #8FA6CF;
+  --x-link-hover: #D7C3D3;
+  --x-focus: #8FA6CF;
+}
+
+/* Links use the middle Blue Hour tone; headings and the site identity retain deep navy. */
+a {
+  color: var(--x-link);
+}
+
+a:hover {
+  color: var(--x-link-hover);
+}
+
+.logo a {
+  color: var(--x-brand);
+}
+
+.menu a:hover,
+#theme-toggle:hover,
+#theme-toggle:focus-visible {
+  color: var(--x-link);
+}
+
+/* Reading surfaces, navigation controls and taxonomy labels. */
+.post-entry,
+.first-entry,
+.post-single,
+.archive-posts,
+.search-result {
+  border-color: var(--border);
+}
+
+.pagination a,
+.pagination a:hover {
+  color: #FFFFFF;
+  background: var(--x-action);
+}
+
+.pagination a:hover {
+  filter: brightness(1.08);
+}
+
+.button {
+  color: var(--primary);
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+}
+
+.button:hover {
+  color: var(--x-link);
+  border-color: var(--x-focus);
+}
+
+.post-tags a {
+  color: var(--secondary);
+  background: var(--code-bg);
+  border-color: var(--border);
+}
+
+.post-tags a:hover,
+.paginav a:hover {
+  border-color: var(--x-focus);
+}
+
+/* Article typography and supporting elements. */
+.post-content a,
+.post-meta a,
+.breadcrumbs a,
+.archive-entry-title a,
+.footer a,
+.terms-tags a {
+  color: var(--x-link);
+  text-decoration-color: color-mix(in srgb, var(--x-link) 48%, transparent);
+  text-underline-offset: 0.2em;
+}
+
+.post-content a:hover,
+.post-meta a:hover,
+.breadcrumbs a:hover,
+.archive-entry-title a:hover,
+.footer a:hover,
+.terms-tags a:hover {
+  color: var(--x-link-hover);
+}
+
+.post-content blockquote {
+  border-inline-start-color: var(--x-link);
+  background: color-mix(in srgb, var(--code-bg) 72%, transparent);
+}
+
+.post-content hr,
+hr {
+  border-color: var(--border);
+}
+
+.post-content table,
+.post-content th,
+.post-content td {
+  border-color: var(--border);
+}
+
+.post-content th {
+  background: var(--code-bg);
+}
+
+.post-content code:not(pre code) {
+  color: var(--x-link);
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+}
+
+mark {
+  color: var(--primary);
+  background: var(--tertiary);
+}
+
+/* Search fields and code controls. */
+#searchInput,
+input[type="search"],
+input[type="text"],
+textarea,
+select {
+  color: var(--primary);
+  background: var(--entry);
+  border-color: var(--border);
+}
+
+#searchInput::placeholder,
+input::placeholder,
+textarea::placeholder {
+  color: var(--secondary);
+  opacity: 0.82;
+}
+
+.copy-code {
+  color: #FFFFFF;
+  background: var(--x-action);
+  border: 1px solid color-mix(in srgb, var(--x-focus) 55%, transparent);
+}
+
+/* Small brand accents; no additional motion or structural changes. */
+.x-reading-progress-bar {
+  background: linear-gradient(90deg, var(--x-link), var(--x-focus));
+}
+
+.x-traffic-bar strong,
+.x-post-viewcount strong {
+  color: var(--x-link);
+}
+
+:focus-visible {
+  outline: 2px solid var(--x-focus);
+  outline-offset: 3px;
+}
+
+::selection {
+  color: var(--primary);
+  background: var(--tertiary);
+}
+
+html {
+  scrollbar-color: var(--x-focus) var(--theme);
+}
