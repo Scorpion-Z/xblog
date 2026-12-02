@@ -29,8 +29,8 @@ Content = '阅读、技术与随笔。'
 [params.assets]
 disableHLJS = true
 favicon = 'favicon.svg'
-theme_color = '#0078d4'
-msapplication_TileColor = '#0078d4'
+theme_color = '#1E2A5A'
+msapplication_TileColor = '#1E2A5A'
 
 [params.label]
 text = '超能日志'
