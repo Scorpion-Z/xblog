@@ -2,14 +2,74 @@
 {{- $posts := where (partial "journal-articles.html" .) "Params.hiddenInHomeList" "!=" true -}}
 
 <section class="journal-home" aria-labelledby="journal-intro-title">
-  <header class="journal-home-intro">
-    <h1 id="journal-intro-title">阅读、技术与随笔。</h1>
-    <p>记一些读过的东西、遇到的问题和自己的理解。</p>
+  <header class="journal-brand-hero">
+    <div class="journal-brand-hero-top">
+      <a class="journal-brand-name" href="{{ "/" | relURL }}">超能日志</a>
+      <span class="journal-brand-signature">TECH · THINKING · LIFE</span>
+    </div>
+    <div class="journal-brand-hero-main">
+      <p class="journal-brand-kicker">PERSONAL KNOWLEDGE JOURNAL</p>
+      <h1 id="journal-intro-title">保持好奇，持续探索。</h1>
+      <p class="journal-brand-description">技术、认知与数字世界的观察记录。</p>
+      <nav class="journal-brand-actions" aria-label="精选栏目">
+        <a href="{{ "network-stories/" | relURL }}">趣谈网络</a>
+        <a href="{{ "prompts/" | relURL }}">AI 提示词</a>
+        <a href="{{ "energy-lab/" | relURL }}">储能实验室</a>
+      </nav>
+    </div>
+    <div class="journal-brand-hero-foot">
+      <span>READ · THINK · BUILD</span>
+      <span>一个持续更新的个人知识空间</span>
+    </div>
   </header>
+
+  {{- if gt (len $posts) 0 }}
+  {{- $featured := index $posts 0 }}
+  <section class="journal-featured-latest" aria-labelledby="journal-featured-title">
+    <div class="journal-featured-copy">
+      <div class="journal-featured-meta">
+        <span class="journal-featured-label">最新文章</span>
+        <time datetime="{{ $featured.Date.Format "2006-01-02" }}">{{ $featured.Date.Format "2006-01-02" }}</time>
+      </div>
+      <h2 id="journal-featured-title"><a href="{{ $featured.RelPermalink }}">{{ $featured.Title }}</a></h2>
+      {{- with $featured.Params.summary }}
+      <p>{{ . }}</p>
+      {{- else }}
+      {{- with $featured.Summary }}
+      <p>{{ . | plainify | htmlUnescape | truncate 150 }}</p>
+      {{- end }}
+      {{- end }}
+      <a class="journal-featured-link" href="{{ $featured.RelPermalink }}">继续阅读 <span aria-hidden="true">→</span></a>
+    </div>
+    <aside class="journal-featured-aside" aria-label="文章信息">
+      <span class="journal-featured-aside-kicker">LATEST NOTE</span>
+      <strong>{{ printf "%02d" $featured.ReadingTime }}</strong>
+      <span>MIN READ</span>
+    </aside>
+  </section>
+  {{- end }}
+
+  <nav class="journal-topic-nav" aria-label="专题入口">
+    <div class="journal-section-heading">
+      <div>
+        <p class="journal-section-kicker">EXPLORE BY TOPIC</p>
+        <h2>按主题阅读</h2>
+      </div>
+      <a href="{{ "topics/" | relURL }}">查看全部主题 <span aria-hidden="true">↗</span></a>
+    </div>
+    <ul class="journal-topic-list">
+      <li><a href="{{ "prompts/" | relURL }}"><strong>提示词</strong><span>整理过的实用提示词</span><i aria-hidden="true">↗</i></a></li>
+      <li><a href="{{ "network-stories/" | relURL }}"><strong>趣谈网络</strong><span>从有趣的实验理解网络协议</span><i aria-hidden="true">↗</i></a></li>
+      <li><a href="{{ "finance-academy/" | relURL }}"><strong>财务学堂</strong><span>基础知识与实际案例</span><i aria-hidden="true">↗</i></a></li>
+      <li><a href="{{ "energy-lab/" | relURL }}"><strong>储能实验室</strong><span>系统课程、虚拟实验与工程计算</span><i aria-hidden="true">↗</i></a></li>
+      <li><a href="{{ "stories/" | relURL }}"><strong>专题叙事</strong><span>用图像与交互讲清复杂问题</span><i aria-hidden="true">↗</i></a></li>
+      <li><a href="{{ "topics/" | relURL }}"><strong>主题索引</strong><span>按主题查找文章和课程</span><i aria-hidden="true">↗</i></a></li>
+    </ul>
+  </nav>
 
   <a class="journal-story-feature" href="{{ "stories/pigeon-ip/" | relURL }}" aria-label="进入专题叙事：信鸽如何传送 IP 数据包">
     <span class="journal-story-feature-copy">
-      <span class="journal-story-feature-kicker">新栏目 · 专题叙事</span>
+      <span class="journal-story-feature-kicker">FEATURED STORY · 专题叙事</span>
       <strong>如果互联网的数据包，由一只信鸽送达</strong>
       <span>沿着一次真实的 Ping 实验，通过滚动和插图理解网络分层、延迟与丢包。</span>
       <span class="journal-story-feature-link">进入故事 <span aria-hidden="true">↗</span></span>
@@ -19,21 +79,14 @@
     </span>
   </a>
 
-  <nav class="journal-topic-nav" aria-label="专题入口">
-    <h2>按主题阅读</h2>
-    <ul class="journal-topic-list">
-      <li><a href="{{ "prompts/" | relURL }}"><strong>提示词</strong><span>整理过的实用提示词</span></a></li>
-      <li><a href="{{ "network-stories/" | relURL }}"><strong>趣谈网络</strong><span>从有趣的实验理解网络协议</span></a></li>
-      <li><a href="{{ "finance-academy/" | relURL }}"><strong>财务学堂</strong><span>基础知识与实际案例</span></a></li>
-      <li><a href="{{ "energy-lab/" | relURL }}"><strong>储能实验室</strong><span>系统课程、虚拟实验与工程计算</span></a></li>
-      <li><a href="{{ "topics/" | relURL }}"><strong>主题索引</strong><span>按主题查找文章和课程</span></a></li>
-    </ul>
-  </nav>
-
   <section class="journal-latest" aria-labelledby="journal-heading">
-    <header class="journal-home-heading">
-      <h2 id="journal-heading">最近更新</h2>
-      <p>文章、网络趣谈与提示词，按发布时间排列。</p>
+    <header class="journal-section-heading journal-latest-heading">
+      <div>
+        <p class="journal-section-kicker">RECENT UPDATES</p>
+        <h2 id="journal-heading">最近更新</h2>
+        <p>文章、网络趣谈与提示词，按发布时间排列。</p>
+      </div>
+      <a href="{{ "posts/" | relURL }}">全部文章 <span aria-hidden="true">→</span></a>
     </header>
 
     <ol class="journal-list">
@@ -54,6 +107,7 @@
           {{- end }}
           {{- end }}
         </div>
+        <span class="journal-entry-arrow" aria-hidden="true">↗</span>
       </li>
       {{- end }}
     </ol>
