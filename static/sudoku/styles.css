@@ -26,3 +26,11 @@ body.dark .lesson-legend span{background:#594728}
 .course-groups details[open] summary:after{content:'−'}
 .course-groups p{font-size:11px;line-height:1.75;color:var(--muted);margin:9px 0 0}
 .course-groups b{color:var(--text)}
+
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:12px}
+.technique-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 8px;padding:8px 9px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
+.technique-label{font-size:11px;font-weight:620}
+.technique-row small{font-size:9px;color:var(--muted)}
+.technique-row b{grid-column:2;grid-row:1/3;font-size:10px;color:var(--accent);font-weight:600}
+@media(max-width:650px){.course-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:390px){.course-grid{grid-template-columns:1fr}}
