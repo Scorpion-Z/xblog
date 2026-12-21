@@ -135,6 +135,63 @@ function clearExercise(){
  exercise=null;$('exerciseTitle').textContent='准备开始';$('exerciseBody').textContent='系统会从当前棋盘中寻找一个可通过逻辑推理确定的数字。你需要先独立判断，再提交答案。';$('exerciseHint').textContent='提示尚未显示';$('exerciseAnswer').value='';$('exerciseSubmit').disabled=false;
 }
 
+
+const DRILLS=[
+{id:'naked-single',tier:'基础',difficulty:'入门',title:'唯一候选数',question:'R2C3 的候选数经过同行、同列和同宫排除后只剩下 {4}。下一步应当怎样处理？',choices:['在 R2C3 填入 4','在 R2C3 填入 7','删除 R2C3 的候选数 4','暂时不能确定'],answer:0,solution:'R2C3 只有一个候选数 4。一个空格若只剩一个合法候选数，该数字就是此格的确定值。',standard:'R2C3 = 4',why:'其他数字均已被同行、同列或同宫中的已知数字排除。'},
+{id:'hidden-single',tier:'基础',difficulty:'入门',title:'隐性唯一数',question:'检查第4行时，数字 7 只可能出现在 C2。该行其他空格都不能放入 7。应得出什么结论？',choices:['R4C2 必须填 7','R4C2 必须填 2','第4行可以暂时不放 7','把第4行其他格的 7 全部删除即可'],answer:0,solution:'一个数字在某个单元（行、列或宫）中只剩一个可放位置，这个位置就必须使用该数字。',standard:'R4C2 = 7',why:'判断依据是数字 7 在整行中的位置唯一，不要求该格自身只有一个候选数。'},
+{id:'naked-pair',tier:'进阶',difficulty:'进阶',title:'裸数对',question:'第1行中，R1C2 和 R1C6 的候选数都恰好是 {2,8}。R1C4 的候选数为 {2,5,8}。可以进行哪项排除？',choices:['从 R1C4 删除 2 和 8','从 R1C4 删除 5','在 R1C2 填 2，R1C6 填 8','从第1列所有格删除 2 和 8'],answer:0,solution:'两个格子只能由 2 和 8 占据，且这两个格子位于同一行。因此第1行其他格不能再使用 2 或 8。',standard:'R1C4 删除候选数 2、8',why:'裸数对只对共同所属的单元产生排除作用，不能扩展到整列或其他宫。'},
+{id:'hidden-pair',tier:'进阶',difficulty:'进阶',title:'隐性数对',question:'第2行中，数字 3 和 9 都只出现在 C1、C5。R2C1 候选数为 {1,3,6,9}，R2C5 为 {3,4,7,9}。应如何处理？',choices:['R2C1、R2C5 都只保留 {3,9}','从 R2C1 删除 3、9','把 3 和 9 从第2行其他格全部删除，但不调整这两格','在 R2C1 填 3，R2C5 填 9'],answer:0,solution:'数字 3 和 9 在这一行仅能放入同样的两个格子，因此这两个格子必须由 3、9 占据。',standard:'R2C1、R2C5 候选数均缩减为 {3,9}',why:'隐性数对的关键是两个数字的候选位置集合相同且恰好只有两个位置。'},
+{id:'pointing',tier:'进阶',difficulty:'进阶',title:'宫内排除（指向数）',question:'左上角 3×3 宫内，数字 6 的候选位置只有 R1C1 和 R2C1，全部落在第1列。可以排除哪里？',choices:['从第1列、宫外的格子删除候选数 6','从左上角宫内删除候选数 6','从第1行所有格删除候选数 6','从第1列所有格删除候选数 6，包括宫内格'],answer:0,solution:'左上宫中的 6 必须落在第1列，因此第1列其他宫的格子不能再放 6。',standard:'删除第4至9行 C1 的候选数 6（仅针对仍为空且含6的格子）',why:'排除范围是同一行或列中、位于该宫之外的格子。'},
+{id:'claiming',tier:'进阶',difficulty:'进阶',title:'区块摒除',question:'第5行中，数字 4 的候选位置只有 C2、C3，两格都位于中左宫（R4–R6、C1–C3）。可以得出什么结论？',choices:['从该宫内第5行以外的格子删除候选数 4','从第5行删除候选数 4','从中左宫所有格删除候选数 4','从第2、3列所有格删除候选数 4'],answer:0,solution:'第5行的 4 必须落在中左宫，因此这个宫中不属于第5行的其他格不能放 4。',standard:'从 R4C1、R4C2、R4C3、R6C1、R6C2、R6C3 中符合条件的空格排除 4',why:'区块摒除与宫内排除方向相反：先由行或列锁定宫，再在宫内排除。'},
+{id:'naked-triple',tier:'高级',difficulty:'高级',title:'裸数三数组',question:'第3行中，R3C1={1,2}、R3C4={2,3}、R3C8={1,3}。R3C6={1,4}。可以排除什么？',choices:['从 R3C6 删除候选数 1','从 R3C6 删除候选数 4','从第3行其他格删除候选数 4','在三个格中分别确定 1、2、3 的位置'],answer:0,solution:'三个格子的候选数并集恰好为 {1,2,3}，这三个数字必然占据这三个格子。因此第3行其他格不能再出现 1、2、3。',standard:'R3C6 删除候选数 1',why:'裸数三数组不要求三个格子各自都是两个候选数；关键是候选数并集恰好包含三个数字。'},
+{id:'hidden-triple',tier:'高级',difficulty:'高级',title:'隐性三数组',question:'第5行中，数字 2、5、8 的候选位置都只在 C1、C4、C7。三个格子的其他候选数分别为：C1 还有 1，C4 还有 3，C7 还有 9。应怎样处理？',choices:['R5C1、R5C4、R5C7 分别删除 1、3、9','从第5行其他格删除 2、5、8','只保留 R5C1 的 2、5、8','把 1、3、9 从整个棋盘删除'],answer:0,solution:'数字 2、5、8 只能由这三个格子容纳，所以这三个格子只能保留 2、5、8，其他候选数都可以删除。',standard:'R5C1 删除1；R5C4 删除3；R5C7 删除9',why:'隐性三数组关注三个数字的候选位置集合，而不是三个格子的候选数并集。'},
+{id:'naked-quad',tier:'高级',difficulty:'高级',title:'裸数四数组',question:'第8行中，C1={1,2}、C3={2,3}、C5={3,4}、C9={1,4}。R8C6={2,7}。可以排除什么？',choices:['从 R8C6 删除候选数 2','从 R8C6 删除候选数 7','从第8行其他格删除候选数 7','无法形成四数组'],answer:0,solution:'四个格子的候选数并集恰好是 {1,2,3,4}，这四个数字必然占据这四格。因此第8行其他格不能再出现这四个数字。',standard:'R8C6 删除候选数 2',why:'四数组的判断依据是四个格子的候选数并集恰好为四个数字。'},
+{id:'hidden-quad',tier:'高级',difficulty:'高级',title:'隐性四数组',question:'第7行中，数字 1、3、6、8 的候选位置都只出现在 C1、C3、C5、C9。四格还分别含有其他候选数。应如何处理？',choices:['这四个格子只保留 {1,3,6,8}，删除其他候选数','从第7行其他格删除 1、3、6、8','将四个数字直接填入 C1、C3、C5、C9','只删除四格中重复最多的候选数'],answer:0,solution:'四个数字只能出现在这四个格子，因此这四格必然由这四个数字占据，可以删除它们的其他候选数。',standard:'R7C1、C3、C5、C9 仅保留 {1,3,6,8}',why:'隐性四数组要求四个数字的候选位置并集恰好为四个格子。'},
+{id:'x-wing',tier:'高级',difficulty:'高级',title:'X-Wing（鱼形技巧）',question:'数字 9 在第2行和第7行都只出现在第3列、第8列，形成矩形。R5C3 也有候选数 9。应如何处理？',choices:['从 R5C3 删除候选数 9','从 R5C8 删除候选数 9，但保留 R5C3','从第2行和第7行删除 9','从第3列所有格删除 9'],answer:0,solution:'两行中的 9 必须分别占据第3列和第8列，两个列位置被这两行锁定。因此其他行的这两列不能再放 9。',standard:'R5C3 删除候选数 9（同理可检查其他非第2、7行的第3、8列）',why:'X-Wing 是两条行与两条列形成的候选数矩形，排除方向落在交叉列（或交叉行）的其他位置。'},
+{id:'swordfish',tier:'专家',difficulty:'专家',title:'Swordfish（剑鱼）',question:'数字 6 在第1、4、8行中的候选列分别为：第1行 C2、C5；第4行 C2、C5、C9；第8行 C5、C9。R6C5 有候选数 6。可以排除什么？',choices:['从 R6C5 删除候选数 6','从第1行 C2 删除候选数 6','从第4行 C5 删除候选数 6','从第8行 C9 删除候选数 6'],answer:0,solution:'三条行中的数字 6 只能落在 C2、C5、C9 这三列。三行必须分别占据这三列，因此其他行在这三列上的候选 6 均可排除。',standard:'R6C5 删除候选数 6',why:'剑鱼是 X-Wing 的三线扩展。三条基准线的候选位置并集必须恰好落在三条交叉线上。'},
+{id:'xy-wing',tier:'专家',difficulty:'专家',title:'XY-Wing（双翼）',question:'枢轴 R5C5={2,7}；翼格 R5C2={2,9}；翼格 R2C5={7,9}。目标格 R2C2={1,9} 同时看见两个翼格。应如何处理？',choices:['从 R2C2 删除候选数 9','从 R2C2 删除候选数 1','从枢轴 R5C5 删除候选数 2、7','从两个翼格都删除候选数 9'],answer:0,solution:'枢轴若取 2，则 R5C2 只能取 9；枢轴若取 7，则 R2C5 只能取 9。无论哪种情况，两个翼格中必有一个取 9。R2C2 同时看见两个翼格，因此不能取 9。',standard:'R2C2 删除候选数 9',why:'XY-Wing 需要三个双候选格构成枢轴与两个翼格，且目标格必须同时看见两个翼格。'}
+];
+let drillState={id:null,selected:-1,answered:false};
+function renderDrill(){
+ const select=$('drillTechnique');select.innerHTML='';
+ const all=document.createElement('option');all.value='all';all.textContent='全部技巧（随机抽题）';select.append(all);
+ for(const t of TECHNIQUES){const o=document.createElement('option');o.value=t.id;o.textContent=t.tier+' · '+t.name;select.append(o);}
+ const data=savedStats.drillProgress||{};
+ $('drillCompleted').textContent=Object.values(data).filter(x=>x&&x.correct).length+' / 13';
+ $('drillAttempts').textContent=Object.values(data).reduce((sum,x)=>sum+(x?.attempts||0),0)+' 次';
+ const grid=$('drillProgressList');grid.innerHTML='';
+ for(const t of TECHNIQUES){const p=data[t.id]||{attempts:0,correct:0};const row=document.createElement('div');row.className='drill-progress-row';const name=document.createElement('span');name.textContent=t.name;const count=document.createElement('b');count.textContent=p.correct?'已掌握':'未完成';const small=document.createElement('small');small.textContent=p.attempts+' 次作答';row.append(name,count,small);grid.append(row);}
+}
+function startDrill(){
+ const selected=$('drillTechnique').value;
+ const pool=DRILLS.filter(d=>selected==='all'||d.id===selected);
+ const item=pool[Math.floor(Math.random()*pool.length)];
+ drillState={id:item.id,selected:-1,answered:false,item};
+ $('drillTier').textContent=item.tier+' · '+item.difficulty;
+ $('drillTitle').textContent=item.title;
+ $('drillQuestion').textContent=item.question;
+ $('drillFeedback').textContent='选择你认为正确的结论，再提交答案。';
+ $('drillOptions').innerHTML='';
+ item.choices.forEach((choice,index)=>{const b=document.createElement('button');b.type='button';b.className='drill-option';b.textContent=String.fromCharCode(65+index)+'．'+choice;b.addEventListener('click',()=>{if(drillState.answered)return;drillState.selected=index;$('drillOptions').querySelectorAll('.drill-option').forEach((x,i)=>x.classList.toggle('chosen',i===index));});$('drillOptions').append(b);});
+ $('drillSolution').hidden=true;$('drillSubmit').disabled=false;
+}
+function submitDrill(){
+ if(!drillState.item||drillState.answered||drillState.selected<0){toast('请先选择一个答案');return;}
+ const d=drillState.item,ok=drillState.selected===d.answer;
+ savedStats.drillProgress=savedStats.drillProgress||{};
+ const p=savedStats.drillProgress[d.id]||{attempts:0,correct:0};
+ p.attempts++;if(ok)p.correct++;savedStats.drillProgress[d.id]=p;
+ if(!ok){savedStats.errors=savedStats.errors||[];savedStats.errors.unshift({date:today(),level:d.id,cell:d.title,entered:'选项 '+String.fromCharCode(65+drillState.selected),answer:'选项 '+String.fromCharCode(65+d.answer),exercise:true,techId:d.id});savedStats.errors=savedStats.errors.slice(0,30);}
+ else {recordDailyPractice();}
+ persist();drillState.answered=true;
+ $('drillFeedback').textContent=ok?'回答正确。'+d.why:'回答不正确。正确答案是 '+String.fromCharCode(65+d.answer)+'。'+d.why;
+ $('drillSolution').hidden=false;
+ $('drillStandard').textContent='标准答案：'+d.standard;
+ $('drillExplanation').textContent=d.solution;
+ $('drillSubmit').disabled=true;
+ renderDrill();renderDailyGoal();renderMistakeLog();
+}
+
 function solveCount(grid,limit=2){let count=0;function visit(){if(count>=limit)return;let best=-1,opts=null;for(let i=0;i<81;i++)if(!grid[i]){const cs=candidates(grid,i);if(!opts||cs.length<opts.length){best=i;opts=cs;if(cs.length<2)break;}}if(best<0){count++;return;}for(const n of opts){grid[best]=n;visit();grid[best]=0;if(count>=limit)return;}}visit();return count;}
 function fillGrid(grid,rng){let best=-1,opts=null;for(let i=0;i<81;i++)if(!grid[i]){const cs=candidates(grid,i);if(!opts||cs.length<opts.length){best=i;opts=cs;if(cs.length===1)break;}}if(best<0)return true;for(const n of shuffle(opts,rng)){grid[best]=n;if(fillGrid(grid,rng))return true;grid[best]=0;}return false;}
 function generate(levelName,seedValue){const rng=seedValue?seeded(seedValue):Math.random;const solved=Array(81).fill(0);fillGrid(solved,rng);const puz=solved.slice();const order=shuffle(Array.from({length:81},(_,i)=>i),rng);const target=LEVELS[levelName].clues;let remaining=81;for(const i of order){if(remaining<=target)break;if(!puz[i])continue;const old=puz[i];puz[i]=0;if(solveCount(puz.slice(),2)===1)remaining--;else puz[i]=old;}return{puzzle:puz,solution:solved};}
@@ -198,10 +255,10 @@ $('nextGameBtn').addEventListener('click',()=>newGame(level));
 $('closeModalBtn').addEventListener('click',()=>$('winModal').hidden=true);
 $('notesBtn').addEventListener('click',()=>{notesMode=!notesMode;render();setStatus(notesMode?'笔记模式：选择数字记录候选数':'普通填写模式');});
 $('eraseBtn').addEventListener('click',erase);$('undoBtn').addEventListener('click',undo);$('redoBtn').addEventListener('click',redo);
-$('hintBtn').addEventListener('click',getHint);$('exerciseStart').addEventListener('click',beginExercise);$('exerciseHintBtn').addEventListener('click',revealExerciseHint);$('exerciseSubmit').addEventListener('click',submitExercise);$('exerciseReset').addEventListener('click',clearExercise);$('candidatesBtn').addEventListener('click',()=>{showCandidates=!showCandidates;render();setStatus(showCandidates?'正在显示逻辑候选数':'已隐藏逻辑候选数');});$('checkBtn').addEventListener('click',checkBoard);$('solveBtn').addEventListener('click',solveAll);$('themeBtn').addEventListener('click',toggleTheme);
+$('hintBtn').addEventListener('click',getHint);$('exerciseStart').addEventListener('click',beginExercise);$('exerciseHintBtn').addEventListener('click',revealExerciseHint);$('exerciseSubmit').addEventListener('click',submitExercise);$('exerciseReset').addEventListener('click',clearExercise);$('drillStart').addEventListener('click',startDrill);$('drillSubmit').addEventListener('click',submitDrill);$('drillTechnique').addEventListener('change',startDrill);$('candidatesBtn').addEventListener('click',()=>{showCandidates=!showCandidates;render();setStatus(showCandidates?'正在显示逻辑候选数':'已隐藏逻辑候选数');});$('checkBtn').addEventListener('click',checkBoard);$('solveBtn').addEventListener('click',solveAll);$('themeBtn').addEventListener('click',toggleTheme);
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;if(e.key>='1'&&e.key<='9'){e.preventDefault();inputNumber(Number(e.key));}else if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();erase();}else if(e.key.toLowerCase()==='n'){notesMode=!notesMode;render();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();if(e.shiftKey)redo();else undo();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();}else if(e.key==='ArrowUp'){e.preventDefault();moveSelection(-9);}else if(e.key==='ArrowDown'){e.preventDefault();moveSelection(9);}else if(e.key==='ArrowLeft'){e.preventDefault();moveSelection(-1);}else if(e.key==='ArrowRight'){e.preventDefault();moveSelection(1);}});
 $('dateLabel').textContent='每日挑战 · '+today();
 if(localStorage.getItem('sudoku-theme')==='dark')document.body.classList.add('dark');
 $('lessonTitle').textContent='等待开始推理';$('lessonBody').textContent='点击“下一步推理”，系统会按逻辑顺序识别唯一候选、唯一位置、数对、区块摒除和 X-Wing，并解释每一步的依据。';
-renderLearningStats();renderMistakeLog();renderDailyGoal();newGame('easy',false);
+renderLearningStats();renderMistakeLog();renderDailyGoal();renderDrill();newGame('easy',false);startDrill();
 })();
