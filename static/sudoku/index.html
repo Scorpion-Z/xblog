@@ -40,6 +40,13 @@
       <section class="side-card help-card"><div class="card-title"><h3>辅助工具</h3></div><button class="wide-tool" id="hintBtn"><span class="help-icon">✧</span><span><b>下一步推理</b><small>自动应用一步逻辑并解释原因</small></span><span class="chevron">›</span></button><button class="wide-tool" id="checkBtn"><span class="help-icon">✓</span><span><b>检查棋盘</b><small>标记当前冲突和错误</small></span><span class="chevron">›</span></button><button class="wide-tool" id="solveBtn"><span class="help-icon">▦</span><span><b>查看答案</b><small>展示本局完整解答</small></span><span class="chevron">›</span></button></section><section class="side-card lesson-card"><div class="card-title"><h3>推理课堂</h3><span class="subtle">逐步讲解</span></div><h4 id="lessonTitle">等待开始推理</h4><p id="lessonBody">点击“下一步推理”，系统会识别当前局面可以使用的技巧，并解释判断依据。</p><div class="lesson-legend"><span></span> 本步涉及的格子</div></section>
     </aside>
   </section>
+  <section class="side-card learning-card"><div class="card-title"><h3>技巧学习进度</h3><span class="subtle" id="techniqueCount">0 / 13</span></div><div class="progress-track"><div id="techniqueProgress"></div></div><p id="techniqueUsage" class="learning-summary">完成推理步骤后，这里会记录你使用过的技巧。</p><div class="course-grid" id="courseGrid"></div></section>
+  <section class="side-card course-card"><div class="card-title"><h3>数独技巧课程</h3><span class="subtle">13 个知识点</span></div><div class="course-groups">
+<details open><summary>基础技巧 · 建立候选数意识</summary><p><b>裸数：</b>一个格子只剩一个合法候选数，直接确定。</p><p><b>隐性唯一数：</b>一个数字在某行、某列或某宫只剩一个位置。</p></details>
+<details><summary>进阶技巧 · 排除与组合</summary><p><b>裸数对：</b>两个格子锁定同一对候选数。</p><p><b>隐性数对：</b>两个数字只能落在同一对格子。</p><p><b>宫内排除：</b>宫内候选位置锁定在同一行或列。</p><p><b>区块摒除：</b>行列候选位置锁定在同一宫。</p></details>
+<details><summary>高级技巧 · 数组与鱼形</summary><p><b>裸数三数组、四数组：</b>将数对的集合排除推广到三个或四个格子。</p><p><b>隐性三数组、四数组：</b>多个数字的候选位置被限制在同样数量的格子。</p><p><b>X-Wing：</b>两行与两列构成候选数矩形。</p></details>
+<details><summary>专家技巧 · 多线与翼形</summary><p><b>Swordfish：</b>三条线与三条交叉线构成鱼形排除结构。</p><p><b>XY-Wing：</b>三个双候选格形成枢轴与双翼关系。</p></details>
+</div></section>
   <section class="bottom-grid"><article class="info-card"><span class="info-symbol">01</span><div><h3>数独规则</h3><p>在 9×9 的棋盘中填入 1 至 9。每一行、每一列和每一个 3×3 宫内，数字都不能重复。</p></div></article><article class="info-card"><span class="info-symbol">02</span><div><h3>记录保存在本机</h3><p>完成成绩和主题偏好保存在当前浏览器。清理浏览器数据后，这些记录可能丢失。</p></div></article><article class="info-card"><span class="info-symbol">03</span><div><h3>键盘操作</h3><p>方向键移动，数字键填写，Delete / Backspace 擦除，N 切换笔记，Ctrl/⌘+Z 撤销。</p></div></article></section>
   <footer><span>Sudoku · 超能日志</span><span>独立开发 · 无广告 · 免费使用</span></footer>
 </main>
