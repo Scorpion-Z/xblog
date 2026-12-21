@@ -80,7 +80,6 @@ function findXYWing(cs){
 }
 
 
-let exercise=null;
 function findNextPlacement(){
  const originalValues=values,originalEliminated=eliminated;
  values=originalValues.slice();eliminated=originalEliminated.map(s=>new Set(s));
