@@ -14,3 +14,15 @@ body.dark .cell.logic-focus{background:#594728!important;box-shadow:inset 0 0 0 
 .lesson-legend span{width:9px;height:9px;border-radius:3px;background:#f1c66b;box-shadow:inset 0 0 0 1px #d8a13a}
 body.dark .lesson-legend span{background:#594728}
 @media(max-width:390px){.tool-row{grid-template-columns:repeat(5,minmax(0,1fr))}.tool-btn{font-size:10px}.tool-btn span{margin-right:1px}}
+
+.learning-card,.course-card{margin-top:16px}
+.learning-summary{font-size:11px;line-height:1.7;color:var(--muted);margin:10px 0 0}
+.course-card{margin-top:12px}
+.course-groups{display:grid;gap:7px}
+.course-groups details{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface)}
+.course-groups summary{cursor:pointer;font-size:12px;font-weight:650;list-style:none}
+.course-groups summary::-webkit-details-marker{display:none}
+.course-groups summary:after{content:'+';float:right;color:var(--muted);font-size:15px}
+.course-groups details[open] summary:after{content:'−'}
+.course-groups p{font-size:11px;line-height:1.75;color:var(--muted);margin:9px 0 0}
+.course-groups b{color:var(--text)}
