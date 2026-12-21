@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f7"><meta name="description" content="超能日志数独：一个简洁、免费的在线数独游戏，支持多种难度、候选数、提示、撤销和成绩统计。">
+<title>数独 Sudoku · 超能日志</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../"><span class="brand-mark">9</span><span>超能日志 <i>/</i> 数独</span></a>
+  <div class="top-actions"><button class="icon-btn" id="themeBtn" aria-label="切换主题" title="切换主题">◐</button><a class="back-link" href="../">返回博客</a></div>
+</header>
+<main class="shell">
+  <section class="intro">
+    <div><p class="eyebrow">DAILY LOGIC PRACTICE</p><h1>数独 <span>Sudoku</span></h1><p class="subtitle">让每一个数字，都有它出现的理由。</p></div>
+    <button class="daily-chip" id="dailyBtn" type="button" title="开始今天的固定题目"><span class="live-dot"></span><span id="dateLabel">每日挑战</span><b>开始 →</b></button>
+  </section>
+  <section class="game-layout">
+    <div class="board-panel">
+      <div class="board-head"><div><span class="eyebrow">CURRENT GAME</span><h2 id="levelTitle">普通</h2></div><div class="timer-wrap"><span class="timer-icon">◷</span><strong id="timer">00:00</strong></div></div>
+      <div id="board" class="board" role="grid" aria-label="数独棋盘"></div>
+      <div class="board-footer"><span id="filledCount">已填写 0 / 81</span><span id="statusText" aria-live="polite">选择空格开始游戏</span></div>
+      <div class="number-pad" id="numberPad" aria-label="数字输入"></div>
+      <div class="tool-row">
+        <button class="tool-btn" id="notesBtn" aria-pressed="false"><span>✎</span> 笔记</button>
+        <button class="tool-btn" id="eraseBtn"><span>⌫</span> 擦除</button>
+        <button class="tool-btn" id="undoBtn"><span>↶</span> 撤销</button>
+        <button class="tool-btn" id="redoBtn"><span>↷</span> 重做</button>
+      </div>
+    </div>
+    <aside class="side-panel">
+      <section class="side-card difficulty-card"><div class="card-title"><h3>选择难度</h3><span class="subtle">每局均为唯一解</span></div><div class="difficulty-list" id="difficultyList">
+        <button class="difficulty active" data-level="easy"><span class="diff-dot easy-dot"></span><span><b>简单</b><small>适合入门</small></span><span class="chevron">›</span></button>
+        <button class="difficulty" data-level="medium"><span class="diff-dot medium-dot"></span><span><b>普通</b><small>循序渐进</small></span><span class="chevron">›</span></button>
+        <button class="difficulty" data-level="hard"><span class="diff-dot hard-dot"></span><span><b>困难</b><small>需要综合判断</small></span><span class="chevron">›</span></button>
+        <button class="difficulty" data-level="expert"><span class="diff-dot expert-dot"></span><span><b>专家</b><small>挑战逻辑极限</small></span><span class="chevron">›</span></button>
+      </div><button class="primary-btn" id="newGameBtn">开始新游戏 <span>→</span></button></section>
+      <section class="side-card"><div class="card-title"><h3>本局进度</h3><span class="subtle" id="progressPct">0%</span></div><div class="progress-track"><div id="progressBar"></div></div><div class="stats-grid"><div><strong id="mistakes">0</strong><small>错误次数</small></div><div><strong id="hints">0</strong><small>提示次数</small></div><div><strong id="remaining">81</strong><small>剩余空格</small></div></div></section>
+      <section class="side-card help-card"><div class="card-title"><h3>辅助工具</h3></div><button class="wide-tool" id="hintBtn"><span class="help-icon">✧</span><span><b>给我提示</b><small>解释下一步可以怎么推理</small></span><span class="chevron">›</span></button><button class="wide-tool" id="checkBtn"><span class="help-icon">✓</span><span><b>检查棋盘</b><small>标记当前冲突和错误</small></span><span class="chevron">›</span></button><button class="wide-tool" id="solveBtn"><span class="help-icon">▦</span><span><b>查看答案</b><small>展示本局完整解答</small></span><span class="chevron">›</span></button></section>
+    </aside>
+  </section>
+  <section class="bottom-grid"><article class="info-card"><span class="info-symbol">01</span><div><h3>数独规则</h3><p>在 9×9 的棋盘中填入 1 至 9。每一行、每一列和每一个 3×3 宫内，数字都不能重复。</p></div></article><article class="info-card"><span class="info-symbol">02</span><div><h3>记录保存在本机</h3><p>游戏进度和统计保存在当前浏览器。清理浏览器数据后，这些记录可能丢失。</p></div></article><article class="info-card"><span class="info-symbol">03</span><div><h3>键盘操作</h3><p>方向键移动，数字键填写，Delete / Backspace 擦除，N 切换笔记，Ctrl/⌘+Z 撤销。</p></div></article></section>
+  <footer><span>Sudoku · 超能日志</span><span>独立开发 · 无广告 · 免费使用</span></footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal-backdrop" id="winModal" hidden><section class="modal"><div class="win-mark">✓</div><p class="eyebrow">PUZZLE COMPLETED</p><h2>完成得很好。</h2><p id="winSummary">你完成了本局挑战。</p><button class="primary-btn" id="nextGameBtn">再来一局 <span>→</span></button><button class="text-btn" id="closeModalBtn">返回棋盘</button></section></div>
+<script src="./app.js" defer></script>
+</body></html>
