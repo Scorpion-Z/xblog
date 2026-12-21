@@ -85,6 +85,12 @@ url = '/topics/'
 weight = 20
 
 [[menu.main]]
+identifier = 'sudoku'
+name = '数独'
+url = '/sudoku/'
+weight = 25
+
+[[menu.main]]
 identifier = 'archives'
 name = '归档'
 url = '/archives/'
