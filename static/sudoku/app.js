@@ -41,7 +41,7 @@ function newGame(levelName=level,daily=false){level=levelName;const seed=daily?N
 function moveSelection(delta){if(selected<0){selected=0;}else selected=Math.max(0,Math.min(80,selected+delta));render();}
 function toggleTheme(){document.body.classList.toggle('dark');localStorage.setItem('sudoku-theme',document.body.classList.contains('dark')?'dark':'light');}
 document.querySelectorAll('.difficulty').forEach(b=>b.addEventListener('click',()=>{level=b.dataset.level;document.querySelectorAll('.difficulty').forEach(x=>x.classList.toggle('active',x===b));}));
-$('newGameBtn').addEventListener('click',()=>newGame(level));
+$('newGameBtn').addEventListener('click',()=>newGame(level));$('dailyBtn').addEventListener('click',()=>newGame(level,true));
 $('nextGameBtn').addEventListener('click',()=>newGame(level));
 $('closeModalBtn').addEventListener('click',()=>$('winModal').hidden=true);
 $('notesBtn').addEventListener('click',()=>{notesMode=!notesMode;render();setStatus(notesMode?'笔记模式：选择数字记录候选数':'普通填写模式');});
