@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const SIZE=9, BOX=3, STORE='xblog-sudoku-v1';
 const LEVELS={easy:{name:'简单',clues:43},medium:{name:'普通',clues:37},hard:{name:'困难',clues:32},expert:{name:'专家',clues:28}};
 let level='easy', puzzle=[],solution=[],values=[],notes=[],selected=-1,notesMode=false,mistakes=0,hints=0,seconds=0,running=false,won=false,history=[],future=[],timerId=null,toastId=null;
-let savedStats={played:0,won:0,best:{},last:null,techniques:{},errors:[]};
+let savedStats={played:0,won:0,best:{},last:null,techniques:{},errors:[],practiceDays:{}};
 let eliminated=Array.from({length:81},()=>new Set()),showCandidates=false,lastStep=null,gameKey='';
 let exercise=null;
 try{savedStats={...savedStats,...JSON.parse(localStorage.getItem(STORE)||'{}')};}catch{}
@@ -123,8 +123,8 @@ function submitExercise(){
  if(!exercise){toast('请先开始自主练习');return;}
  const raw=$('exerciseAnswer').value.trim(),n=Number(raw),s=exercise.step;
  if(!/^[1-9]$/.test(raw)){toast('请输入 1 到 9 的数字');return;}
- if(n!==s.place.n){toast('答案不正确，再检查候选数');$('exerciseBody').textContent='这个数字与当前逻辑推导不符。可以重新检查，也可以获取下一等级提示。';return;}
- pushHistory();values[s.place.i]=n;notes[s.place.i].clear();eliminated[s.place.i].clear();selected=s.place.i;hints+=exercise.level>0?1:0;recordTechnique(s.techId);
+ if(n!==s.place.n){recordExerciseError(s,n);toast('答案不正确，再检查候选数');$('exerciseBody').textContent='这个数字与当前逻辑推导不符。可以重新检查，也可以获取下一等级提示。';return;}
+ pushHistory();recordDailyPractice();values[s.place.i]=n;notes[s.place.i].clear();eliminated[s.place.i].clear();selected=s.place.i;hints+=exercise.level>0?1:0;recordTechnique(s.techId);
  $('exerciseTitle').textContent='判断正确';
  $('exerciseBody').textContent='正确。'+s.text+(s.skipped?' 在此之前，推理引擎还进行了 '+s.skipped+' 次候选数排除。':'');
  $('exerciseHint').textContent='本步使用技巧：'+s.title;
@@ -145,6 +145,31 @@ function persist(){try{localStorage.setItem(STORE,JSON.stringify(savedStats));}c
 function recordTechnique(id){if(!id)return;savedStats.techniques=savedStats.techniques||{};savedStats.techniques[id]=(savedStats.techniques[id]||0)+1;persist();renderLearningStats();}
 function recordError(i,n){savedStats.errors=savedStats.errors||[];if(savedStats.errors.some(e=>e.game===gameKey&&e.index===i&&e.entered===n))return;savedStats.errors.unshift({game:gameKey,date:today(),level,cell:cellName(i),index:i,entered:n,answer:solution[i]});savedStats.errors=savedStats.errors.slice(0,30);persist();renderMistakeLog();}
 function renderMistakeLog(){const list=$('mistakeList');if(!list)return;list.innerHTML='';const items=(savedStats.errors||[]).slice(0,6);if(!items.length){const p=document.createElement('p');p.className='empty-mistakes';p.textContent='目前没有错题记录。做题时出现的错误会保存在这里。';list.append(p);return;}for(const e of items){const row=document.createElement('div');row.className='mistake-row';const left=document.createElement('span');left.textContent=e.date+' · '+LEVELS[e.level]?.name+' · '+e.cell;const right=document.createElement('b');right.textContent=e.entered+' → '+e.answer;row.append(left,right);list.append(row);}}
+
+function recordDailyPractice(){
+ savedStats.practiceDays=savedStats.practiceDays||{};
+ const day=today();savedStats.practiceDays[day]=(savedStats.practiceDays[day]||0)+1;
+ persist();renderDailyGoal();
+}
+function recordExerciseError(step,entered){
+ savedStats.errors=savedStats.errors||[];
+ savedStats.errors.unshift({game:gameKey,date:today(),level,cell:cellName(step.place.i),index:step.place.i,entered,answer:step.place.n,techId:step.techId,exercise:true});
+ savedStats.errors=savedStats.errors.slice(0,30);persist();renderMistakeLog();renderDailyGoal();
+}
+function renderDailyGoal(){
+ const days=savedStats.practiceDays||{},day=today(),count=days[day]||0,goal=3;
+ $('dailyGoalCount').textContent=Math.min(count,goal)+' / '+goal;
+ $('dailyGoalBar').style.width=Math.min(100,count/goal*100)+'%';
+ let streak=0,d=new Date(day+'T12:00:00');
+ for(let i=0;i<365;i++){const key=d.toLocaleDateString('sv-SE');if(!days[key])break;streak++;d.setDate(d.getDate()-1);}
+ $('dailyStreak').textContent=streak+' 天';
+ const errors=(savedStats.errors||[]).filter(e=>e.exercise&&e.techId);
+ const counts={};for(const e of errors)counts[e.techId]=(counts[e.techId]||0)+1;
+ const weak=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+ const tech=weak&&TECHNIQUES.find(t=>t.id===weak[0]);
+ $('learningRecommendation').textContent=tech?'近期在「'+tech.name+'」练习中出现过 '+weak[1]+' 次错误，建议回看该技巧课程，再做几道针对性练习。':'目前还没有足够的练习错题数据。完成自主练习后，系统会根据错误情况推荐需要复习的技巧。';
+}
+
 function snapshot(){return{values:values.slice(),notes:notes.map(s=>[...s]),eliminated:eliminated.map(s=>[...s]),showCandidates,lastStep:selected>=0&&lastStep?{...lastStep,cells:[...lastStep.cells],remove:lastStep.remove?.map(x=>[...x])}:lastStep,selected,mistakes,hints,lessonTitle:$('lessonTitle').textContent,lessonBody:$('lessonBody').textContent};}
 function pushHistory(){history.push(snapshot());if(history.length>120)history.shift();future=[];updateUndoRedo();}
 function restore(s){values=s.values.slice();notes=s.notes.map(a=>[...a]);eliminated=(s.eliminated||Array.from({length:81},()=>[])).map(a=>new Set(a));showCandidates=!!s.showCandidates;lastStep=s.lastStep||null;selected=s.selected;mistakes=s.mistakes;hints=s.hints;$('lessonTitle').textContent=s.lessonTitle||'推理状态已恢复';$('lessonBody').textContent=s.lessonBody||'可以继续下一步推理。';render();}
@@ -178,5 +203,5 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,sele
 $('dateLabel').textContent='每日挑战 · '+today();
 if(localStorage.getItem('sudoku-theme')==='dark')document.body.classList.add('dark');
 $('lessonTitle').textContent='等待开始推理';$('lessonBody').textContent='点击“下一步推理”，系统会按逻辑顺序识别唯一候选、唯一位置、数对、区块摒除和 X-Wing，并解释每一步的依据。';
-renderLearningStats();renderMistakeLog();newGame('easy',false);
+renderLearningStats();renderMistakeLog();renderDailyGoal();newGame('easy',false);
 })();
