@@ -6,6 +6,7 @@ const LEVELS={easy:{name:'简单',clues:43},medium:{name:'普通',clues:37},hard
 let level='easy', puzzle=[],solution=[],values=[],notes=[],selected=-1,notesMode=false,mistakes=0,hints=0,seconds=0,running=false,won=false,history=[],future=[],timerId=null,toastId=null;
 let savedStats={played:0,won:0,best:{},last:null,techniques:{},errors:[]};
 let eliminated=Array.from({length:81},()=>new Set()),showCandidates=false,lastStep=null,gameKey='';
+let exercise=null;
 try{savedStats={...savedStats,...JSON.parse(localStorage.getItem(STORE)||'{}')};}catch{}
 const today=()=>new Date().toLocaleDateString('sv-SE');
 function seeded(seed){let x=seed>>>0;return()=>{x=(x+0x6D2B79F5)>>>0;let t=x;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
@@ -78,6 +79,63 @@ function findXYWing(cs){
  return null;
 }
 
+
+let exercise=null;
+function findNextPlacement(){
+ const originalValues=values,originalEliminated=eliminated;
+ values=originalValues.slice();eliminated=originalEliminated.map(s=>new Set(s));
+ let skipped=0,result=null;
+ for(let pass=0;pass<100;pass++){
+  const step=findLogicalStep();
+  if(!step)break;
+  if(step.kind==='place'){result={...step,skipped};break;}
+  for(const [i,n] of step.remove)eliminated[i].add(n);
+  skipped++;
+ }
+ values=originalValues;eliminated=originalEliminated;
+ return result;
+}
+function beginExercise(){
+ if(won)return;
+ if(conflictMap().size){toast('请先修正棋盘冲突');return;}
+ const step=findNextPlacement();
+ if(!step){$('exerciseTitle').textContent='暂时没有可用练习';$('exerciseBody').textContent='当前局面没有找到可由已支持技巧推导的填数步骤。可以继续完成棋盘，或开始新题。';exercise=null;return;}
+ exercise={step,level:0};
+ $('exerciseTitle').textContent='轮到你推理';
+ $('exerciseBody').textContent='请观察棋盘，判断下一步应该在哪个格子填写什么数字。可以先独立思考，再逐级获取提示。';
+ $('exerciseAnswer').value='';
+ $('exerciseHint').textContent='提示尚未 раскры';$('exerciseHint').textContent='提示尚未显示';
+ $('exerciseSubmit').disabled=false;
+ setStatus('自主练习已开始');
+}
+function revealExerciseHint(){
+ if(!exercise){toast('请先开始自主练习');return;}
+ exercise.level=Math.min(3,exercise.level+1);
+ const s=exercise.step,cell=cellName(s.place.i),n=s.place.n;
+ const messages=[
+  '技巧方向：'+s.title+'。先检查每个空格的候选数，以及数字在行、列、宫中的可放位置。',
+  '重点位置：'+cell+'。请检查这个格子所在的行、列和 3×3 宫。',
+  '完整提示：'+cell+' 应填写 '+n+'。'+s.text
+ ];
+ $('exerciseHint').textContent=messages[exercise.level-1];
+ if(exercise.level===3)$('exerciseAnswer').value=String(n);
+}
+function submitExercise(){
+ if(!exercise){toast('请先开始自主练习');return;}
+ const raw=$('exerciseAnswer').value.trim(),n=Number(raw),s=exercise.step;
+ if(!/^[1-9]$/.test(raw)){toast('请输入 1 到 9 的数字');return;}
+ if(n!==s.place.n){toast('答案不正确，再检查候选数');$('exerciseBody').textContent='这个数字与当前逻辑推导不符。可以重新检查，也可以获取下一等级提示。';return;}
+ pushHistory();values[s.place.i]=n;notes[s.place.i].clear();eliminated[s.place.i].clear();selected=s.place.i;hints+=exercise.level>0?1:0;recordTechnique(s.techId);
+ $('exerciseTitle').textContent='判断正确';
+ $('exerciseBody').textContent='正确。'+s.text+(s.skipped?' 在此之前，推理引擎还进行了 '+s.skipped+' 次候选数排除。':'');
+ $('exerciseHint').textContent='本步使用技巧：'+s.title;
+ $('exerciseSubmit').disabled=true;
+ exercise=null;render();if(values.every((v,i)=>v===solution[i]))finish();else setStatus('自主练习完成，继续下一步');
+}
+function clearExercise(){
+ exercise=null;$('exerciseTitle').textContent='准备开始';$('exerciseBody').textContent='系统会从当前棋盘中寻找一个可通过逻辑推理确定的数字。你需要先独立判断，再提交答案。';$('exerciseHint').textContent='提示尚未显示';$('exerciseAnswer').value='';$('exerciseSubmit').disabled=false;
+}
+
 function solveCount(grid,limit=2){let count=0;function visit(){if(count>=limit)return;let best=-1,opts=null;for(let i=0;i<81;i++)if(!grid[i]){const cs=candidates(grid,i);if(!opts||cs.length<opts.length){best=i;opts=cs;if(cs.length<2)break;}}if(best<0){count++;return;}for(const n of opts){grid[best]=n;visit();grid[best]=0;if(count>=limit)return;}}visit();return count;}
 function fillGrid(grid,rng){let best=-1,opts=null;for(let i=0;i<81;i++)if(!grid[i]){const cs=candidates(grid,i);if(!opts||cs.length<opts.length){best=i;opts=cs;if(cs.length===1)break;}}if(best<0)return true;for(const n of shuffle(opts,rng)){grid[best]=n;if(fillGrid(grid,rng))return true;grid[best]=0;}return false;}
 function generate(levelName,seedValue){const rng=seedValue?seeded(seedValue):Math.random;const solved=Array(81).fill(0);fillGrid(solved,rng);const puz=solved.slice();const order=shuffle(Array.from({length:81},(_,i)=>i),rng);const target=LEVELS[levelName].clues;let remaining=81;for(const i of order){if(remaining<=target)break;if(!puz[i])continue;const old=puz[i];puz[i]=0;if(solveCount(puz.slice(),2)===1)remaining--;else puz[i]=old;}return{puzzle:puz,solution:solved};}
@@ -107,7 +165,7 @@ function getHint(){if(won)return;if(conflictMap().size){toast('棋盘存在重�
 function checkBoard(){const conflicts=conflictMap();let wrong=[];for(let i=0;i<81;i++)if(values[i]&&values[i]!==solution[i]){wrong.push(i);recordError(i,values[i]);}if(conflicts.size){setStatus('发现 '+conflicts.size+' 个冲突格，请检查红色标记');toast('有数字违反行、列或宫的规则');}else if(wrong.length){setStatus('当前无重复数字，但有 '+wrong.length+' 个数字不正确');toast('部分数字不正确，继续推理');}else{const empty=values.filter(v=>!v).length;setStatus(empty?'目前填写正确，还剩 '+empty+' 格':'全部正确');toast(empty?'当前已填数字正确':'全部正确，完成挑战');}render();if(!values.includes(0)&&values.every((v,i)=>v===solution[i]))finish();}
 function finish(){if(won)return;won=true;running=false;clearInterval(timerId);savedStats.played++;savedStats.won++;savedStats.best[level]=Math.min(savedStats.best[level]||Infinity,seconds);savedStats.last={date:today(),level,time:seconds};persist();$('winSummary').textContent='难度：'+LEVELS[level].name+' · 用时：'+formatTime(seconds)+' · 提示：'+hints+' 次';$('winModal').hidden=false;setStatus('完成！本局所有数字正确。');render();}
 function solveAll(){if(won)return;if(!confirm('确定展示完整答案？当前进度将结束。'))return;values=solution.slice();notes=Array.from({length:81},()=>new Set());won=true;running=false;clearInterval(timerId);render();setStatus('已展示完整答案');toast('答案已展示，本局不计入完成成绩');}
-function newGame(levelName=level,daily=false){level=levelName;const seed=daily?Number(today().replaceAll('-',''))+Object.keys(LEVELS).indexOf(level)*1009:null;const data=generate(level,seed);puzzle=data.puzzle;solution=data.solution;gameKey=puzzle.join('')+'-'+today()+'-'+level+'-'+Date.now();values=puzzle.slice();notes=Array.from({length:81},()=>new Set());selected=-1;notesMode=false;showCandidates=false;eliminated=Array.from({length:81},()=>new Set());lastStep=null;mistakes=0;hints=0;seconds=0;won=false;running=true;history=[];future=[];$('timer').textContent='00:00';$('levelTitle').textContent=LEVELS[level].name;document.querySelectorAll('.difficulty').forEach(b=>b.classList.toggle('active',b.dataset.level===level));$('winModal').hidden=true;setStatus(daily?'每日挑战已开始':'新游戏已开始');render();startClock();}
+function newGame(levelName=level,daily=false){level=levelName;exercise=null;const seed=daily?Number(today().replaceAll('-',''))+Object.keys(LEVELS).indexOf(level)*1009:null;const data=generate(level,seed);puzzle=data.puzzle;solution=data.solution;gameKey=puzzle.join('')+'-'+today()+'-'+level+'-'+Date.now();values=puzzle.slice();notes=Array.from({length:81},()=>new Set());selected=-1;notesMode=false;showCandidates=false;eliminated=Array.from({length:81},()=>new Set());lastStep=null;mistakes=0;hints=0;seconds=0;won=false;running=true;history=[];future=[];$('timer').textContent='00:00';$('levelTitle').textContent=LEVELS[level].name;document.querySelectorAll('.difficulty').forEach(b=>b.classList.toggle('active',b.dataset.level===level));$('winModal').hidden=true;setStatus(daily?'每日挑战已开始':'新游戏已开始');render();startClock();}
 function moveSelection(delta){if(selected<0){selected=0;}else selected=Math.max(0,Math.min(80,selected+delta));render();}
 function toggleTheme(){document.body.classList.toggle('dark');localStorage.setItem('sudoku-theme',document.body.classList.contains('dark')?'dark':'light');}
 document.querySelectorAll('.difficulty').forEach(b=>b.addEventListener('click',()=>{level=b.dataset.level;document.querySelectorAll('.difficulty').forEach(x=>x.classList.toggle('active',x===b));}));
@@ -116,7 +174,7 @@ $('nextGameBtn').addEventListener('click',()=>newGame(level));
 $('closeModalBtn').addEventListener('click',()=>$('winModal').hidden=true);
 $('notesBtn').addEventListener('click',()=>{notesMode=!notesMode;render();setStatus(notesMode?'笔记模式：选择数字记录候选数':'普通填写模式');});
 $('eraseBtn').addEventListener('click',erase);$('undoBtn').addEventListener('click',undo);$('redoBtn').addEventListener('click',redo);
-$('hintBtn').addEventListener('click',getHint);$('candidatesBtn').addEventListener('click',()=>{showCandidates=!showCandidates;render();setStatus(showCandidates?'正在显示逻辑候选数':'已隐藏逻辑候选数');});$('checkBtn').addEventListener('click',checkBoard);$('solveBtn').addEventListener('click',solveAll);$('themeBtn').addEventListener('click',toggleTheme);
+$('hintBtn').addEventListener('click',getHint);$('exerciseStart').addEventListener('click',beginExercise);$('exerciseHintBtn').addEventListener('click',revealExerciseHint);$('exerciseSubmit').addEventListener('click',submitExercise);$('exerciseReset').addEventListener('click',clearExercise);$('candidatesBtn').addEventListener('click',()=>{showCandidates=!showCandidates;render();setStatus(showCandidates?'正在显示逻辑候选数':'已隐藏逻辑候选数');});$('checkBtn').addEventListener('click',checkBoard);$('solveBtn').addEventListener('click',solveAll);$('themeBtn').addEventListener('click',toggleTheme);
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;if(e.key>='1'&&e.key<='9'){e.preventDefault();inputNumber(Number(e.key));}else if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();erase();}else if(e.key.toLowerCase()==='n'){notesMode=!notesMode;render();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();if(e.shiftKey)redo();else undo();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();}else if(e.key==='ArrowUp'){e.preventDefault();moveSelection(-9);}else if(e.key==='ArrowDown'){e.preventDefault();moveSelection(9);}else if(e.key==='ArrowLeft'){e.preventDefault();moveSelection(-1);}else if(e.key==='ArrowRight'){e.preventDefault();moveSelection(1);}});
 $('dateLabel').textContent='每日挑战 · '+today();
 if(localStorage.getItem('sudoku-theme')==='dark')document.body.classList.add('dark');
