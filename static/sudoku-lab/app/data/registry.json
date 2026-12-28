@@ -1,0 +1,219 @@
+[
+ {
+  "id": "open-singles",
+  "title": "Open Singles Strategy",
+  "score": 0.1,
+  "rank": 1,
+  "type": "value"
+ },
+ {
+  "id": "hidden-single",
+  "title": "Single Candidate Strategy",
+  "score": 8,
+  "rank": 1.5,
+  "type": "value"
+ },
+ {
+  "id": "naked-single",
+  "title": "Visual Elimination Strategy",
+  "score": 9,
+  "rank": 2.3,
+  "type": "value"
+ },
+ {
+  "id": "pointing-elimination",
+  "title": "Pointing Elimination Strategy",
+  "score": 80,
+  "rank": 2.6,
+  "type": "elimination"
+ },
+ {
+  "id": "naked-pair",
+  "title": "Naked Pair Strategy",
+  "score": 50,
+  "rank": 3,
+  "type": "elimination"
+ },
+ {
+  "id": "x-wing",
+  "title": "X-Wing Strategy",
+  "score": 120,
+  "rank": 3.2,
+  "type": "elimination"
+ },
+ {
+  "id": "hidden-pair",
+  "title": "Hidden Pair Strategy",
+  "score": 90,
+  "rank": 3.4,
+  "type": "elimination"
+ },
+ {
+  "id": "hidden-groups",
+  "title": "Hidden Groups Strategy",
+  "score": 100,
+  "rank": 3.5,
+  "type": "elimination"
+ },
+ {
+  "id": "naked-triple",
+  "title": "Naked Triplet Strategy",
+  "score": 100,
+  "rank": 3.6,
+  "type": "elimination"
+ },
+ {
+  "id": "naked-quad",
+  "title": "Naked Quadruple Strategy",
+  "score": 120,
+  "rank": 3.8,
+  "type": "elimination"
+ },
+ {
+  "id": "swordfish",
+  "title": "Swordfish Strategy",
+  "score": 200,
+  "rank": 3.8,
+  "type": "elimination"
+ },
+ {
+  "id": "skyscraper",
+  "title": "Skyscraper Strategy",
+  "score": 150,
+  "rank": 4,
+  "type": "elimination"
+ },
+ {
+  "id": "two-string-kite",
+  "title": "Two-String-Kite Strategy",
+  "score": 150,
+  "rank": 4,
+  "type": "elimination"
+ },
+ {
+  "id": "crane",
+  "title": "Crane Strategy",
+  "score": 160,
+  "rank": 4.1,
+  "type": "elimination"
+ },
+ {
+  "id": "y-wing",
+  "title": "Y-Wing Strategy",
+  "score": 140,
+  "rank": 4.2,
+  "type": "elimination"
+ },
+ {
+  "id": "w-wing",
+  "title": "W-Wing Strategy",
+  "score": 170,
+  "rank": 4.3,
+  "type": "elimination"
+ },
+ {
+  "id": "xyz-wing",
+  "title": "XYZ-Wing Strategy",
+  "score": 180,
+  "rank": 4.4,
+  "type": "elimination"
+ },
+ {
+  "id": "simple-colouring",
+  "title": "Simple Colouring Strategy",
+  "score": 180,
+  "rank": 4.5,
+  "type": "elimination"
+ },
+ {
+  "id": "empty-rectangle",
+  "title": "Empty Rectangle Strategy",
+  "score": 220,
+  "rank": 4.6,
+  "type": "elimination"
+ },
+ {
+  "id": "finned-x-wing",
+  "title": "Finned X-Wing Strategy",
+  "score": 190,
+  "rank": 4.7,
+  "type": "elimination"
+ },
+ {
+  "id": "unique-rectangle",
+  "title": "Unique Rectangle Strategy",
+  "score": 200,
+  "rank": 4.8,
+  "type": "elimination"
+ },
+ {
+  "id": "wxyz-wing",
+  "title": "WXYZ-Wing Strategy",
+  "score": 240,
+  "rank": 4.8,
+  "type": "elimination"
+ },
+ {
+  "id": "finned-swordfish",
+  "title": "Finned Swordfish Strategy",
+  "score": 220,
+  "rank": 5,
+  "type": "elimination"
+ },
+ {
+  "id": "bug-plus-one",
+  "title": "BUG+1 Strategy",
+  "score": 240,
+  "rank": 5.1,
+  "type": "value"
+ },
+ {
+  "id": "jellyfish",
+  "title": "Jellyfish Strategy",
+  "score": 280,
+  "rank": 5.2,
+  "type": "elimination"
+ },
+ {
+  "id": "finned-jellyfish",
+  "title": "Finned Jellyfish Strategy",
+  "score": 260,
+  "rank": 5.4,
+  "type": "elimination"
+ },
+ {
+  "id": "x-chain",
+  "title": "X-Chain Strategy",
+  "score": 260,
+  "rank": 6.6,
+  "type": "elimination"
+ },
+ {
+  "id": "xy-chain",
+  "title": "XY-Chain Strategy",
+  "score": 300,
+  "rank": 6.8,
+  "type": "elimination"
+ },
+ {
+  "id": "3d-medusa",
+  "title": "3D-Medusa Strategy",
+  "score": 320,
+  "rank": 7.2,
+  "type": "elimination"
+ },
+ {
+  "id": "aic",
+  "title": "AIC Strategy",
+  "score": 340,
+  "rank": 7.5,
+  "type": "elimination"
+ },
+ {
+  "id": "nishio",
+  "title": "Nishio Forcing Chain Strategy",
+  "score": 400,
+  "rank": 7.9,
+  "type": "elimination"
+ }
+]

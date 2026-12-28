@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数独道场 · Sudoku Dojo</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("dojo-theme")||"dark"}catch(e){}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="brand">🐴 数独道场 <span class="sub">Sudoku Dojo</span></div>
+  <div class="engine" id="engineBadge">sudoku-core</div>
+  <nav>
+    <button data-tab="practice" class="on">练习</button>
+    <button data-tab="atlas">技巧图鉴</button>
+  </nav>
+  <button id="btnTheme" class="iconbtn" title="切换明暗主题（自动记住）">🌙</button>
+</header>
+
+<main>
+<!-- ================= 练习 ================= -->
+<section id="tab-practice">
+  <div class="stagecol">
+
+    <div class="chips" id="chips" title="难度（按最难技巧分级）"></div>
+
+    <div id="board" class="board"></div>
+
+    <div class="paddigits" id="padDigits"></div>
+
+    <div class="padtools">
+      <button id="btnNotes" title="笔记模式 (N)：点数字写入/取消候选标记">✏️ 笔记</button>
+      <label class="chk" title="在空格显示引擎候选数（点格内候选可直接填数）；手写笔记不受此开关影响"><input type="checkbox" id="chkCands"> 候选</label>
+      <span class="spacer"></span>
+      <button id="btnUndo" title="撤销 (Ctrl+Z)" disabled>↩ 撤销</button>
+      <button id="btnErase" title="删除 (0 / ⌫)">⌫</button>
+    </div>
+
+    <div class="statsrow">
+      <span title="用时">⏱ <b id="statTime">00:00</b></span>
+      <span title="已填 / 81">▦ <b id="statProg">0/81</b></span>
+      <span class="spacer"></span>
+      <input id="seed" type="text" inputmode="numeric" placeholder="seed 可选" title="固定种子（同种子同题，可复现）">
+      <button id="btnGen" class="primary" title="按当前难度生成新题">🎲 新题</button>
+    </div>
+
+    <details class="legendbox">
+      <summary>图例与快捷键</summary>
+      <div class="legend">
+        <span><i class="sw region"></i>区域</span>
+        <span><i class="sw related"></i>关联格</span>
+        <span><i class="sw pattern"></i>图形节点</span>
+        <span><i class="sw focus"></i>焦点格</span>
+        <span><i class="sw elim"></i>划消</span>
+        <span><i class="sw patd"></i>图形数字</span>
+        <span><i class="sw note"></i>笔记</span>
+        <span><i class="sw same"></i>同数</span>
+      </div>
+      <div class="keys small muted">
+        <b>1–9</b> 填数 · <b>0/⌫</b> 删除 · <b>方向键</b> 移动 · <b>N</b> 笔记模式 ·
+        <b>Ctrl+Z</b> 撤销 · <b>Esc</b> 取消选中 · 点棋盘格选中后，用数字面板、键盘或直接点格内候选填数
+      </div>
+    </details>
+  </div>
+
+  <aside class="rail">
+    <div class="card" id="cardTeach">
+      <h3>🎓 教学 <span class="muted">teachHint 引擎直出</span></h3>
+      <div id="hintBody" class="small"><p class="muted">点「🎲 新题」开一盘，或载入手动盘 → 点「教我下一步」。</p></div>
+      <div class="t-actions">
+        <button id="btnTeach" class="primary">🎓 教我下一步</button>
+        <button id="btnApply" disabled>✓ 应用这一步</button>
+      </div>
+      <div class="t-mini">
+        <button id="btnAnalyze" title="难度评级 + 技巧统计">🔍 分析</button>
+        <button id="btnDemo" title="回溯法完整解法回放">▶ 自动演示</button>
+        <button id="btnReset" title="恢复题目原始盘面">↺ 重置</button>
+        <button id="btnClear" title="清空手填（保留已知数）">🧹 清空</button>
+      </div>
+    </div>
+
+    <div class="card" id="cardDemo" hidden>
+      <h3>▶ 自动演示 <span class="muted" id="demoStep">—</span></h3>
+      <div class="demorow">
+        <button id="btnPlay">⏸</button>
+        <input type="range" id="scrub" min="1" max="1" value="1">
+        <select id="speed" title="每步间隔">
+          <option value="1200">慢</option>
+          <option value="600" selected>中</option>
+          <option value="250">快</option>
+        </select>
+        <button id="btnDemoExit">■ 退出</button>
+      </div>
+      <div class="demo-strategy" id="demoStrategy"></div>
+    </div>
+
+    <div class="card" id="cardAnalysis" hidden>
+      <h3>🔍 盘面分析</h3>
+      <div id="analysisBody"></div>
+    </div>
+
+    <details class="card" id="cardManual">
+      <summary>📋 手动盘 <span class="muted">粘贴 81 字符串（. 或 0 = 空）</span></summary>
+      <div class="manualrow">
+        <input id="manual" type="text" placeholder="81 字符，1-9 为已知数，回车载入" spellcheck="false">
+        <button id="btnLoad">载入</button>
+      </div>
+    </details>
+  </aside>
+</section>
+
+<!-- ================= 图鉴 ================= -->
+<section id="tab-atlas" hidden>
+  <div class="atlas-left">
+    <div class="atlas-head">31 个人类逻辑技巧 · 按难度排序 <span class="muted">（L1 入门 → L10 宗师）</span></div>
+    <div id="tacticList"></div>
+  </div>
+  <div class="atlas-right" id="tacticDetail">
+    <div class="card"><p class="muted">← 点左侧任一技巧查看讲解与实例盘。</p></div>
+  </div>
+</section>
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
