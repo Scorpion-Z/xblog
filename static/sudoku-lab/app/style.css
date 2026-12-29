@@ -53,6 +53,9 @@ nav button.on { background: var(--panel2); color: var(--text); border-color: var
 .iconbtn:hover { border-color: var(--accent); }
 
 /* ============ buttons / inputs ============ */
+/* 触屏加固：杀双击缩放/选中/callout，防轻点被 scroll 或选区吞掉 */
+button { touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 button { background: var(--panel2); border: 1px solid var(--border); color: var(--text);
   border-radius: 8px; padding: 6px 14px; cursor: pointer; font: inherit;
   transition: border-color .12s, transform .06s; }

@@ -984,14 +984,22 @@ function bindPractice() {
   // 明暗主题切换（localStorage 持久化；head 内联脚本已防首屏闪烁）
   const themeBtn = $("#btnTheme");
   if (themeBtn) {
+    let lastFlip = 0;
     const applyTheme = (t) => {
       document.documentElement.dataset.theme = t;
       themeBtn.textContent = t === "dark" ? "🌙" : "☀️";
       try { localStorage.setItem("dojo-theme", t); } catch (e) { /* file:// 等隐私模式 */ }
     };
+    const flipTheme = () => {
+      const now = performance.now();
+      if (now - lastFlip < 400) return;  // 去抖：touch 下 click/pointerup 双触或 bounce 重发只翻一次
+      lastFlip = now;
+      applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+    };
     applyTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
-    themeBtn.addEventListener("click", () =>
-      applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+    themeBtn.addEventListener("click", flipTheme);
+    // 触屏兜底：iOS sticky 头 bounce/微滚会吞 click → pointerup 补翻（去抖防双翻）
+    themeBtn.addEventListener("pointerup", (e) => { if (e.pointerType === "touch") flipTheme(); });
   }
 
   $("#btnGen").addEventListener("click", doGenerate);
