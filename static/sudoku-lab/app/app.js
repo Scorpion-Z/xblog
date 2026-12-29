@@ -697,7 +697,8 @@ function setVal(i, v) {
   if (i < 0 || S.givens.has(i)) return;
   if (S.vals[i] === v) return;
   const mis = v !== 0 && S.sol !== null && v !== S.sol[i];
-  pushUndo({ kind: "val", i, prev: S.vals[i], mis });
+  pushUndo({ kind: "val", i, prev: S.vals[i], mis,
+    prevNotes: S.userNotes.get(i) ? [...S.userNotes.get(i)] : null });
   S.vals[i] = v;
   if (v) {
     S.userNotes.delete(i);
@@ -736,7 +737,9 @@ function doUndo() {
   if (u.kind === "val") {
     S.vals[u.i] = u.prev;
     if (u.mis) S.mistakes = Math.max(0, S.mistakes - 1);
-    if (u.prev) S.userNotes.delete(u.i);
+    // 填数会清笔记 → 撤销填数要还原填前笔记（u.prevNotes），而非一律删
+    if (u.prevNotes) S.userNotes.set(u.i, new Set(u.prevNotes));
+    else S.userNotes.delete(u.i);
     S.cands = computeCands(S.vals);
     S.hint = null;
     $("#btnApply").disabled = true;
@@ -1041,6 +1044,7 @@ function bindPractice() {
   $("#btnNotes").addEventListener("click", toggleNotes);
   $("#btnUndo").addEventListener("click", doUndo);
   $("#btnErase").addEventListener("click", () => {
+    if (S.sel < 0) { banner("先点一个格子，再擦除。"); return; }
     if (S.notes && S.userNotes.has(S.sel)) clearNotes(S.sel);
     else setVal(S.sel, 0);
   });
