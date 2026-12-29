@@ -894,8 +894,11 @@ function bindPractice() {
     if (S.demo) { S.sel = S.sel === i ? -1 : i; renderAll(); return; }
     S.sel = i;
     renderAll();
-    if (!S.vals[i]) openRadial(i, "fill");   // 空格：选中 + 填数盘
-    else closeRadial();                      // 已填格：纯选中（Esc 取消）
+    if (!S.vals[i]) {
+      // 空格：选中 + 填数盘；手指点只选中（输入走底部数字盘，不弹菜单）
+      if (lastPT === "touch") closeRadial();
+      else openRadial(i, "fill");
+    } else closeRadial();                    // 已填格：纯选中（Esc 取消）
   }, (i, d) => {
     // 点格内候选直接填数（笔记模式下 = 切换笔记）
     S.sel = i;
@@ -956,6 +959,7 @@ function bindPractice() {
     b.dataset.d = d;
     b.innerHTML = `<b>${d}</b><i class="rem">9</i>`;
     b.addEventListener("click", () => {
+      if (b.dataset.tdone) { delete b.dataset.tdone; return; }  // touch pointerup 已作用过，防双触
       if (S.sel < 0) { banner("先点一个格子，再填数。"); return; }
       if (S.notes) toggleNote(S.sel, d);
       else setVal(S.sel, d);
@@ -966,11 +970,16 @@ function bindPractice() {
       e.preventDefault();
       let note = false;
       const timer = setTimeout(() => { note = true; b.classList.add("nlp"); if (navigator.vibrate) navigator.vibrate(12); }, 380);
-      const up = () => {
+      const up = (ev) => {
         clearTimeout(timer);
         b.classList.remove("nlp");
         b.removeEventListener("pointerup", up);
         b.removeEventListener("pointercancel", up);
+        // pointercancel = 浏览器收回指针（滚动接管）：只清场，不落子
+        if (ev && ev.type === "pointercancel") return;
+        // 有的引擎 touch pointerup 后仍发 click → 吞一次防双作用（长按笔记被填数覆盖）
+        b.dataset.tdone = "1";
+        setTimeout(() => { delete b.dataset.tdone; }, 700);
         if (S.sel < 0) { banner("先点一个格子，再填数。"); return; }
         if (note || S.notes) toggleNote(S.sel, d);
         else setVal(S.sel, d);
