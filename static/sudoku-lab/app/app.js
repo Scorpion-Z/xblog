@@ -903,11 +903,14 @@ function bindPractice() {
   });
 
   // 右键空格 = 笔记盘；右键已填/已知格仅吞掉系统菜单
+  let lastPT = "mouse";   // 最近一次 pointerdown 的 pointerType：手指长按吞菜单、鼠标右键仍开径向盘
+  document.addEventListener("pointerdown", (e) => { lastPT = e.pointerType; if (e.pointerType === "touch" && !S.touch) applyTouch(); }, true);
   boardEl.addEventListener("contextmenu", (e) => {
     const cellEl = e.target.closest(".cell");
     if (!cellEl) return;
     e.preventDefault();
     if (S.demo) return;   // 演示播放中：只吞系统菜单，不在演示盘上叠笔记盘
+    if (lastPT === "touch") return;  // 手指长按：只吞系统菜单，输入走底部数字盘（长按数字=笔记）
     const i = Number(cellEl.dataset.i);
     S.sel = i;
     renderAll();
@@ -957,6 +960,24 @@ function bindPractice() {
       if (S.notes) toggleNote(S.sel, d);
       else setVal(S.sel, d);
     });
+    // 触摸：轻点=填数，长按 380ms=候选笔记（免切模式）；preventDefault 挡 click 防双触
+    b.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "touch") return;
+      e.preventDefault();
+      let note = false;
+      const timer = setTimeout(() => { note = true; b.classList.add("nlp"); if (navigator.vibrate) navigator.vibrate(12); }, 380);
+      const up = () => {
+        clearTimeout(timer);
+        b.classList.remove("nlp");
+        b.removeEventListener("pointerup", up);
+        b.removeEventListener("pointercancel", up);
+        if (S.sel < 0) { banner("先点一个格子，再填数。"); return; }
+        if (note || S.notes) toggleNote(S.sel, d);
+        else setVal(S.sel, d);
+      };
+      b.addEventListener("pointerup", up);
+      b.addEventListener("pointercancel", up);
+    });
     padEl.appendChild(b);
   }
 
@@ -974,6 +995,11 @@ function bindPractice() {
   }
 
   $("#btnGen").addEventListener("click", doGenerate);
+  // 触屏探测：coarse pointer → 长按吞径向盘（不弹菜单），输入走底部数字盘
+  const TOUCHMQ = window.matchMedia("(pointer: coarse)");
+  const applyTouch = () => { S.touch = TOUCHMQ.matches || navigator.maxTouchPoints > 0; document.body.classList.toggle("touch", S.touch); };
+  TOUCHMQ.addEventListener("change", applyTouch);
+  applyTouch();
   $("#hintBody").addEventListener("click", (e) => {
     if (e.target.id === "btnDoneGen") doGenerate();
   });

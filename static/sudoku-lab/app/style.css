@@ -136,6 +136,10 @@ main { padding: 18px; }
 
 /* ============ pad ============ */
 .padtools { display: flex; gap: 8px; align-items: center; }
+.padhint { display: none; }
+body.touch .padhint { display: block; margin-top: 6px; }
+.padn.nlp { border-color: var(--amber); background: color-mix(in srgb, var(--amber) 18%, transparent); }
+body.notes-on .padn { border-color: color-mix(in srgb, var(--amber) 55%, var(--border)); background: color-mix(in srgb, var(--amber) 9%, transparent); }
 .chk { display: flex; gap: 5px; align-items: center; color: var(--muted);
   font-size: 12.5px; cursor: pointer; white-space: nowrap; }
 #btnNotes.on { border-color: var(--amber); color: var(--amber);
