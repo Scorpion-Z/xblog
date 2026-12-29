@@ -5,7 +5,7 @@ import {
 
 /* ---------------- constants ---------------- */
 
-const rc = (i) => `r${Math.floor(i / 9) + 1}c${(i % 9) + 1}`;
+const rc = (i) => `${Math.floor(i / 9) + 1}行${(i % 9) + 1}列`;
 const toNull = (b) => b.map((v) => (v == null || v === 0 ? null : v));
 
 const DIFF_CN = {
@@ -34,7 +34,7 @@ const CN = {
   "naked-single": ["显性单数", "一个格子的候选数被划到只剩一个 → 直接填上。引擎里叫 Visual Elimination。"],
   "pointing-elimination": ["指向排除", "宫内某数字的候选只落在同一行（或列）上 → 它必在这一线的宫内某格，于是该行/列的其余格都划消它。"],
   "naked-pair": ["显性数对", "同宫两格候选恰好都是 {a,b} → 这两个数字被这两格锁死，宫内其它格划消 a、b。"],
-  "x-wing": ["X-Wing", "某数字在两行中各恰有两个候选格，且四角同列成矩形 → 每列必被其中一角占据，这些列的其它格划消该数字。"],
+  "x-wing": ["X 翼（矩形删减）", "某数字在两行中各恰有两个候选格，且四角同列成矩形 → 每列必被其中一角占据，这些列的其它格划消该数字。"],
   "hidden-pair": ["隐性数对", "宫内两个数字各自只出现在两个格子里 → 这两格被它们锁定，格内其它候选划消。"],
   "hidden-groups": ["隐性数组", "宫内 n 个数字的候选合计只落在 n 个格子里（集体锁定）→ 这 n 格划掉其余所有候选。含隐性三数组/四数组。"],
   "naked-triple": ["显性三数组", "同宫三格的候选合起来恰好只有三个数字 → 三数被锁死，其余格划消这三个数。"],
@@ -43,10 +43,10 @@ const CN = {
   "skyscraper": ["摩天楼", "两把同方向的『X-Wing 半梯』共柱（或同行）→ 两『顶』必有一真，同时看见两顶的格子划消该数字。"],
   "two-string-kite": ["双线风筝", "一行一列各有一对共轭候选，相交于同一宫（风筝）→ 两端至少一真，同时看见『风筝尾』与另一端的格划消该数字。"],
   "crane": ["鹤", "风筝的变体：宫内共轭对 + 线上共轭对，远程端同时看见风筝尾 → 划消公共格中的该数字。"],
-  "y-wing": ["Y-Wing", "三格双值：枢轴格 {a,b}，两翼格分别 {a,c}、{b,c} → 同时看见两翼的格子划消公共数字 c。"],
-  "w-wing": ["W-Wing", "两个内容相同的雙值格 {a,b}，由数字 a 的一对共轭候选连通，且两格同看一格 → 该公共格划消 b（或 a，视连通数字而定）。"],
-  "xyz-wing": ["XYZ-Wing", "三值枢轴格 {a,b,c} + 两个雙值翼 {a,c}、{b,c} → 同时看见三格的格子划消枢轴的『多余数字』。"],
-  "wxyz-wing": ["WXYZ-Wing", "三值格 + 三个雙值格的组合锁定 → 看见三值格的额外数字与全部翼的格子，划消该额外数字。"],
+  "y-wing": ["Y 翼（双值翼）", "三格双值：枢轴格 {a,b}，两翼格分别 {a,c}、{b,c} → 同时看见两翼的格子划消公共数字 c。"],
+  "w-wing": ["W 翼（双值桥）", "两个内容相同的雙值格 {a,b}，由数字 a 的一对共轭候选连通，且两格同看一格 → 该公共格划消 b（或 a，视连通数字而定）。"],
+  "xyz-wing": ["XYZ 翼（三值翼）", "三值枢轴格 {a,b,c} + 两个雙值翼 {a,c}、{b,c} → 同时看见三格的格子划消枢轴的『多余数字』。"],
+  "wxyz-wing": ["WXYZ 翼（四值锁）", "三值格 + 三个雙值格的组合锁定 → 看见三值格的额外数字与全部翼的格子，划消该额外数字。"],
   "simple-colouring": ["简单染色法", "某数字的共轭对连成链，可两色染色；若一色导致矛盾（同宫两同色）→ 该色全灭，划消所有该色候选。"],
   "empty-rectangle": ["空矩形", "宫内某数字的候选行与列不相交，形成『空矩形』；配合宫外的共轭对 → 划消交叠视野中的候选。"],
   "unique-rectangle": ["唯一矩形", "四格成矩形、同宫两角共享雙值 {a,b} → 若四点全留 {a,b} 将双解，违反唯一解 → 用强链破型（划消或锁定）。"],
@@ -54,13 +54,186 @@ const CN = {
   "finned-swordfish": ["带鳍剑鱼", "剑鱼带鳍：鳍格与鱼身同宫 → 看见鳍及鱼身覆盖格的公共格划消该数字。"],
   "jellyfish": ["蜇鱼", "剑鱼的四线版：某数字在四行中各占 2–3 个候选格、覆盖四列 → 这四列的其它格划消该数字。"],
   "finned-jellyfish": ["带鳍蜇鱼", "蜇鱼带鳍的推广 elimination，思路同带鳍剑鱼。"],
-  "bug-plus-one": ["BUG+1", "全盘只剩一个格子有 3 个候选、其余全是雙值格 → 唯一解原理下，这个『虫+1』格的多余数字必为答案（否则雙值环无解可停）。"],
+  "bug-plus-one": ["虫加一（BUG+1）", "全盘只剩一个格子有 3 个候选、其余全是雙值格 → 唯一解原理下，这个『虫+1』格的多余数字必为答案（否则雙值环无解可停）。"],
   "x-chain": ["X-链", "同一数字的共轭对串成强弱交替链 → 链两端同时看见的格子（或链内某数字出现两次处的共视格）划消该数字。"],
   "xy-chain": ["XY-链", "雙值格串成的链（相邻格共享一个数字）→ 同时看见链首、链尾『结论数字』的格子划消它。"],
-  "3d-medusa": ["3D-Medusa", "把染色法升级到『格×数字』节点，强弱关系全盘传导 → 一次性大批量划消。精通之路的分水岭。"],
+  "3d-medusa": ["美杜莎（3D-Medusa）", "把染色法升级到『格×数字』节点，强弱关系全盘传导 → 一次性大批量划消。精通之路的分水岭。"],
   "aic": ["交替推理链 (AIC)", "强推理与弱推理交替的通用链框架：链上任意两点若能『看见』同一格，即可对该格划消——高级链技巧的统一语言。"],
   "nishio": ["试数法 (Nishio)", "假设某候选为真，沿链推出矛盾 → 划消该假设候选。唯一带『试错』色彩的技巧，L10 的看家本领。"],
+  "impossible-candidate": ["非法候选", "你笔记里标了某个数，但同排/同列/同宫的同伴格已经放了它 → 这条笔记必非法，擦掉。"],
+  "missing-candidate": ["缺失候选", "某个候选没有任何排除依据却被擦掉了 → 补回笔记，免得后面的技巧漏看它。"],
+  "hidden-quad": ["隐性四数组", "宫内四个数字的候选合计只落在四个格子里（集体锁定）→ 这四格划掉其余所有候选。"],
 };
+
+/* ---- 技巧中文名查询 ----
+   引擎 step.strategy 带 " Strategy" 后缀、tip.label 可能带 "(Box)" 等 house 后缀；
+   统一去后缀查 STRAT2ID → CN 表。查不到就原样返回（不吞信息）。 */
+const STRAT2ID = {
+  "3D-Medusa Strategy": "3d-medusa", "AIC Strategy": "aic",
+  "BUG+1 Strategy": "bug-plus-one", "Crane Strategy": "crane",
+  "Empty Rectangle Strategy": "empty-rectangle",
+  "Finned Jellyfish Strategy": "finned-jellyfish",
+  "Finned Swordfish Strategy": "finned-swordfish",
+  "Finned X-Wing Strategy": "finned-x-wing",
+  "Hidden Groups Strategy": "hidden-groups",
+  "Hidden Pair Strategy": "hidden-pair", "Hidden Quad Strategy": "hidden-quad",
+  "Single Candidate Strategy": "hidden-single",
+  "Hidden Triple Strategy": "hidden-triple", "Jellyfish Strategy": "jellyfish",
+  "Naked Pair Strategy": "naked-pair", "Naked Quadruple Strategy": "naked-quad",
+  "Visual Elimination Strategy": "naked-single",
+  "Naked Triplet Strategy": "naked-triple",
+  "Nishio Forcing Chain Strategy": "nishio", "Open Singles Strategy": "open-singles",
+  "Pointing Elimination Strategy": "pointing-elimination",
+  "Simple Colouring Strategy": "simple-colouring",
+  "Skyscraper Strategy": "skyscraper", "Swordfish Strategy": "swordfish",
+  "Two-String-Kite Strategy": "two-string-kite",
+  "Unique Rectangle Strategy": "unique-rectangle",
+  "W-Wing Strategy": "w-wing", "WXYZ-Wing Strategy": "wxyz-wing",
+  "X-Chain Strategy": "x-chain", "X-Wing Strategy": "x-wing",
+  "XY-Chain Strategy": "xy-chain", "XYZ-Wing Strategy": "xyz-wing",
+  "Y-Wing Strategy": "y-wing",
+  // 教学伪策略（teachHint 自产，非求解器技巧）
+  "Naked Single": "naked-single", "Hidden Single": "hidden-single",
+  "Impossible Candidate": "impossible-candidate",
+  "Missing Candidate": "missing-candidate",
+};
+function cnOf(label) {
+  if (!label) return null;
+  const id = STRAT2ID[label] || STRAT2ID[label.replace(/\s*\([^)]*\)\s*$/, "")];
+  return id ? (CN[id] || null) : null;
+}
+const cnName = (label) => (cnOf(label) || [])[0] || label;
+const cnDesc = (label) => (cnOf(label) || [])[1] || "";
+/** 实例说明：examples.json 的 caption 形如 "Pointing Elimination Strategy: …"，
+    开头换成中文名，冒号后原文保留；无 caption 回退技巧中文名。 */
+function cnCaption(e) {
+  const cap = e.caption || "";
+  const st = e.step?.strategy || "";
+  if (cap && st && cap.startsWith(st)) return cnName(st) + cap.slice(st.length);
+  return cap || cnName(st);
+}
+
+/* ---------------- 这一步的推理叙述（教学卡） ----------------
+   引擎只给技巧名 + 定义（"某数字在某宫里只剩一格可放"），学习者看不出
+   「这一盘、这一步」为什么成立。这里用 tip 自带的快照（previewBoard /
+   previewCandidates / digitCells / elimMarks / regionCells）把推理重建出来：
+   隐性单数逐格列排除来源，显性单数按行/列/宫列同伴占用，划消步列
+   划消清单 + 图形格 + 区域，指向排除补一句「线内锁定」。 */
+function whyText(tip) {
+  const V = tip.previewBoard || S.vals;
+  const C = tip.previewCandidates || [];
+  const rowOf = (i) => (i / 9) | 0;
+  const colOf = (i) => i % 9;
+  const boxOf = (i) => (((rowOf(i) / 3) | 0) * 3) + (((colOf(i) / 3) | 0));
+  const peersOf = (i) => {
+    const r = rowOf(i), c = colOf(i), s = [];
+    const br = ((r / 3) | 0) * 3, bc = ((c / 3) | 0) * 3;
+    for (let k = 0; k < 9; k++) { s.push(r * 9 + k, k * 9 + c); }
+    for (let dr = 0; dr < 3; dr++) for (let dc = 0; dc < 3; dc++) s.push((br + dr) * 9 + bc + dc);
+    return s.filter((x) => x !== i);
+  };
+  const unitOf = (e, p) => (rowOf(p) === rowOf(e) ? "行" : colOf(p) === colOf(e) ? "列" : "宫");
+  const houseCells = (f, kind) => {
+    const r = rowOf(f), c = colOf(f), a = [];
+    if (kind === "Row") for (let k = 0; k < 9; k++) a.push(r * 9 + k);
+    else if (kind === "Column") for (let k = 0; k < 9; k++) a.push(k * 9 + c);
+    else {
+      const br = ((r / 3) | 0) * 3, bc = ((c / 3) | 0) * 3;
+      for (let dr = 0; dr < 3; dr++) for (let dc = 0; dc < 3; dc++) a.push((br + dr) * 9 + bc + dc);
+    }
+    return a;
+  };
+  const d = tip.digit, f = tip.focusCell;
+  const lines = (arr) => arr.map((s) => `· ${s}`).join("<br>");
+
+  // A. 隐性单数：逐格回答「别的格为什么不能放」
+  const hm = /^Hidden Single \((Row|Column|Box)\)/.exec(tip.label || "");
+  if (hm && d != null && f != null) {
+    const r = rowOf(f), c = colOf(f);
+    const kind = hm[1] === "Row" ? `第 ${r + 1} 行` : hm[1] === "Column" ? `第 ${c + 1} 列` : `宫 ${boxOf(f) + 1}`;
+    const excl = [];
+    for (const e of houseCells(f, hm[1])) {
+      if (e === f || V[e] !== 0 || (C[e] || []).includes(d)) continue;
+      const bs = peersOf(e).filter((p) => V[p] === d);
+      if (!bs.length) continue;
+      const b = bs[0], u = unitOf(e, b);
+      const uIdx = u === "行" ? `第 ${rowOf(b) + 1} 行` : u === "列" ? `第 ${colOf(b) + 1} 列` : `宫 ${boxOf(b) + 1}`;
+      excl.push(`· ${rc(e)} ← ${rc(b)}（同${u}）：${uIdx} 已经有了 ${d}，本格再放就重复`);
+    }
+    return `<div class="why-h">这一步的推理 · 隐性单数</div>` +
+      `<div class="why-rule">规则：一行/列/宫里 1–9 每个数字恰好出现一次 —— 一个家里已经落了 ${d}，就等于把它其余格子的 ${d} 全扫掉。</div>` +
+      lines(excl) +
+      `<br>${kind} 的 8 个非焦点格逐个看，没有一个能放 ${d}；但 ${kind} 迟早必须有一个 ${d} → 只能落在 <b>${rc(f)}</b> → 填 <b>${d}</b>。`;
+  }
+
+  // B. 显性单数：同伴格按行/列/宫列占用数字
+  if (tip.label === "Naked Single" && d != null && f != null) {
+    const g = { 行: [], 列: [], 宫: [] };
+    for (const p of peersOf(f)) {
+      if (V[p] !== 0) g[unitOf(f, p) === "行" ? "行" : unitOf(f, p) === "列" ? "列" : "宫"].push(V[p]);
+    }
+    const used = new Set([...g.行, ...g.列, ...g.宫]);
+    const rem = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((x) => !used.has(x));
+    return `<div class="why-h">这一步的推理 · 显性单数</div>` +
+      `<div class="why-rule">规则：一个家每数字至多一次；${rc(f)} 的 20 个同伴（同行 8 + 同列 8 + 同宫 7）各占掉一个数字。</div>` +
+      lines([
+        `· 同行（第 ${rowOf(f) + 1} 行）已落：${[...new Set(g.行)].sort().join(", ") || "无"} → 这些数字${rc(f)} 放不下`,
+        `· 同列（第 ${colOf(f) + 1} 列）已落：${[...new Set(g.列)].sort().join(", ") || "无"} → 同上`,
+        `· 同宫（宫 ${boxOf(f) + 1}）已落：${[...new Set(g.宫)].sort().join(", ") || "无"} → 同上`,
+      ]) +
+      `<br>9 个数字被占掉 ${used.size} 个，只剩 <b>${rem.join(",")}</b> → 填 <b>${rem[0] ?? d}</b>。`;
+  }
+
+  // C. 划消步：划消清单 + 图形格 + 区域；指向排除补线内锁定一句
+  if ((tip.elimMarks || []).length) {
+    const byDigit = {};
+    for (const m of tip.elimMarks) (byDigit[m.digit] ||= []).push(m.index);
+    const elimLine = Object.entries(byDigit)
+      .map(([dg, cs]) => `从 ${cs.map(rc).join("、")} 划消 <b style="color:var(--red)">${dg}</b>`).join("；");
+    const pat = (tip.digitCells || []).map(rc).join("、");
+    const rows = [...new Set((tip.regionCells || []).map(rowOf))].sort();
+    const cols = [...new Set((tip.regionCells || []).map(colOf))].sort();
+    const boxes = [...new Set((tip.regionCells || []).map(boxOf))].sort();
+    const cont = (a) => a.length > 0 && a[a.length - 1] - a[0] === a.length - 1;
+    const rng = (a) => (a.length === 1 ? `${a[0] + 1}` : `${a[0] + 1}–${a[a.length - 1] + 1}`);
+    const HROW = ["上带", "中带", "下带"], HCOL = ["左带", "中带", "右带"];
+    let reg;
+    if (cols.length === 9 && rows.length === 3 && boxes.length === 3 && cont(rows) && cont(boxes)) {
+      reg = `${HROW[(rows[0] / 3) | 0]}（第 ${rng(rows)} 行）`;
+    } else if (rows.length === 9 && cols.length === 3 && boxes.length === 3 && cont(cols) && cont(boxes)) {
+      reg = `${HCOL[(cols[0] / 3) | 0]}（第 ${rng(cols)} 列）`;
+    } else {
+      reg = [...(cont(rows) ? [`行 ${rng(rows)}`] : rows.map((x) => `第 ${x + 1} 行`)),
+        ...(cont(cols) ? [`列 ${rng(cols)}`] : cols.map((x) => `第 ${x + 1} 列`)),
+        ...(cont(boxes) ? [`宫 ${rng(boxes)}`] : boxes.map((x) => `宫 ${x + 1}`))].join(" + ");
+    }
+    const extra = [];
+    const dcs = tip.digitCells || [];
+    if (dcs.length >= 2) {
+      const rr = [...new Set(dcs.map(rowOf))], bb = [...new Set(dcs.map(boxOf))];
+      const cc = [...new Set(dcs.map(colOf))];
+      if (rr.length === 1 && bb.length === 1) extra.push(`${d} 在宫 ${bb[0] + 1} 里只落在第 ${rr[0] + 1} 行 → 第 ${rr[0] + 1} 行其余格的 ${d} 全划消`);
+      else if (cc.length === 1 && bb.length === 1) extra.push(`${d} 在宫 ${bb[0] + 1} 里只落在第 ${cc[0] + 1} 列 → 第 ${cc[0] + 1} 列其余格的 ${d} 全划消`);
+    }
+    return `<div class="why-h">这一步的推理 · 图形划消</div>` +
+      `<div class="why-rule">规则：图形格（绿）是 ${d} 在这个图形里能落的位置；被它们看见的格（红）再放 ${d} 就和图形格里的 ${d} 撞车。</div>` +
+      elimLine +
+      (pat ? `<br>图形格（绿）：${pat}` : "") +
+      (reg ? `<br>区域（蓝）：${reg}` : "") +
+      (extra.length ? `<br>${lines(extra)}` : "");
+  }
+
+  // D. 笔记调和步
+  if (tip.label === "Missing Candidate" && f != null) {
+    return `<div class="why-h">这一步的推理</div>${rc(f)} 缺候选 ${d}，且没有任何排除技巧 justify 擦掉它 → 应补记进笔记。`;
+  }
+  if (tip.label === "Impossible Candidate" && (tip.elimMarks || []).length) {
+    const m = tip.elimMarks[0];
+    const bl = (tip.relatedCells || [])[0];
+    return `<div class="why-h">这一步的推理</div>${rc(m.index)} 记着 ${m.digit}，但${bl != null ? `同伴 ${rc(bl)} 已经放了 ${m.digit}，` : ""}这条笔记必非法 → 擦掉。`;
+  }
+  return "";
+}
 
 const SOLVE_ERR_CN = {
   [SOLVE_ERROR.INVALID_BOARD]: "盘面非法：不是 81 格、数字越界，或某行/列/宫有重复数字。",
@@ -148,6 +321,7 @@ function makeBoard(el, cellSize, onClick, onSpan) {
   for (let i = 0; i < 81; i++) {
     const d = document.createElement("div");
     d.className = baseClass(i);
+    d.dataset.i = i;
     const v = document.createElement("span");
     v.className = "v";
     const cw = document.createElement("div");
@@ -214,7 +388,7 @@ function renderBoard(cells, vals, candLists, showCands, givens, hl, sel, view) {
         if (pat?.has(dg)) s.className = "pat";
         else if (elim?.has(dg)) s.className = "elim";
         else if (notes?.has(dg)) s.className = "note";
-        else if (legal.has(dg)) s.className = "on";
+        else if (legal.has(dg)) s.className = showCands ? "on" : "off";
         else s.className = "off";
       }
     }
@@ -391,18 +565,18 @@ function doAnalyze(silent) {
   $("#analysisBody").innerHTML = `
     <div class="an-grid">
       <div><span class="k">难度评级</span><br><span class="v"><span class="lvl-badge">${a.difficulty ?? "?"}</span></span></div>
-      <div><span class="k">最难技巧</span><br><span class="v">${a.hardestTechnique ?? "—"}</span></div>
+      <div><span class="k">最难技巧</span><br><span class="v">${a.hardestTechnique ? cnName(a.hardestTechnique) : "—"}</span></div>
       <div><span class="k">工作量 score</span><br><span class="v">${a.score?.toFixed(1) ?? "—"}</span></div>
       <div><span class="k">繁琐度 tedium</span><br><span class="v">${a.tedium?.toFixed(2) ?? "—"}</span></div>
     </div>
     <div class="k muted" style="font-size:12px;margin-bottom:4px">用到的技巧（频次）</div>
     ${bars.map((b) => `
       <div class="strat-row">
-        <span class="nm" title="${b.title}">${b.title}</span>
+        <span class="nm" title="${b.title}">${cnName(b.title)}</span>
         <span class="bar" style="width:${Math.max(6, (b.freq / maxF) * 140)}px"></span>
         <span class="fq">×${b.freq}</span>
       </div>`).join("")}`;
-  if (!silent) banner(`分析完成：评级 <b>${a.difficulty}</b>，最难技巧 <b>${a.hardestTechnique}</b>，score ${a.score?.toFixed(0)}。`);
+  if (!silent) banner(`分析完成：评级 <b>${a.difficulty}</b>，最难技巧 <b>${cnName(a.hardestTechnique)}</b>，score ${a.score?.toFixed(0)}。`);
 }
 
 // 解校验：getUniqueSolution 对非法盘也会返回"表面解"（不查 given 互撞），
@@ -481,9 +655,12 @@ function doTeach() {
   const elimTxt = (tip.elimMarks || [])
     .map((m) => `${rc(m.index)} 划消 <b style="color:var(--red)">${m.digit}</b>`).join("，");
   setHintCard(`
-    <div class="tip-label">${tip.label}${tip.digit ? `<span class="tip-digit">${tip.digit}</span>` : ""}</div>
+    <div class="tip-label"><b>${cnName(tip.label)}</b>${tip.digit ? `<span class="tip-digit">${tip.digit}</span>` : ""}<span class="small muted" style="margin-left:6px" title="${tip.label}">${tip.label}</span></div>
     ${tip.focusCell != null ? `<div class="muted small">焦点格：${rc(tip.focusCell)}</div>` : ""}
-    <div class="tip-expl">${tip.explanation}</div>
+    ${whyText(tip) ? `<div class="tip-why">${whyText(tip)}</div>` : ""}
+    <div class="small muted" style="margin-top:8px">技巧原理（通用定义）</div>
+    <div class="tip-expl">${cnDesc(tip.label) || tip.explanation}</div>
+    ${cnDesc(tip.label) && tip.explanation ? `<div class="small muted" style="margin-top:4px">引擎原文：${tip.explanation}</div>` : ""}
     ${elimTxt ? `<div class="small muted">本步动作：${elimTxt}</div>` : ""}
     <div class="small muted" style="margin-top:6px">看懂后点「✓ 应用这一步」落到盘面（高亮：绿=图形数字，红=划消，紫=节点，蓝=区域）。</div>`);
   renderAll();
@@ -498,7 +675,7 @@ function doApply() {
   $("#btnApply").disabled = true;
   renderAll();
   if (S.vals.every((v) => v !== 0)) checkDone();
-  else setHintCard(`<div class="tip-label">✓ 已应用：${lab}</div>
+  else    setHintCard(`<div class="tip-label">✓ 已应用：<b>${cnName(lab)}</b></div>
     <div class="small muted" style="margin-top:6px">继续「教我下一步」逐步跟学，或点「自动演示」回放完整解法。</div>`);
 }
 
@@ -602,7 +779,7 @@ function demoRender() {
   const placed = step.updates.find((u) => u.filledValue != null);
   const elims = [...new Set(step.updates.map((u) => u.eliminatedCandidate).filter(Boolean))];
   $("#demoStrategy").innerHTML =
-    `<span style="color:var(--purple)">${step.strategy}</span> — ` +
+    `<span style="color:var(--purple)" title="${step.strategy}">${cnName(step.strategy)}</span> — ` +
     (step.type === "value"
       ? `填入 ${rc(placed.index)} = <b style="color:var(--green)">${placed.filledValue}</b>`
       : `划消 ${elims.map((d) => d).join("/")}（红）`);
@@ -623,6 +800,7 @@ function demoTick() {
 
 function startDemo() {
   if (S.demo) { exitDemo(); return; }
+  if (R.open) closeRadial();   // 起演示前先收盘，免得盘悬在演示盘上
   const r = solve(toNull(S.vals));
   if (!r.solved) {
     banner(`自动演示失败：${SOLVE_ERR_CN[r.errorCode] ?? r.error}`);
@@ -649,17 +827,107 @@ function exitDemo(silent) {
   if (!silent) renderAll();
 }
 
+/* ---------------- radial menu · 圆形 1–9 盘 ---------------- */
+/* 左键点空格 = 填数盘，右键点空格 = 笔记盘（辅助标记）。
+   单个 #radial overlay fixed 定位在格心，9 键 40° 各一、1 在顶顺时针。
+   关闭：点数字 / 点 hub / 盘外 pointerdown / Esc。
+   候选可见时点格内会命中 cands span（点候选=直填），不经此处——两路并存。 */
+
+const R = { open: false, i: -1, mode: "fill", el: null };
+const RADIAL_R = 64;   // 圆周半径 px（键心距盘心）
+
+function openRadial(i, mode) {
+  closeRadial();
+  R.open = true; R.i = i; R.mode = mode;
+  const el = document.createElement("div");
+  el.id = "radial";
+  el.className = mode;
+  for (let d = 1; d <= 9; d++) {
+    const a = ((-90 + (d - 1) * 40) * Math.PI) / 180;
+    let cnt = 0;
+    for (const v of S.vals) if (v === d) cnt++;
+    const noted = S.userNotes.get(i)?.has(d);
+    const b = document.createElement("button");
+    b.className = "rnb" + (cnt >= 9 && mode === "fill" ? " done" : "");
+    b.style.setProperty("--k", d - 1);
+    b.style.left = `${Math.cos(a) * RADIAL_R}px`;
+    b.style.top = `${Math.sin(a) * RADIAL_R}px`;
+    b.innerHTML = `<b${mode === "note" && noted ? ' class="on"' : ""}>${d}</b>`;
+    b.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      if (mode === "note") toggleNote(i, d);
+      else setVal(i, d);
+      closeRadial();
+    });
+    el.appendChild(b);
+  }
+  const hub = document.createElement("div");
+  hub.className = "rhub";
+  hub.textContent = mode === "note" ? "笔记" : rc(i);
+  hub.title = mode === "note" ? "笔记盘 · 点击关闭" : `${rc(i)} · 点击关闭`;
+  hub.addEventListener("click", (ev) => { ev.stopPropagation(); closeRadial(); });
+  el.appendChild(hub);
+  document.body.appendChild(el);
+  R.el = el;
+  // 格心定位 + 视口钳制（整圆不出屏）
+  const rect = P.cells[i].root.getBoundingClientRect();
+  const half = RADIAL_R + 26;
+  const cx = Math.min(Math.max(rect.left + rect.width / 2, half + 6), innerWidth - half - 6);
+  const cy = Math.min(Math.max(rect.top + rect.height / 2, half + 6), innerHeight - half - 6);
+  el.style.left = `${cx}px`;
+  el.style.top = `${cy}px`;
+  void el.offsetWidth;   // 冲刷初始样式再上 .in：transition 不依赖 rAF（后台 tab 也稳）
+  el.classList.add("in");
+}
+
+function closeRadial() {
+  if (!R.open) return;
+  R.open = false;
+  R.el?.remove();
+  R.el = null;
+}
+
 /* ---------------- practice events ---------------- */
 
 function bindPractice() {
   P.cells = makeBoard(boardEl, null, (i) => {
-    S.sel = S.sel === i ? -1 : i;   // 再点一次取消选中
+    if (S.demo) { S.sel = S.sel === i ? -1 : i; renderAll(); return; }
+    S.sel = i;
     renderAll();
+    if (!S.vals[i]) openRadial(i, "fill");   // 空格：选中 + 填数盘
+    else closeRadial();                      // 已填格：纯选中（Esc 取消）
   }, (i, d) => {
     // 点格内候选直接填数（笔记模式下 = 切换笔记）
     S.sel = i;
     if (S.notes) toggleNote(i, d); else setVal(i, d);
   });
+
+  // 右键空格 = 笔记盘；右键已填/已知格仅吞掉系统菜单
+  boardEl.addEventListener("contextmenu", (e) => {
+    const cellEl = e.target.closest(".cell");
+    if (!cellEl) return;
+    e.preventDefault();
+    if (S.demo) return;   // 演示播放中：只吞系统菜单，不在演示盘上叠笔记盘
+    const i = Number(cellEl.dataset.i);
+    S.sel = i;
+    renderAll();
+    if (!S.vals[i]) openRadial(i, "note");
+    else closeRadial();
+  });
+
+  /* 右键落在菜单体自身（hub/键）时 target 不是 .cell、进不了上面的 board 处理器
+     （菜单中心=格心，hub 正好压在光标下）：这里兜底压掉系统菜单；
+     fill 盘开着时右键本体 → 同格切笔记盘 */
+  document.addEventListener("contextmenu", (e) => {
+    if (!R.open || !e.target.closest("#radial")) return;
+    e.preventDefault();
+    if (R.mode !== "note") openRadial(R.i, "note");
+  });
+
+  // 盘外按下即收（点别的格时会先收、再由该格 click 重开/移动）
+  document.addEventListener("pointerdown", (e) => {
+    if (R.open && !e.target.closest("#radial")) closeRadial();
+  }, true);
 
   // 难度 chips（点击即切难度并生成）
   const chips = $("#chips");
@@ -759,16 +1027,18 @@ function bindPractice() {
     if (S.demo) return;
     const i = S.sel;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { doUndo(); e.preventDefault(); return; }
-    if (e.key === "Escape") { S.sel = -1; renderAll(); e.preventDefault(); return; }
+    if (e.key === "Escape") { if (R.open) closeRadial(); else S.sel = -1; renderAll(); e.preventDefault(); return; }
     if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === "n") { toggleNotes(); e.preventDefault(); return; }
     if (/^[1-9]$/.test(e.key)) {
       const d = Number(e.key);
       if (i < 0) { banner("先点一个格子，再填数。"); e.preventDefault(); return; }
       if (S.notes) toggleNote(i, d); else setVal(i, d);
+      if (R.open) closeRadial();   // 盘开着时键盘填数 → 收盘，免得角标/余数陈旧
       e.preventDefault();
     }
     else if (e.key === "0" || e.key === "Backspace" || e.key === "Delete") {
       if (S.notes && S.userNotes.has(i)) clearNotes(i); else setVal(i, 0);
+      if (R.open) closeRadial();
       e.preventDefault();
     }
     else if (e.key.startsWith("Arrow") && i >= 0) {
@@ -778,7 +1048,9 @@ function bindPractice() {
       if (e.key === "ArrowDown") nr = (r + 1) % 9;
       if (e.key === "ArrowLeft") nc = (c + 8) % 9;
       if (e.key === "ArrowRight") nc = (c + 1) % 9;
-      S.sel = nr * 9 + nc; renderAll(); e.preventDefault();
+      S.sel = nr * 9 + nc; renderAll();
+      if (R.open) closeRadial();   // 选中移走 → 盘不再压在旧格上
+      e.preventDefault();
     }
   });
 }
@@ -887,7 +1159,7 @@ function renderExample() {
     <div class="ex-wrap">
       <div><div id="exBoard" class="board"></div></div>
       <div style="flex:1;min-width:240px">
-        <div class="ex-caption">${e.caption || e.step.strategy}</div>
+        <div class="ex-caption">${cnCaption(e)}</div>
         <div id="exStepDetail"></div>
       </div>
     </div>`;

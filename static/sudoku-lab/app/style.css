@@ -187,6 +187,11 @@ body.notes-on .padn b { color: var(--amber); }
   border: 1px solid var(--amber); color: var(--amber); border-radius: 6px;
   padding: 0 8px; margin-left: 8px; font-weight: 700; }
 #hintBody .tip-expl { margin: 8px 0; }
+.tip-why { margin: 8px 0; padding: 8px 10px; border-left: 3px solid var(--accent);
+  border-radius: 6px; background: color-mix(in srgb, var(--accent) 9%, transparent);
+  font-size: 13px; line-height: 1.75; }
+.tip-why .why-h { font-weight: 600; margin-bottom: 2px; }
+.tip-why .why-rule { margin: 2px 0 6px; opacity: .82; }
 .t-actions { display: flex; gap: 8px; margin-top: 10px; }
 .t-actions .primary { flex: 1; }
 .t-mini { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
@@ -246,6 +251,38 @@ body.notes-on .padn b { color: var(--amber); }
 .ex-steps th { color: var(--muted); font-weight: 500; }
 .atlas-empty { border: 1px dashed var(--border); border-radius: 10px;
   padding: 18px; color: var(--muted); }
+
+/* ============ radial menu · 圆形 1–9 盘 ============ */
+#radial { position: fixed; z-index: 90; width: 0; height: 0; }
+#radial::after { content: ""; position: absolute; width: 176px; height: 176px;
+  margin: -88px 0 0 -88px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(0,0,0,.5) 40%, rgba(0,0,0,.22) 62%, rgba(0,0,0,0) 76%); }
+html[data-theme="light"] #radial::after {
+  width: 150px; height: 150px; margin: -75px 0 0 -75px;
+  background: radial-gradient(circle, rgba(15,23,42,.18) 40%, rgba(15,23,42,.06) 62%, rgba(15,23,42,0) 76%); }
+#radial .rnb { position: absolute; width: 36px; height: 36px; margin: -18px 0 0 -18px;
+  border-radius: 50%; background: var(--panel2); border: 1px solid var(--border);
+  color: var(--text); display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 10px rgba(0,0,0,.45); padding: 0;
+  opacity: 0; transform: scale(.5);
+  transition: opacity .13s ease, transform .13s ease, border-color .12s; }
+#radial.in .rnb { opacity: 1; transform: scale(1); transition-delay: calc(var(--k) * 8ms); }
+#radial.in .rnb:hover { transform: scale(1.1); }
+#radial .rnb b { font-size: 15px; font-weight: 700; line-height: 1; }
+#radial .rnb.done { opacity: .45; }
+#radial .rnb.done b { text-decoration: line-through; }
+#radial .rnb b.on { color: var(--amber); }
+#radial.fill .rnb:hover { border-color: var(--accent); }
+#radial.fill .rnb:hover b { color: var(--accent); }
+#radial.note .rnb { border-color: var(--amber); }
+#radial.note .rnb:hover b { color: var(--amber); }
+#radial .rhub { position: absolute; min-width: 30px; height: 22px; padding: 0 7px;
+  margin: 0; transform: translate(-50%, -50%); white-space: nowrap;
+  border-radius: 999px; border: 1px dashed var(--muted);
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  color: var(--muted); font-size: 10px; display: flex; align-items: center;
+  justify-content: center; cursor: pointer; opacity: .92; }
+#radial .rhub:hover { color: var(--text); border-color: var(--muted); }
 
 /* ============ responsive ============ */
 @media (max-width: 1060px) {
