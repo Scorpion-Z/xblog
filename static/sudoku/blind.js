@@ -100,18 +100,28 @@ export function blind(p,{display,grid,pad,btn,back,finish,field,plan,again}){
 // No named technique, highlighted digit or source cells before submission.
 export function expert({p,a,c,solutions},{display,grid,pad,btn,back,finish,field,plan,again},label){
  const notes=c.map(list=>list.reduce((v,d)=>v|1<<d,0))
- let n=0,removing=false
+ let n=0,removing=false,filter=false,inspect=false,zoom=-1
  const pattern=[],targets=[]
  const choose=t('选择依据格和待排除数字','Select pattern cells and a digit','根拠のマスと消す数字を選ぶ')
  const eliminate=t('选齐可排除该数的其他空格','Select all elimination cells','除外できるマスを全て選ぶ')
  function show(){
   const selected=removing?targets:pattern
-  display(t('九域盲测','Realm test','初見の試練'),'<div class="studyPlay">'+grid(p,a,{notes,good:removing?pattern:[],picked:selected})+
-   '<section><strong>'+(removing?eliminate:choose)+' · '+(n||'?')+'</strong><p>'+selected.map(name).join(' ')+'</p>'+
+  const scroll=$('dialog').scrollTop
+  const masks=filter&&n?notes.map(mask=>mask&(1<<n)):notes
+  display((label.includes('预练')?'九域预练 · 不计认证':t('九域盲测','Realm test','初見の試練')),'<div class="studyPlay expertGrid'+(filter&&n?' oneDigit':'')+'">'+grid(p,a,{notes:masks,good:removing?pattern:[],picked:selected})+
+   '<section><div class="lensRow"><button id="filterDigit" aria-pressed="'+filter+'" '+(n?'':'disabled')+'>'+(filter?'全部候选':n?'只看 '+n:'先选数字')+'</button><button id="zoomProof" aria-pressed="'+inspect+'">'+(inspect?'结束放大':'放大看格')+'</button></div>'+
+   (inspect?'<div class="lensRead" role="status">'+(zoom<0?'点格放大，保留已选依据':name(zoom)+'　'+(a[zoom]||c[zoom].join(' · ')))+'</div>':'')+
+   '<div class="proofChoices"><strong>'+(removing?eliminate:choose)+' · '+(n||'?')+'</strong><span>已选 '+selected.length+' 格</span><button id="undoProof" '+(selected.length?'':'disabled')+'>撤销</button></div>'+
    (removing?btn('revise',choose):pad())+btn('verifyMove',removing?t('提交推理','Submit','提出'):eliminate,true)+
    btn('revealMove',t('看示范 · 转练习','Show example','例を見る'))+btn('syllabus',back)+'</section></div>')
+  if(zoom>=0)$('[data-square="'+zoom+'"]').classList.add('examined')
+  $('#filterDigit').onclick=()=>{filter=!filter;show()}
+  $('#zoomProof').onclick=()=>{inspect=!inspect;zoom=-1;show()}
+  $('#undoProof').onclick=()=>{selected.pop();show()}
+  if(n||selected.length||inspect)$('dialog').scrollTop=scroll
   for(const b of document.querySelectorAll('[data-square]'))b.onclick=()=>{
    const i=+b.dataset.square
+   if(inspect){zoom=i;return show()}
    if(a[i]||removing&&pattern.includes(i))return
    if(selected.includes(i))selected.splice(selected.indexOf(i),1)
    else selected.push(i)
@@ -136,7 +146,7 @@ export function expert({p,a,c,solutions},{display,grid,pad,btn,back,finish,field
   const outcome=finish(match?{n,evidence:pattern,targets}:alternate?'alternate':null)
   const status=match?t('独立通过','Verified','合格'):alternate?t('其他有效解法','Valid alternative','別解'):t('示范','Example','例')
   display(status+' · '+label,'<div class="studyPlay">'+grid(p,a,{notes,good:m.pattern,bad:m.targets})+
-   '<section><strong>− '+m.n+' · '+m.targets.map(name).join(' ')+'</strong><p>'+gridLesson({...m,c}).steps.slice(0,-1).map(s=>s.text).join(' ')+'</p>'+
+   '<section><strong>− '+m.n+' · '+m.targets.map(name).join(' ')+'</strong><p>'+gridLesson({...m,c}).steps.slice(0,-1).map(s=>s.text.replaceAll('金格','绿格').replaceAll('gold cells','green cells').replaceAll('金色','緑色')).join(' ')+'</p>'+
    (outcome==='field'?btn('takeField',t('继续整盘','Finish grid','全盤へ'),true):!match?btn('newProof',t('换新题','Try again','再挑戦')):'')+
    btn('returnPlan',t('今日训练','Today','今日の練習'))+'</section></div>')
   if($('#takeField'))$('#takeField').onclick=field

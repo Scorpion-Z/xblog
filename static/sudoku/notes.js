@@ -4,14 +4,19 @@ import {candidates} from './engine.js'
 export function allowed(board,i){
  return board[i]?0:candidates(board,i).reduce((mask,n)=>mask|(1<<n),0)
 }
+// In a solo exam, even conflicting notes belong to the player.
+export function noteMask(game,i){
+ if(game.guideMode==='cert')return game.a[i]?0:0x3fe
+ return allowed(game.a,i)
+}
 export function visible(game,i){
- return allowed(game.a,i) & (game.auto ? ~game.excluded[i] : game.marks[i])
+ return noteMask(game,i) & (game.auto&&game.guideMode!=='cert' ? ~game.excluded[i] : game.marks[i])
 }
 export function toggle(game,indices,n,manual=false){
  const bit=1<<n
- const targets=indices.filter(i=>allowed(game.a,i)&bit)
+ const targets=indices.filter(i=>noteMask(game,i)&bit)
  if(!targets.length)return false
- const auto=game.auto&&!manual
+ const auto=game.auto&&!manual&&game.guideMode!=='cert'
  const remove=targets.every(i=>(visible(game,i)&bit)&&(!manual||(game.marks[i]&bit)))
  const layer=auto?game.excluded:game.marks
  for(const i of targets){

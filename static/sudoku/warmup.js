@@ -1,5 +1,6 @@
 // Isolated, unscored diagrams. Only the candidates needed for the proof are shown.
 import {words as t} from './global.js'
+import {shuffle} from './training.js'
 import {cells} from './engine.js'
 const $=s=>document.querySelector(s)
 const names={fish:'X-Wing',wing:'XY-Wing',chain:'XY-Chain',sword:'Swordfish',jelly:'Jellyfish',
@@ -40,7 +41,15 @@ export function warmup(kind,modal,done,finishLabel,preview){
  t('多出的 1 在交叉区域以外，不能再断定数字一定落在交叉处。','The extra 1 is outside the intersection. The lock is gone.','交点の外にも1の候補があり、限定できません。')
  const badFirst=Math.random()<.5
  const digit=2+Math.floor(Math.random()*8)
- const shifted=i=>(i%9)*9+8-Math.floor(i/9)
+ // Permute whole bands/stacks and their members so boxes and peers survive.
+ const axis=()=>shuffle([0,1,2]).flatMap(b=>shuffle([0,1,2]).map(j=>3*b+j))
+ const rows=axis(),columns=axis(),swap=Math.random()<.5
+ const shifted=i=>{
+  const r=rows[Math.floor(i/9)],c=columns[i%9]
+  return swap?9*c+r:9*r+c
+ }
+ const selected=new Set()
+ let proved=false
  const displayDigit=n=>1+(n+digit-2)%9
  function screen(stage,msg='',answered=false,flip=false){
   const quiz=stage===2||stage===3,invalid=quiz&&(((stage===2)===badFirst)!==flip)
@@ -52,20 +61,28 @@ export function warmup(kind,modal,done,finishLabel,preview){
    const noise=i===50||i===68
    const value=source&&chain?(j+1)+'·'+(j===sources.length-1?1:j+2)+(invalid&&j===1?'·9':''):source||noise||i===target||invalid&&!chain&&i===extra?'1':''
    const v=transfer?value.replace(/[1-9]/g,n=>displayDigit(+n)):value
-   const state=transfer&&!answered?'':source?(chain?'source chainCell':'source'):i===target&&(quiz||answered)?'query':base?'base':''
-   const label=state.startsWith('source')?'依据 '+(j+1):state==='query'?'目标':state==='base'?'观察区':''
+   const state=transfer&&!answered?(selected.has(pos)?'markedStep':''):source?(chain?'source chainCell':'source'):i===target&&(quiz||answered)?'query':base?'base':''
+   const label=state==='markedStep'?'已选':state.startsWith('source')?'依据 '+(j+1):state==='query'?'目标':state==='base'?'观察区':''
    const name='第'+(Math.floor(pos/9)+1)+'行第'+(pos%9+1)+'列 '+label+(v?' 候选 '+v:' 空白')
    return '<button data-mini="'+pos+'" aria-label="'+name+'" class="'+state+'" style="--delay:'+Math.max(0,j)*.16+'s" '+((stage===1||transfer&&!answered)&&v?'':'disabled')+'>'+v+'</button>'
   }).join('')
   const label=stage===0?reason:stage===1?t('点一个依据格以外，可以删掉 1 的位置。带下划线的是依据。','Tap a cell outside the underlined pattern to remove 1.','下線以外で1を消せる場所を選ぼう。'):quiz?
-   '只凭这组条件，目标格里的 1 一定可以删吗？':answered?'新图验证完成。现在试试完整棋盘。':'换个方向。在没有标记的新图里，找一个可以删掉 '+digit+' 的位置。'
-  const actions=quiz?answered?[[more,()=>screen(stage+1),true],['对照另一幅',()=>screen(stage,'',true,!flip)]]:
+   '只凭这组条件，目标格里的 1 一定可以删吗？':answered?'新图验证完成。现在试试完整棋盘。':proved?'依据成立。点出能删掉 '+digit+' 的位置。':'换一张图。选出 '+sources.length+' 个依据格，再找能删掉 '+digit+' 的位置。'
+  const actions=transfer&&!answered&&!proved?[['确认依据 · '+selected.size+'/'+sources.length,()=>{
+   proved=selected.size===sources.length&&sources.every(j=>selected.has(shifted(j)))
+   screen(stage,proved?'':chain?'检查首尾和中间每一组双候选。':size?'沿行或列看，同一组线能否占满交叉线？':'检查候选是否全在同一行或列与宫的交叉处。')
+  },true],['重选',()=>{selected.clear();screen(stage)}]]:quiz?answered?[[more,()=>screen(stage+1),true],['对照另一幅',()=>screen(stage,'',true,!flip)]]:
    [true,false].map(yes=>[yes?'可以删':'依据不足',()=>{
     const right=yes!==invalid
     screen(stage,(right?'判断成立。':'再想想。')+(invalid?whyNot:reason),right)
    }]):stage===0?[[more,()=>screen(1),true]]:transfer&&answered?[...(preview?[['去陌生盘预练',preview,true]]:[]),[finishLabel||'进入实战',done,!preview],['重看图解',()=>screen(0)]]:[]
   modal(names[kind]+' · '+(stage+1)+'/5','<div class="study" translate="no"><p>候选示意图 · 只显示相关小数字</p><div class="miniProof">'+view+'</div><p>'+label+'</p><p class="studyTrace" role="status">'+(flip?invalid?whyNot:reason:msg)+'</p></div>',actions)
   for(const b of document.querySelectorAll('[data-mini]:enabled'))b.onclick=()=>{
+   const pos=+b.dataset.mini
+   if(transfer&&!proved){
+    if(selected.has(pos))selected.delete(pos);else selected.add(pos)
+    screen(4);$('[data-mini="'+pos+'"]').focus({preventScroll:true});return
+   }
    if(+b.dataset.mini===(transfer?shifted(target):target))return transfer?screen(4,'已找出排除格。下划线表示依据，双框表示排除目标。',true):screen(2,'找到排除格了。接下来检查条件是否仍然成立。')
    $('.studyTrace').textContent=transfer?'再检查这个格子与依据格之间的限制。':reason
   }

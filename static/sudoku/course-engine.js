@@ -21,6 +21,23 @@ const same=(a,b)=>a.length===b.length&&a.every(i=>b.includes(i))
 export const name=i=>'R'+(row(i)+1)+'C'+(col(i)+1)
 export const unitName=k=>'RCB'[Math.floor(k/9)]+(k%9+1)
 
+// Choose among all valid units. Alternate orientations when both are available.
+export function assignedLesson(a,kind,previous){
+ if(!['house','line'].includes(kind))return findLesson(a,kind)
+ const groups=new Map()
+ findLesson(a,kind,m=>{
+  if(!groups.has(m.k))groups.set(m.k,[])
+  groups.get(m.k).push(m)
+  return false
+ })
+ const pick=list=>list[Math.floor(Math.random()*list.length)]
+ const all=[...groups.keys()]
+ const column=previous==null?Math.random()<.5:previous<9
+ const wanted=all.filter(k=>kind==='line'?(k>=9)===column:k!==previous)
+ const choices=groups.get(pick(wanted.length?wanted:all))
+ return choices&&pick(choices)
+}
+
 // Require a concrete placement that wasn't unique in the target house before elimination.
 export function findLesson(a,kind,accept=()=>true,strict=true){
  const c=a.map((v,i)=>v?[]:candidates(a,i))

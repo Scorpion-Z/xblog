@@ -193,3 +193,32 @@ body:has(#checkHelp:not([hidden])) :is(#trailCue,#checkBoard){display:none!impor
 .miniProof button.source{text-decoration:underline;text-underline-offset:.16em}
 .miniProof button.query{outline:3px double #744003;outline-offset:-4px}
 .miniProof button:has(+.chainCell){letter-spacing:-.05em}
+
+/* Keep the board in place as the player inspects and selects evidence. */
+.studyGrid button.showStep,.studyGrid button.examined{outline:3px solid #11649e;outline-offset:-4px}
+.studyGrid .showStep b{ text-decoration:underline }
+.miniProof button.markedStep{background:#ffe486;box-shadow:inset 0 0 0 2px #996209}
+.expertGrid.oneDigit .studyGrid button span{display:grid;grid-template:1fr/1fr;place-items:center;font-size:5.4cqw;color:#1455a1}
+.expertGrid.oneDigit .studyGrid b:empty{display:none}
+.lensRow,.proofChoices{display:flex;gap:6px;align-items:center;margin:5px 0}
+.expertGrid .lensRow button{flex:1;width:auto;margin:0;min-height:38px;font-size:15px}
+.expertGrid .lensRow button[aria-pressed=true]{background:#bce8fd}
+.lensRead{background:#e7f4fd;font-size:19px;line-height:1.6;color:#103e68;text-align:center;border-radius:7px;font-weight:700}
+.proofChoices{justify-content:space-between;flex-wrap:wrap;font-size:14px}
+.proofChoices span{white-space:nowrap}
+.expertGrid .proofChoices button{width:auto;margin:0;font-size:14px;padding:5px 9px;box-shadow:none}
+.expertGrid .studyPad{margin:8px 0}
+.studyStage summary,.road>details>summary{padding:10px 0;text-align:left;font-size:15px;color:#274e71}
+@media(max-width:600px){
+ .expertGrid .studyGrid,.bridge .studyGrid{margin-bottom:6px}
+ .expertGrid .proofChoices{font-size:13px;gap:4px}
+ .expertGrid .studyPad button{min-width:0}
+ .bridge strong{font-size:15px}
+ .bridge .studyTrace{margin:6px 0}
+ .study:has(.miniProof) p{margin:7px 0;line-height:1.45}
+}
+
+.learning #trailCue,.learning #firstSteps{display:none!important}
+.expertGrid.oneDigit .studyGrid b:not(:empty){background:#d6ebff;border-radius:50%;display:grid;place-items:center;width:7.6cqw;height:7.6cqw;font-size:4.9cqw}
+.expertGrid.oneDigit .studyGrid .pick b:not(:empty){background:#ffe486;color:#163b67}
+.expertGrid.oneDigit .studyGrid .proof b:not(:empty){background:#9aeaca}

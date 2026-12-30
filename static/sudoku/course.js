@@ -11,7 +11,7 @@ import {words as t} from './global.js'
 import {cells,digits,units,col,box,peers,solve} from './engine.js'
 import {rearrange,shuffle} from './training.js'
 import bank from './course-bank.js'
-import {stages,classic,lessons,findLesson,variantLesson,extras,prove,name,unitName} from './course-engine.js'
+import {stages,classic,lessons,findLesson,assignedLesson,variantLesson,extras,prove,name,unitName} from './course-engine.js'
 import {title,names,intro,rules,explain,plainUnit} from './course-words.js'
 
 const $=s=>document.querySelector(s)
@@ -180,7 +180,8 @@ export function school(data,save,modal,current,useHint,commit,links){
  function practice(k,show=!skills[k]?.seen){
   progress.selected=selected=stationFor(k)
   const p=fresh(k),a=Array.from(p.given,Number)
-  const m=classic.includes(k)?findLesson(a,k):variantLesson(p,a)
+  const m=classic.includes(k)?assignedLesson(a,k,skills[k]?.lastUnit):variantLesson(p,a)
+  if(k==='house'||k==='line')record(k).lastUnit=m.k
   save()
   play(p,m,show,false)
  }
@@ -219,6 +220,7 @@ export function school(data,save,modal,current,useHint,commit,links){
     </section>
    </div>`)
    if($('#clueText'))$('#clueText').textContent=clueFor(p,m.i)
+   if(locate&&!fading){$('.studyGrid').dataset.unit=m.k;$('.studyGrid').dataset.number=m.n}
    if($('#showBasis'))$('#showBasis').onclick=()=>{feedback='先看依据，再逐个排除。';render()}
    if($('#flashUnit'))$('#flashUnit').onclick=()=>{
     for(const j of units[m.k]){
@@ -278,6 +280,10 @@ export function school(data,save,modal,current,useHint,commit,links){
    if(guided)r.guidedAt??=Date.now()
    remember(k)
    if(!guided&&!missed){
+    if(k==='line'){
+     const axis=m.k<9?'rows':'columns'
+     r[axis]=(r[axis]||0)+1
+    }
     const review=ready(k)
     r.score=Math.min(2,r.score+1)
     delete r.missed
@@ -370,6 +376,13 @@ export function school(data,save,modal,current,useHint,commit,links){
    finish(proof){
     if(proof==='alternate')return
     const outcome=trace(r,proof&&{...proof,seed:p.seed})
+    if(outcome&&proof&&k==='line'){
+     const m=findLesson(Array.from(p.given,Number),k,v=>v.i===proof.i&&v.n===proof.n&&v.blocked.every(j=>proof.evidence.some(i=>peers[j].includes(i))),false)
+     if(m){
+      const axis=m.k<9?'rowProofs':'columnProofs'
+      r[axis]=(r[axis]||0)+1
+     }
+    }
     remember(k)
     if(outcome==='field'){
      const a=Array.from(p.given,Number)
@@ -549,7 +562,7 @@ export function school(data,save,modal,current,useHint,commit,links){
    teach(a,m)
    return true
   },
-  practice,open:()=>menu(),plan,failures,proofPractice,resume:()=>exam(),recommended:()=>progress.run?exam():menu(frontier()),
+  practice,certification,open:()=>menu(),plan,failures,proofPractice,resume:()=>exam(),recommended:()=>progress.run?exam():menu(frontier()),
   snapshot:(a,focus,bad,good=[],notes=[])=>grid({kind:'easy',given:a},a,{focus,bad,good,notes}),
   hint(){
    if(!progress.coach)return false

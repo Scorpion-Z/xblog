@@ -1,4 +1,4 @@
-import {candidates} from './engine.js'
+import {candidates,units} from './engine.js'
 
 const day=86400000
 export const mastered=3
@@ -76,7 +76,9 @@ export function collect(data,l,report,read){
  read(l,report).forEach((item,index)=>{
   if(item.cascade)return
   if(item.errors||item.source==='guided'||item.source==='seen'){
-   incoming.set(identity(item),{index,turn:item.turn,kind:item.kind,errors:item.errors,source:item.source,stage:0,due:0,failures:0})
+   const goal=report.incidents?.find(f=>f.turn===item.turn)?.goal
+   const locate=goal&&goal.k!=null&&goal.n&&units[goal.k].filter(i=>!item.a[i]).length>1&&item.a.filter((v,j)=>!v&&units[goal.k].includes(j)&&candidates(item.a,j).includes(goal.n)).length===1
+   incoming.set(identity(item),{index,turn:item.turn,kind:locate?'hidden':item.kind,...(locate?{goal}:{}),errors:item.errors,source:item.source,stage:0,due:0,failures:0})
   }
  })
  for(const batch of batches){

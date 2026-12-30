@@ -7,8 +7,8 @@ const route=[
  [3,'规则与补缺',['last']],
  [6,'先扫宫，再扫行列',['hidden']],
  [10,'行列与手写标记',['hidden','single']],
- [15,'合并三种限制',['single']],
- [20,'混合找突破口',['last','hidden','single']],
+ [15,'在行列宫找唯一位置',['single']],
+ [20,'唯一候选与标记',['last','hidden','single']],
  [25,'学会只删不填',['point','claim']],
  [30,'显性与隐性数对',['pair']],
  [35,'三数组与过渡实战',['triple']],
@@ -48,7 +48,10 @@ const examples={
 const day=86400000
 export function saveProof(data,kind,proof){
  const info=(data.reasoning??={})[kind]??={}
- if(info.proofs?.some(p=>p.a===proof.a))return
+ if(info.proofs?.some(p=>p.a===proof.a)||info.checkpoints?.includes(proof.a))return
+ // A different partial position of the same board is not a fresh test.
+ if(proof.source==='board'&&info.first&&info.next<=proof.at)return
+ if(!info.first||info.next<=proof.at)(info.checkpoints??=[]).push(proof.a)
  info.proofs=[...(info.proofs||[]).slice(-11),proof]
  if(proof.blind){
   const grids=data.blindGrids??=[]
@@ -69,13 +72,14 @@ export function routeMap(level,links){
   const proof=info?.proofs||[]
   const tier={last:0,single:0,hidden:1,point:2,claim:2,pair:2,triple:2,fish:3,wing:3,trial:4}[k]
   const full=Object.values(data.certificates||{}).some(v=>v.tier>=tier)
-  const status=info?.week?(full?'整盘和跨日复测已通过':'跨日复测已通过，还需独立整盘'):info?.next?(info.next<=Date.now()?'现在可以复测':'新题复测 '+new Date(info.next).toLocaleDateString()):'首次证明后安排次日和满七天复测'
+  const status=info?.week?'该技巧跨日复测已通过':info?.next?(info.next<=Date.now()?'现在可以复测':'新题复测 '+new Date(info.next).toLocaleDateString()):'首次证明后安排次日和满七天复测'
   modal(label+' · 五阶段','<p>'+tip+'</p><p>已提交有效依据 '+proof.length+' 次。独立题允许其他有效解法，按实际证明的技巧记录。整盘成绩单独记录。</p><p>'+status+'。</p>',[
    ['① 认识 · 看例子',()=>examples[k]?train(k,0):warmup(k,modal,()=>open(k))],
    ['② 理解 · 判断条件'+(info?.concept?' ✓':''),()=>examples[k]?quiz(k):warmup(k,modal,()=>{understood(k);open(k)})],
    ['③ 跟练 · 少一点提示',()=>train(k,1)],
    ['④ 独立 · 自选一步并点出依据',()=>mix(k)],
-   ['⑤ 精通 · '+['入门','初级','进阶','高手','大师'][tier]+'新盘认证'+(full?' ✓':''),()=>links.exam(tier)],['回到阶段路线',()=>routeMap(level,links)]])
+   ['⑤ 精通 · '+(info?.week&&proof.length?'跨日证明 ✓':info?.day?'等待七日复测':proof.length?'换盘复测':'先证明一步'),()=>mix(k)],
+   ['整盘 · '+['入门','初级','进阶','高手','大师'][tier]+'新盘认证'+(full?' ✓':''),()=>links.exam(tier)],['回到阶段路线',()=>routeMap(level,links)]])
  }
  function understood(k){
   const r=(data.reasoning??={})[k]??={}
@@ -107,14 +111,15 @@ export function routeMap(level,links){
  if(end===3)extras.push(['30 秒规则演示',()=>rulesDemo(modal)])
  if(end===6)extras.push(['宫内排除',()=>practice('house')])
  if(end===10)extras.push(['练习标记',()=>primer(modal)],['行列排除',()=>practice('line')])
+ if(end===25||end===30)extras.push(['实战短练 · 找依据、删数、填回',()=>links.shortLesson(end===25?'claim':'pair'),true])
  if(end===30)extras.push(['隐性数对 · 数对占位',()=>practice('pair')])
  if(end===45)extras.push(['XY-Chain · 链式排除',()=>preview('chain')])
  if(end===90)for(const k of ['fish','wing','chain','sword','jelly'])extras.push([k+' · 预练',()=>preview(k)])
  modal(bridge?'第 31 关前 · 过渡训练':title,'<div class="study"><p>'+(bridge?'先学删数，再用两盘验证。原第 31 关可能需要连续排除和反证，可随时回主线。':'短练可选，原关卡和存档保留。')+'</p><details><summary>选择阶段 · 1–90 关</summary><div class="routeList">'+titles+'</div></details></div>',[...extras,...items.map(skill),['不指定技巧 · 混合盲测',()=>mix()],['返回主线',links.resume]])
- for(const b of document.querySelectorAll('[data-route]'))b.onclick=()=>routeMap(route[+b.dataset.route][0]-1,links)
+ for(const b of document.querySelectorAll('[data-route]'))b.onclick=()=>links.pathway(route[+b.dataset.route][0]-1)
 }
 const same=(a,b)=>a.length===b.length&&a.every(i=>b.includes(i))
-export function evidenceFor(a,i,n,remove,selected,preferred){
+export function evidenceFor(a,i,n,remove,selected,preferred,unit){
  const c=a.map((v,j)=>v?[]:candidates(a,j))
  if(!c[i]?.includes(n)||!selected.length)return
  if(remove){
@@ -129,12 +134,12 @@ export function evidenceFor(a,i,n,remove,selected,preferred){
  const single=selected.every(j=>a[j]&&peers[i].includes(j))&&new Set(selected.map(j=>a[j])).size===8
  if(single&&preferred==='single')return {kind:'single',i,n,c}
  for(const [k,u] of units.entries()){
-  if(!u.includes(i))continue
+  if(!u.includes(i)||unit!=null&&unit!==k)continue
   const others=u.filter(j=>j!==i&&!a[j])
   if(!others.length&&same(selected,u.filter(j=>j!==i)))return {kind:'last',k,i,n,c}
   if(others.length&&selected.every(j=>a[j]===n&&others.some(b=>peers[b].includes(j)))&&others.every(b=>selected.some(j=>peers[b].includes(j))))return {kind:'hidden',k,i,n,c}
  }
- if(single)return {kind:'single',i,n,c}
+ if(single&&unit==null)return {kind:'single',i,n,c}
 }
 // A trial is checked against the actual last position in the temporary branch.
 export function proveStep(a,x,modal,grid,finish){
@@ -143,9 +148,9 @@ export function proveStep(a,x,modal,grid,finish){
  const notes=a.map((v,j)=>v?0:candidates(a,j).reduce((b,d)=>b|1<<d,0))
  const title=place(i)+(remove?' 排除 ':' 填入 ')+n
  function render(msg=''){
-  modal('点格说明 · '+title,'<div class="study studyPlay">'+grid(a,i,[...picked],notes)+'<section><p>'+(remove?'选出组成推理图形的所有依据格，不含排除格。':'选出挡住其余空位的同数，或用八种已有数字证明只剩一个数。')+'</p><p class="studyTrace" role="status">'+(msg||'已选 '+picked.size+' 格')+'</p></section></div>',
+  modal('点格说明 · '+title,'<div class="study studyPlay">'+grid(a,i,[...picked],notes)+'<section><p>'+(x.unit!=null?'点出区域外挡住其他空格的同数。':remove?'选出组成推理图形的所有依据格，不含排除格。':'点出挡住其余空格的同数，或选出八种已知数字，证明只差这一个数。')+'</p><p class="studyTrace" role="status">'+(msg||'已选 '+picked.size+' 格')+'</p></section></div>',
    [['验证依据',()=>{
-    const move=evidenceFor(a,i,n,remove,[...picked],x.run?.proofOnly?x.run.plan[0]:null)
+    const move=evidenceFor(a,i,n,remove,[...picked],x.run?.proofOnly?x.run.plan[0]:null,x.unit)
     if(move)return finish(move,[...picked])
     x.error=true;render('依据还不能证明这一步。再检查是否有漏掉的可能位置。')
    },true],...(remove?[['用反证说明',trial]]:[]),['返回棋盘']])

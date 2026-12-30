@@ -4,10 +4,10 @@ import {words as t} from './global.js'
 
 // The opening sequence records ink, never correctness.
 const steps=[
- [16,1,[],t('横看蓝行，1–9 各一次。金格缺几？绿框是依据，按键角标是剩余个数。','Use 1–9 once per row. Tap the missing digit.','青い横一列で1〜9を一度ずつ使います。足りない数字をタップ。')],
- [36,9,[],t('竖着看第一列。每个数字也只能用一次，哪一个还没出现？','Scan column 1. Which digit is missing?','次は左端の縦一列。まだない数字は？')],
- [26,20,[33,70],t('粗框九格叫一宫。点绿色 9 看它挡住哪列，再给右上宫填 9。','Boxes need 1–9. Green 9s block two columns. Fill gold.','太枠にも1〜9を一度ずつ。緑の9が左の2列を使います。')],
- [null,20,[],t('右上宫还要放 7。看看哪列已有 7。先点你选的空格，再按 7。','Find 7 in this box. Select a blank first, then tap 7.','右上の枠で7の位置を探し、空きマスを選んでから7を押そう。')]
+ [16,1,[],t('横着看，蓝色这一排叫行。1–9 各一次，金格缺几？','Use 1–9 once per row. Tap the missing digit.','青い横一列で1〜9を一度ずつ使います。足りない数字をタップ。')],
+ [36,9,[],t('竖着看，蓝色这一排叫列。1–9 各一次，还差几？','Scan column 1. Which digit is missing?','次は左端の縦一列。まだない数字は？')],
+ [26,20,[33,70],t('粗框里的九格叫宫。点绿色 9 看它挡住哪列，再填右上宫的 9。','Boxes need 1–9. Green 9s block two columns. Fill gold.','太枠にも1〜9を一度ずつ。緑の9が左の2列を使います。')],
+ [null,20,[],t('右上宫（第3宫）还缺两个数。哪列已有 7？点另一个空格，再按 7。','Find 7 in this box. Select a blank first, then tap 7.','右上の枠で7の位置を探し、空きマスを選んでから7を押そう。')]
 ]
 export function firstSteps(data,game,active,select,save,draw){
  const panel=document.querySelector('#firstSteps')
@@ -61,7 +61,7 @@ const ja=['右上の枠から始めよう。','青い範囲の不足数字を探
 export function trailCue(a,l,requested,untrusted=[]){
  const plain=t(tasks[l]||'先扫行列和宫，再试候选排除。',en[l]||'Scan for singles, then eliminate.',ja[l]||'行・列・枠を確認。')
  if(!requested)return {text:requested==null?plain:t('自己推理。卡住时可只看一步。','Try a move. Ask for one clue if needed.','自力で挑戦。困ったら一手だけ。')}
- const name=k=>t('第'+(k%9+1)+['行','列','宫'][Math.floor(k/9)],'RCB'[Math.floor(k/9)]+(k%9+1),(k%9+1)+['行','列','枠'][Math.floor(k/9)])
+ const name=k=>t((k>=18?['左上','上中','右上','左中','正中','右中','左下','下中','右下'][k-18]+'的':'')+'第'+(k%9+1)+['行','列','宫'][Math.floor(k/9)],'RCB'[Math.floor(k/9)]+(k%9+1),(k%9+1)+['行','列','枠'][Math.floor(k/9)])
  const open=u=>u.filter(i=>!a[i])
  const valid=u=>!u.some(i=>untrusted.includes(i))&&new Set(u.map(i=>a[i]).filter(Boolean)).size+open(u).length===9
  const zone=units.map((u,k)=>({u,k,left:open(u)})).filter(z=>z.left.length&&valid(z.u)).sort((a,b)=>a.left.length-b.left.length)
