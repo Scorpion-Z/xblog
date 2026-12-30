@@ -108,3 +108,60 @@
 @media(orientation:landscape) and (min-width:560px) and (max-height:680px){
  #moreTools:not([hidden]){position:absolute;top:70px;left:var(--rack);right:0}
 }
+
+/* Reserve the same space for each opening prompt and the follow-up controls. */
+[data-page=index] body:not(.learning) .game :is(#firstSteps,#trailCue):not([hidden]){
+ height:82px;margin:7px 0 0;padding:6px 8px;border-radius:11px;background:#e3f2ff;
+ font-size:14px;line-height:1.38;overflow:auto
+}
+#firstSteps span{flex:1}
+#trailCue:not([hidden]){display:flex;flex-direction:column;justify-content:space-between;gap:3px;text-align:left}
+#trailCue b{color:#0e5e5b}
+.trailButtons,.rulesIntro,.exampleList{display:flex;gap:6px;justify-content:space-between}
+[data-page=index] #trailCue button{margin:0;padding:4px 6px;min-height:29px;flex:1;position:static;font-size:13px;border-radius:8px;background:white;white-space:nowrap}
+#trailCue #lookAround,#trailCue #tryLesson:first-child{background:#183d62;color:white}
+#board .firstArea:not(.active){background:#d9efff}
+#board .active.firstArea{outline:2px solid #2081d8;outline-offset:-3px}
+.rulesIntro b,.miniLine b,.growth{background:#d6f4ec;color:#13524d;padding:8px;border-radius:10px}
+.rulesIntro b{flex:1}
+.growth{margin-bottom:10px;padding:12px 14px}
+.growth b{font-size:18px}
+.growth p,.growth details{margin:5px 0}
+.growth strong{font-size:14px}
+.road .studyStage{padding:4px 10px 8px}
+.road .studyStage button{border-width:2px}
+.road .studyStage button:not(.primary){background:transparent;box-shadow:none;border:0;padding:5px}
+.road .studyProgress{margin-top:12px}
+.exampleList{flex-wrap:wrap}
+.exampleList button{flex:1 1 44%;font-size:13px}
+.miniLine{white-space:nowrap;word-spacing:clamp(0px,1vw,5px);font:bold clamp(14px,4.5vw,18px) monospace;margin:18px auto}
+.miniLine b{background:#ffde73}
+.miniProof{margin:0 auto;width:min(100%,380px,47svh);aspect-ratio:1;display:grid;grid-template:repeat(9,1fr)/repeat(9,1fr);container-type:inline-size;border:2px solid #203754}
+.miniProof button{min-height:0;box-shadow:none;border:0;border-radius:0;border-right:1px solid #adbed0;border-bottom:1px solid #adbed0;margin:0;padding:0;background:white;font-size:4cqw;opacity:1;color:#183655}
+.miniProof button:nth-child(3n){border-right:2px solid}
+.miniProof button:nth-child(9n){border-right:0}
+.miniProof button:is(:nth-child(n+19):nth-child(-n+27),:nth-child(n+46):nth-child(-n+54)){border-bottom:2px solid}
+.miniProof .base{background:#d9efff}
+.miniProof .query{background:#ffe486}
+.miniProof .source{background:#86e6c5;font-size:4.1cqw}
+.miniProof .source.chainCell{font-size:3.2cqw;letter-spacing:-.05em}
+.miniProof button:enabled{outline:2px solid #2262a0;outline-offset:-2px}
+@media(prefers-reduced-motion:no-preference){.miniProof .source{animation:revealSource .42s var(--delay) backwards}}
+@keyframes revealSource{from{background:#fff;transform:scale(.86)}}
+.studyTrace:empty{display:none}
+@media(max-width:440px){
+ [data-page=index] body:not(.learning) .game :is(#firstSteps,#trailCue):not([hidden]){font-size:13px;line-height:1.35}
+}
+@media(max-height:740px) and (max-width:760px){
+ [data-page=index] body:not(.learning) .game :is(#firstSteps,#trailCue):not([hidden]){height:68px;font-size:12px;line-height:1.25;padding:3px 5px;margin-top:4px}
+ [data-page=index] #trailCue button{min-height:26px;padding:2px}
+}
+@media(orientation:landscape) and (min-width:560px) and (max-height:680px){
+ [data-page=index] body:not(.learning) .game :is(#firstSteps,#trailCue):not([hidden]){
+  position:absolute;left:var(--rack);right:0;top:65px;height:74px;font-size:12px;line-height:1.25;margin:0;padding:5px
+ }
+}
+#flashUnit{display:inline-flex;font-size:13px;width:auto;min-height:30px;padding:5px 10px;background:#daeeff;border:0;box-shadow:none}
+@keyframes lightUnit{0%,70%{box-shadow:inset 0 0 0 3px #0078b6;background:#cdeaff}}
+.studyGrid .hereUnit{animation:lightUnit 2s}
+#proofGrid{min-width:0}

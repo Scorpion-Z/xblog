@@ -37,7 +37,7 @@ export function logMove(g,prev,answer,lesson){
  const [i,n]=values
  if(n&&answer[i]!==n){
   const records=g.incidents??=[]
-  if(records.length<81)records.push({i,n,at:g.seconds,turn:g.log.length+1,a:prev.a.join(''),marks:packed(prev.marks),excluded:packed(prev.excluded),auto:prev.auto})
+  if(records.length<81)records.push({i,n,at:g.seconds,turn:g.log.length+1,intro:prev.intro,a:prev.a.join(''),marks:packed(prev.marks),excluded:packed(prev.excluded),auto:prev.auto})
  }else if(n&&g.incidents){
   for(const f of g.incidents)if(f.i===i&&f.fixed==null){f.fixed=g.seconds;f.end=g.log.length+1}
  }

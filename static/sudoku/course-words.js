@@ -50,7 +50,13 @@ export function explain(m,a){
  }
  const proof=source?.map(b=>'B'+(b+1)).join(' + ')
  const trace=pair?proof+'  →  '+pair.join(' / ')+'  →  '+list(pattern):lines?proof+'  →  '+lines.map(unitName).join(' + '):''
- const blocked=m.blocked.map(j=>name(peers[j].find(t=>a[t]===n))+' → '+name(j))
+ const blocked=m.blocked.map(j=>name(m.evidence.find(i=>peers[j].includes(i)&&a[i]===n)??peers[j].find(i=>a[i]===n))+' → '+name(j))
  const mark=t('排除','Exclude','除外')+' '+n
  return [trace,blocked.length?t('绿色已知数挡住红格','Green clues block red cells','緑の数字で赤いマスを除外')+' '+blocked.join(' · '):'',m.cuts?unitName(m.k)+' '+mark+' · '+list(m.cuts):''].filter(Boolean).join('　')
+}
+
+export function plainUnit(k){
+ const number=k%9+1
+ if(k<18)return t('第 '+number+(k<9?' 行':' 列'),(k<9?'Row ':'Column ')+number,number+(k<9?'行目':'列目'))
+ return t(['左上宫','上排中间宫','右上宫','左边中宫','正中宫','右边中宫','左下宫','下排中间宫','右下宫'][k-18],'Box '+number,number+'番目の枠')
 }

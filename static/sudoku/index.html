@@ -2,13 +2,13 @@
 <html data-shell="board" data-page="index" lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>数独远征 V6.0 · 超能日志</title>
+<title>数独远征 V6.1 · 超能日志</title>
 <meta name="description" content="从第一格开始学数独。跟随四步入门，挑战九域远征，在棋盘上练习推理、复盘错题并用新题检验进步。进度保存在当前浏览器。">
 <link rel="icon" href="sword.svg">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="atlas.css">
 <link rel="stylesheet" href="global.css"><link rel="stylesheet" href="design.css"><link rel="stylesheet" href="battle.css">
-<link rel="stylesheet" href="course.css">
+<link rel="stylesheet" href="course.css?v=6.1.0">
 <header>
  <div class="gameBrand"><a class="blogHome" translate="no" href="../">‹ 返回博客</a><h1><img src="sword.svg" alt=""><span>数独<b>远征</b></span></h1><a id="lobby" href="./" hidden>‹ 大厅</a><span id="sync"></span></div>
  <nav><button id="coins" aria-label="金币商店"><i></i><strong>0</strong><b>+</b></button>
@@ -23,7 +23,10 @@
  </div><div id="clock" data-icon="clock"><time>00:00</time></div><button id="pause" data-icon="pause" aria-label="暂停"></button></div>
  <div id="board" aria-label="数独棋盘"></div>
  <div id="firstSteps" translate="no" hidden><b></b><span role="status"></span><button></button></div>
- <button id="moreTools" translate="no" hidden></button>
+ <div id="trailCue" translate="no" hidden>
+   <div><b id="trailTitle"></b><span id="trailText" role="status"></span></div>
+   <div class="trailButtons"><button id="lookAround"></button><button id="tryLesson"></button><button id="moreTools"></button></div>
+  </div>
  <div id="checkBoard" translate="no" hidden><span role="status"></span><button></button></div>
  <div class="guideKey"><b>观察目标</b><b>推理依据</b><b>排除位置</b></div><div id="quickMarks" role="group" aria-label="辅助标记">
   <strong><span>辅助</span>标记</strong>
@@ -76,6 +79,21 @@
 <footer><button id="todayPlan" translate="no"></button><span>◆</span><button id="school" translate="no"></button><span>◆</span><button id="academy" data-icon="hint">技巧练习</button><span>◆</span><button id="help" data-icon="help">玩法指南</button><span>◆</span><button id="restart" data-icon="restart">重新开始</button></footer>
 <dialog><form method="dialog"><button aria-label="关闭">×</button></form><article></article></dialog>
 <div id="toast" role="status"></div>
+<script type="importmap">
+{
+  "imports": {
+    "./first-steps.js": "./first-steps.js?v=6.1.0",
+    "./atlas.js": "./atlas.js?v=6.1.0",
+    "./course.js": "./course.js?v=6.1.0",
+    "./course-words.js": "./course-words.js?v=6.1.0",
+    "./review.js": "./review.js?v=6.1.0",
+    "./blind.js": "./blind.js?v=6.1.0",
+    "./study-plan.js": "./study-plan.js?v=6.1.0",
+    "./growth.js": "./growth.js?v=6.1.0",
+    "./warmup.js": "./warmup.js?v=6.1.0"
+  }
+}
+</script>
 <script type="module" src="global.js"></script>
-<script type="module" src="game.js"></script>
+<script type="module" src="game.js?v=6.1.0"></script>
 </html>

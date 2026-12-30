@@ -1,3 +1,4 @@
+import {growth} from './growth.js'
 import {trials} from './advanced-check.js'
 import {words as t,lang} from './global.js'
 import {names,title} from './course-words.js'
@@ -18,7 +19,7 @@ const labels=[
 const academy=k=>translate(techniques[k][0],lang)
 const date=at=>new Date(at).toLocaleDateString(lang,{month:'numeric',day:'numeric'})
 export function planView(data,{links,display,practice,certification,failures,menu,exam,frontier,pending}){
- const {skills,run,field,last,passed}=data.school
+ const {skills,run,field,passed}=data.school
  const queue=[]
  const next=(label,reason,action)=>queue.push({label,reason,action})
  const open=campaignProgress(data),weak=focus(data)
@@ -40,6 +41,8 @@ export function planView(data,{links,display,practice,certification,failures,men
   const k=review[0]
   next(reviewDue(skills[k])?t('跨日复测','Delayed check','復習'):t('独立辨认','Identify a move','自力判別'),(skills[k].retry?t('上次需要帮助','Retry','再挑戦'):t('陌生棋盘 · 选一步并证明','Fresh proof','新問で証明'))+' · 3'+minutes,()=>certification(k))
  }
+ const asked=data.lessonFocus
+ if(asked&&kinds.includes(asked.kind)&&Date.now()-asked.at<7*86400000)next(academy(asked.kind),t('本周求助过','Recent hint','最近のヒント')+' · 3'+minutes,()=>links.train(asked.kind))
  if(key)next(names[key],(skills[key]?.missed?t('上次未通过','Retry','再挑戦'):labels[skills[key]?.seen?2:1])+' · 3'+minutes,()=>practice(key))
  else if(!run&&frontier>=0)next(title+' · '+(index+1),t('计时 · 课堂印章','Timed · seal','計測・印章')+' · '+stages[index][2]+minutes,()=>menu(index))
  if(expert&&!field)next(t('九域盲测','Realm test','初見の試練'),t('选出依据和排除格','Prove an elimination','除外を証明')+' · 5'+minutes,()=>certification(expert.kind))
@@ -55,15 +58,16 @@ export function planView(data,{links,display,practice,certification,failures,men
   return '<button data-skill="'+k+'"><span>'+names[k]+'<small>'+detail+'</small></span><b>'+status+' ›</b></button>'
  }).join('')
  const done=lessons.filter(k=>earned(skills[k])).length
- const now=last&&lessons.includes(last)?t('上次','Last','前回')+' · '+names[last]:''
  const master=k=>earned(skills[k])?'★ ':''
  const score=k=>data.training[k]?.score||0
  const plus=t('十项专项','Academy','学院')
  const realm=t('九域远征','Nine realms','九域遠征')
- const html='<div class="road"><div class="studyProgress"><b>★ '+done+' / 14</b><span>'+plus+' '+kinds.filter(k=>score(k)>=90).length+'/10</span><span>'+realm+' '+open.count+'/40</span></div>'+
-  '<p>'+guide+now+'</p><div class="studyStage">'+queue.slice(0,4).map(({label,reason},j)=>'<button data-task="'+j+'" class="'+(!j?'primary':'')+'"><b>'+label+'</b><span>'+reason+' ›</span></button>').join('')+
-  '<p>'+t('可跳选任务。练习不限时，不计竞赛成绩。计时挑战另行确认。','Pick any task. Practice is untimed and unranked. Exams are timed.','自由に選択。練習は時間無制限・順位なし。試験は計時。')+'</p></div>'+
+ const html='<div class="road">'+growth(data)+'<div class="studyStage">'+queue.slice(0,3).map(({label,reason},j)=>'<button data-task="'+j+'" class="'+(!j?'primary':'')+'"><b>'+label+'</b><span>'+reason+' ›</span></button>').join('')+'</div>'+
+  (queue.slice(0,3).some(q=>q.action===links.resume)?'':'<button id="backToBoard">'+t('继续远征','Resume quest','冒険に戻る')+' ›</button>')+
   '<div class="studyRow"><button id="syllabus">'+title+'</button><button id="planAcademy">'+plus+'</button><button id="planBook">'+t('错题本','Mistakes','復習帳')+'</button></div>'+
+  '<div class="studyProgress"><b>★ '+done+' / 14</b><span>'+plus+' '+kinds.filter(k=>score(k)>=90).length+'/10</span><span>'+realm+' '+open.count+'/40</span></div>'+
+  (guide?'<p>'+guide+'</p>':'')+
+  '<p>'+t('练习不限时，计时挑战需单独确认。','Practice is untimed. Exams require confirmation.','練習は時間無制限。試験は開始前に確認。')+'</p>'+
   (links.uid?'<div id="syncCoach"></div>':'')+
   '<h3>'+t('技巧成长档案','Skill record','習得状況')+'</h3><p>'+t('跟练后独立答对两题，再自己找出一步、选齐依据并完成整盘。次日和满七天后用新题复测。课堂印章只记录限时通关。','Two solo tasks, one proof and a full grid. Retest after one and seven days. Seals mark timed clears.','自力2問、根拠の特定と全盤、翌日と7日後の復習で習得。印章は試験の記録。')+'</p>'+
   '<div class="skillRows">'+rows+'</div><h3>'+plus+'</h3><p>'+t('宫内、行列排除都练唯一位置。学院分数和课堂证明分别记录。','Box and line scans both train hidden singles. Academy scores are separate.','枠・行列はともに隠れシングル。学院の点数は別集計。')+'</p>'+
@@ -72,6 +76,7 @@ export function planView(data,{links,display,practice,certification,failures,men
   '<h3>'+realm+'</h3><p>'+advanced.map(k=>master(k)+skillName(k)+' '+(data.realms?.campaign?.coaching?.skills?.[k]?.streak||0)+'/2').join(' · ')+'</p>'+
   '<p>'+t('每招在九域专项独立通过两站，开放无提示辨认与跨日验证。上方数字为整盘连续独立通关次数。','Two solo drills unlock proof and spaced tests. Counts show full-grid streaks.','各技法で自力2駅クリアすると初見試験へ。数字は全盤の連続自力クリア数。')+'</p>'+
   (expert&&!field?'<button id="expert">'+t('九域盲测','Realm test','初見の試練')+' ›</button>':'')+
+  '<div class="exampleList">'+advanced.map(k=>'<button data-example="'+k+'">'+skillName(k)+' · '+t('图解','Demo','図解')+'</button>').join('')+'</div>'+
   (open.open?'<button id="drillMap">'+t('九域专项','Realm drills','技法練習')+'</button>':'')+
   '<button id="advancedNow">'+(open.open?realm:t('通关主线 50 关后开启 · 查看地图','After 50 levels · map','50面で解放・地図'))+'</button>'+
   '<div class="planLinks">'+['diagonal','killer'].map(k=>'<a href="variants.html#'+k+'">'+names[k]+' ›</a>').join('')+
@@ -79,6 +84,7 @@ export function planView(data,{links,display,practice,certification,failures,men
   (links.online?'<a href="studio.html">'+t('创作工坊','Workshop','工房')+' ›</a>':'')+'</div></div>'
  display(t('今日训练','Today','今日の練習'),html)
  const $=s=>document.querySelector(s)
+ if($('#backToBoard'))$('#backToBoard').onclick=links.resume
  for(const b of document.querySelectorAll('[data-task]'))b.onclick=queue[b.dataset.task].action
  for(const b of document.querySelectorAll('[data-skill]'))b.onclick=()=>{
   const k=b.dataset.skill
@@ -100,6 +106,7 @@ export function planView(data,{links,display,practice,certification,failures,men
    slot.append(a)
   }).catch(()=>{slot.textContent=t('教练暂时离线，可继续本机练习。','Coach offline. Local practice available.','オフライン練習可能。')})
  }
+ for(const b of document.querySelectorAll('[data-example]'))b.onclick=()=>links.warmup(b.dataset.example)
  $('#mixNow').onclick=links.mix
  $('#planBook').onclick=links.notebook
  $('#planAcademy').onclick=links.academy

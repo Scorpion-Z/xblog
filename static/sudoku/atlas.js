@@ -1,3 +1,4 @@
+import {warmup} from './warmup.js'
 import {tier,focus as weakSkill} from './realm-adaptive.js'
 import {goal} from './realm-generator.js'
 import {routes,landscape} from './realm-art.js'
@@ -286,6 +287,7 @@ export function showAtlas({data,startGrid,startStation,worlds,ranks,modal,resume
    const playing=g?.a.includes(0)
    const actions=practice?[button(go,()=>startStation(at),true,'startStation')]:
     [button(playing?tr('继续挑战'):rank?t('同关新题','New puzzle','同じ地点の新問'):tr('开始挑战'),()=>startGrid(at,playing?'resume':'new'),true,'startGrid')]
+   if(at<30)actions.push(button(t('图解与反例','Examples','図解と反例'),()=>warmup(curriculum[at],modal,()=>practice?startStation(at):startGrid(at,playing?'resume':'new')),false,'warmup'))
    if(!practice){
     if(playing)actions.unshift(button(t('换新题','New puzzle','新問'),()=>startGrid(at,'replace'),false,'replaceGrid'))
     const level=playing?g.tier??at:tier(data,at)

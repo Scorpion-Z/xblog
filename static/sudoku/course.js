@@ -12,7 +12,7 @@ import {cells,digits,units,col,box,peers,solve} from './engine.js'
 import {rearrange,shuffle} from './training.js'
 import bank from './course-bank.js'
 import {stages,classic,lessons,findLesson,variantLesson,extras,prove,name,unitName} from './course-engine.js'
-import {title,names,intro,rules,explain} from './course-words.js'
+import {title,names,intro,rules,explain,plainUnit} from './course-words.js'
 
 const $=s=>document.querySelector(s)
 const today=t('今日训练','Today','今日の練習')
@@ -152,13 +152,14 @@ export function school(data,save,modal,current,useHint,commit,links){
     ${focus.map(k=>`<button data-learn="${k}"><b>${names[k]}</b><span>${due(k)?t('复习','Review','復習'):skills[k]?.missed?t('再巩固','Retry','再練習'):ready(k)?'✓':skills[k]?.seen?solo:guide} · ${skills[k]?.score||0}/2 ›</span></button>`).join('')}
     <p>${minutes} min · ${examList(index)}${passed[index]?'　★ '+time(passed[index].seconds):''}</p>
     ${index===4?btn('cutLesson',t('实战示范 · 先删候选','Example · eliminate first','実例・候補を消す')):''}
+    ${certify&&!progress.field&&certify==='house'?btn('tryProof',t('先练一次 · 点出挡路的数字','Learn to select clues','根拠選びの練習')):''}
     ${certify?btn('certify',progress.field?fieldTitle:test+' ›',true):''}
     ${missing?btn('catchUp',t('考前补课','Prerequisite','先に練習')+' · '+names[missing]):''}
     ${target?btn('nextSkill',t('继续学习','Continue','続ける')+' · '+names[target]+' ›',true):run||missing?'':btn('startSet',check+' ›',true)}
     ${passed[4]&&index===4?btn('advanced',t('进阶路线','Advanced path','上級へ')):''}
    </div>
    <details><summary>${t('怎样获得印章？ · 教学依据','How to earn seals · Sources','印章の条件・参考資料')}</summary>
-    <p>${intro}</p><p>${t('每招先跟练，再连续独立答对两道新题。看讲解或答错后重新计数。一天后复习，复习通过后七天再练。累积技巧达标即可挑战本站整盘，限时内全部正确获得印章。','Follow a lesson, then solve two new tasks unaided in a row. Help or errors reset the streak. Review after one day, then weekly. Qualify on all skills so far and finish every grid in time to earn a seal.','ガイド後、新しい問題に自力で2連続正解。解説や誤答でリセット。翌日、その後は毎週復習。ここまでの技法を習得し、時間内に全問正解で印章を獲得。')}</p>
+    <p>${intro}</p><p>${t('每招先跟练，再连续独立答对两道新题。看讲解或答错后重新计数。独立辨认并完成整盘后，次日和满七天后用新题复测。累积技巧达标即可挑战本站整盘，限时内全部正确获得印章。','Follow a lesson, then solve two new tasks unaided in a row. Help or errors reset the streak. Review after one day, then weekly. Qualify on all skills so far and finish every grid in time to earn a seal.','ガイド後、新しい問題に自力で2連続正解。解説や誤答でリセット。翌日、その後は毎週復習。ここまでの技法を習得し、時間内に全問正解で印章を獲得。')}</p>
     <p>${t('依据全国数独运动段位标准自编。游戏练习不授予段位。','Original practice based on Chinese Sudoku standards. No official ranking.','中国の数独段位基準に基づく独自練習。公式認定はありません。')} <a href="https://www.sport.gov.cn/stzx/n5439/c29191025/content.html" target="_blank" rel="noopener">${t('公开标准与附件','Standards','基準')}</a> · <a href="https://hodoku.sourceforge.net/en/docs_play.php" target="_blank" rel="noopener">HoDoKu</a></p>
    </details>`)
   $('#openPlan').onclick=plan
@@ -166,6 +167,7 @@ export function school(data,save,modal,current,useHint,commit,links){
   if($('#advanced'))$('#advanced').onclick=plan
   if(missing)$('#catchUp').onclick=()=>practice(missing)
   if($('#cutLesson'))$('#cutLesson').onclick=cutLesson
+  if($('#tryProof'))$('#tryProof').onclick=proofPractice
   if(certify)$('#certify').onclick=()=>certification(certify)
   for(const b of document.querySelectorAll('[data-stop]'))b.onclick=()=>menu(+b.dataset.stop)
   for(const b of document.querySelectorAll('[data-learn]'))b.onclick=()=>practice(b.dataset.learn)
@@ -187,7 +189,8 @@ export function school(data,save,modal,current,useHint,commit,links){
   const locate=m.k!=null,source=m.source?.flatMap(b=>units[18+b])
   const picks=[]
   let phase=guided?'look':source?'pick':'answer',feedback='',missed=false
-  const ask=locate?t('点出唯一能填的位置','Tap the only spot for','唯一の位置を選ぶ')+' · '+unitName(m.k)+' → '+m.n:t('金格该填几？','Which digit goes in gold?','金色のマスに入る数字は？')+' '+name(m.i)
+  const zone=locate?plainUnit(m.k)+' ('+unitName(m.k)+')':''
+  const ask=locate?t('点出唯一能填的位置','Tap the only spot for','唯一の位置を選ぶ')+' · '+zone+' → '+m.n:t('金格该填几？','Which digit goes in gold?','金色のマスに入る数字は？')+' '+name(m.i)
   const pattern=source?t('在蓝色宫内，点齐下列数字的所有可能位置','In the blue boxes, tap every possible spot for','青い枠内で候補を全て選ぶ')+' · '+(m.pair||[m.n]).join(' / '):''
   function render(){
    const look=phase==='look',picking=phase==='pick',done=phase==='done'
@@ -197,27 +200,37 @@ export function school(data,save,modal,current,useHint,commit,links){
    const bad=reveal?[...(m.blocked||[]),...(m.cuts||[])]:[]
    const focus=locate&&!done?undefined:m.i
    const label=live?t('随局跟练','On this board','盤面練習'):guided?guide:solo
-   const text=done?name(m.i)+' = '+m.n:look?t('先观察','Look first','観察')+' · '+(m.source?.map(b=>'B'+(b+1)).join(' + ')|| (locate?unitName(m.k):name(m.i)))+(locate?' → '+(m.pair||[m.n]).join(' / '):''):picking?pattern+'　'+picks.length+'/'+m.pattern.length:ask
+   const text=done?name(m.i)+' = '+m.n:look?t('先观察','Look first','観察')+' · '+(m.source?.map(b=>'B'+(b+1)).join(' + ')|| (locate?zone:name(m.i)))+(locate?' → '+(m.pair||[m.n]).join(' / '):''):picking?pattern+'　'+picks.length+'/'+m.pattern.length:ask
    if(done)a[m.i]=m.n
    display(names[k]+' · '+label,`
    <div class="studyPlay">${grid(p,a,{area,focus,good,bad,picked:picking?picks:[]})}
     <section><strong>${done?'✓ ':''}${text}</strong>
+    ${locate&&!done?btn('flashUnit',t('看位置','Locate','位置')+' · '+zone):''}
     ${phase==='answer'&&!locate?pad():''}
     <p class="studyFeedback" role="status">${feedback}</p>
     ${guided||done?'<p>'+rules[k]+'</p>':''}
     ${reveal?'<p class="studyTrace">'+explain(m,Array.from(p.given,Number))+'</p>':''}
-    ${done?'<p>'+solo+' · '+r.score+'/2 '+(ready(k)?'★':'')+'</p>'+btn('again',live?t('填回本局','Apply to game','盤面へ記入'):ready(k)?t('继续远征','Continue','続ける'):retry,true):
+    ${done?'<p>'+solo+' · '+r.score+'/2 '+(ready(k)?'★':'')+'</p>'+btn('again',live?t('填回本局','Apply to game','盤面へ記入'):k==='house'&&ready(k)&&!r.found&&!progress.field?t('练习点选依据','Try evidence','根拠を練習'):ready(k)?t('返回课程表','Back to lessons','教室へ'):retry,true):
       look?btn('showProof',t('查看推理','Show reasoning','推論を見る'),true):
       !guided?btn('studyHelp',t('看讲解 · 本题转跟练','Get help · reset streak','解説・連続記録をリセット')):''}
     ${btn('syllabus',back)}
     </section>
    </div>`)
    if($('#clueText'))$('#clueText').textContent=clueFor(p,m.i)
+   if($('#flashUnit'))$('#flashUnit').onclick=()=>{
+    for(const j of units[m.k]){
+     const b=$('[data-square="'+j+'"]')
+     b.classList.remove('hereUnit')
+     void b.offsetWidth
+     b.classList.add('hereUnit')
+    }
+   }
    if(look)$('#showProof').onclick=()=>{phase='answer';render()}
    if($('#studyHelp'))$('#studyHelp').onclick=()=>{fail();guided=true;phase='look';render()}
    if(done){
     $('#again').onclick=()=>{
      if(live){dialog.close();commit(m)}
+     else if(k==='house'&&ready(k)&&!r.found&&!progress.field)proofPractice()
      else if(ready(k))menu(selected)
      else practice(k,false)
     }
@@ -310,6 +323,26 @@ export function school(data,save,modal,current,useHint,commit,links){
  function plan(){
   planView(data,{links,btn,display,practice,certification,failures,menu,exam:()=>exam(),frontier:frontier(),pending})
  }
+ function proofPractice(){
+  const p=fresh('house'),a=Array.from(p.given,Number),m=findLesson(a,'house')
+  const chosen=new Set()
+  function render(msg=''){
+   const blocked=m.blocked.filter(i=>peers[i].some(j=>chosen.has(j)))
+   const done=blocked.length===m.blocked.length
+   display(t('点选依据 · 不计分','Proof practice','根拠の練習'),'<div class="studyPlay">'+grid(p,a,{focus:m.i,area:m.area,picked:[...chosen],bad:blocked})+
+    '<section><b>'+plainUnit(m.k)+' · '+m.n+'</b><p>'+t('金格要填这个数。点选宫外已有的同数，划掉宫里其他空位。','Select matching clues outside the box to block all other blanks.','枠外の同じ数字を選び他の空きマスを消します。')+'</p><p class="studyTrace" role="status">'+(done?t('所有其他位置都被挡住了。这就是宫内排除。','Only gold remains. This is a box scan.','金色のみ残りました。'):msg||blocked.length+' / '+m.blocked.length)+'</p>'+
+    (done?btn('blindNow',test,true):btn('proofHint',t('示范一个','Show one','一つ見る')))+btn('syllabus',back)+'</section></div>')
+   function pick(i){
+    if(a[i]!==m.n||!m.blocked.some(j=>peers[j].includes(i)))return render(t('找一个和空位同行或同列的同数。','Look along a blank’s row or column.','空きマスと同じ行や列を確認。'))
+    if(chosen.has(i))chosen.delete(i);else chosen.add(i)
+    render()
+   }
+   for(const b of document.querySelectorAll('[data-square]'))b.onclick=()=>pick(+b.dataset.square)
+   if(done)$('#blindNow').onclick=()=>certification('house')
+   else $('#proofHint').onclick=()=>pick(m.evidence.find(i=>!chosen.has(i)&&m.blocked.some(j=>!blocked.includes(j)&&peers[j].includes(i))))
+  }
+  render()
+ }
  function certification(k){
   if(progress.field)return exam(progress.field)
   const r=record(k),advanced=!lessons.includes(k)
@@ -396,7 +429,7 @@ export function school(data,save,modal,current,useHint,commit,links){
    '<p id="paperMessage" role="status">'+(rules[k]||intro)+'</p>'+
    btn('submitGrid',t('交卷','Submit','提出'),true)+
    (field?btn('fieldHelp',t('改为跟练 · 放弃本次验证','Practice instead · no credit','練習に切替・記録外')):'')+btn('syllabus',back)+
-   (timed?'<p>'+t('离开后计时继续。可从营地直接回来。','Timer runs while away. Resume at camp.','退出中も計測。キャンプから再開。')+'</p>':'')+'</section></div>')
+   (timed?'<p>'+t('离开后计时继续。回到棋盘，点底部倒计时继续。','Timer runs while away. Tap the countdown below the board to resume.','退出中も計測。盤面下のタイマーで再開。')+'</p>':'')+'</section></div>')
   function paint(focus=false){
    $('#paper').innerHTML=grid(p,a,r)
    $('#pencil').setAttribute('aria-pressed',!!r.pen)
@@ -488,8 +521,14 @@ export function school(data,save,modal,current,useHint,commit,links){
   if(e.key.toLowerCase()==='n')$('#pencil')?.click()
  })
  return {
-  open:()=>menu(),plan,failures,resume:()=>exam(),recommended:()=>progress.run?exam():menu(frontier()),
-  snapshot:(a,focus,bad)=>grid({kind:'easy',given:a},a,{focus,bad}),
+  targeted(k){
+   const a=current(),m=a&&findLesson(a,k,()=>true,false)
+   if(!m)return false
+   teach(a,m)
+   return true
+  },
+  practice,open:()=>menu(),plan,failures,proofPractice,resume:()=>exam(),recommended:()=>progress.run?exam():menu(frontier()),
+  snapshot:(a,focus,bad,good=[],notes=[])=>grid({kind:'easy',given:a},a,{focus,bad,good,notes}),
   hint(){
    if(!progress.coach)return false
    const a=current(),m=liveStep(a)

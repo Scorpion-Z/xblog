@@ -21,18 +21,20 @@ export function blind(p,{display,grid,pad,btn,back,finish,field,plan,again}){
  const task={i:null,n:0,kind:standard?'':p.kind,evidence:[]}
  const notes=a.map((d,i)=>d||!standard?0:candidates(a,i).reduce((m,n)=>m|1<<n,0))
  const heading=t('陌生盘面 · 独立辨认','New grid · Spot a move','初見の盤面')
- let proof=false
+ let proof=false,showNotes=false
  function render(){
   const {i,n,kind,evidence}=task
   const ask=t('在任意空格找出一步能证明的填数。选格、选数字，再说明理由。','Find a provable placement. Choose a cell, digit and reason.','根拠のある一手を探し、マスと数字、理由を選んでください。')
   const choices=classic.map(k=>'<option value="'+k+'" '+(kind===k?'selected':'')+'>'+names[k]+'</option>').join('')
-  const prompt=standard?prompts[kind]:t('先忽略附加条件，点齐目标格的所有初选数字。不规则宫只按行列初选。','Choose every candidate before extra rules. For jigsaw use rows and columns only.','追加条件を除いた候補を全て選ぶ。変形は行列だけ。')
-  display(heading,'<div class="studyPlay">'+grid(p,a,{focus:i,picked:evidence,notes})+
+  const prompt=standard?(prompts[kind]||t('点出能证明这一步的已知数或一组候选位置。','Pick the clues or pattern cells that prove your move.','根拠になる数字や候補マスを選びます。')):t('先忽略附加条件，点齐目标格的所有初选数字。不规则宫只按行列初选。','Choose every candidate before extra rules. For jigsaw use rows and columns only.','追加条件を除いた候補を全て選ぶ。変形は行列だけ。')
+  display(heading,'<div class="studyPlay">'+grid(p,a,{focus:i,picked:evidence,notes:showNotes?notes:[]})+
    '<section><strong>'+(i==null?'—':name(i))+' = '+(n||'?')+'</strong><p>'+(proof?prompt:ask)+'</p>'+
-   (!proof?pad()+(standard?'<select id="why"><option value="">'+t('选择推理方法','Choose the reasoning','解法を選択')+'</option>'+choices+'</select>':'<p>'+rules[kind]+'</p>'):
+   (!proof?pad()+(standard?'<select id="why"><option value="">'+t('选择推理方法','Choose the reasoning','解法を選択')+'</option><option value="infer" '+(kind==='infer'?'selected':'')+'>'+t('用点格说明，不确定名称','Prove by selecting cells','名前なしで根拠を示す')+'</option>'+choices+'</select>':'<p>'+rules[kind]+'</p>'):
    (standard?'':pad())+'<p>'+evidence.map(standard?name:String).join(' · ')+'</p>'+btn('editMove',t('重新选格','Edit move','選び直す')))+
    btn('verifyMove',proof?t('提交推理','Submit proof','提出'):t('选择依据','Add evidence','根拠を選ぶ'),true)+
+   (standard?btn('showNotes',showNotes?t('收起小数字','Hide pencil marks','メモを隠す'):t('显示候选 · 每格还可能填的数','Show possible digits','候補を表示')):'')+
    btn('revealMove',t('看示范 · 转为练习','Show example · practice','例を見る・練習へ'))+btn('syllabus',back)+'</section></div>')
+  if($('#showNotes'))$('#showNotes').onclick=()=>{showNotes=!showNotes;render()}
   const submit=$('#verifyMove')
   submit.disabled=i==null||!n||!kind||proof&&!evidence.length
   function toggle(v){
@@ -53,7 +55,15 @@ export function blind(p,{display,grid,pad,btn,back,finish,field,plan,again}){
    b.setAttribute('aria-pressed',proof?evidence.includes(d):n===d)
    b.onclick=()=>{if(proof)toggle(d);else task.n=d;render()}
   }
-  submit.onclick=()=>{if(proof)result(verify(p,task));else{proof=true;render()}}
+  submit.onclick=()=>{
+   if(!proof){proof=true;return render()}
+   if(task.kind!=='infer')return result(verify(p,task))
+   for(const kind of new Set([p.kind,...classic])){
+    const m=verify(p,{...task,kind})
+    if(m)return result(m)
+   }
+   result(null)
+  }
   $('#revealMove').onclick=()=>result(null,true)
  }
  function result(m,help=false){
@@ -62,10 +72,24 @@ export function blind(p,{display,grid,pad,btn,back,finish,field,plan,again}){
   const demo=m||(standard?findLesson(a,p.kind):variantLesson(p,a))
   const message=alt?t('这一步成立，原专项待验证。','Valid alternative. Target still open.','別解成立。目標は未検証。'):m?t('推理成立','Proof verified','根拠を確認'):help?t('示范 · 不计独立通过','Example · no credit','例・記録外'):
    t('这组依据尚未通过。对照下面的示范，再换新题。','Proof not verified. Compare this example and try a new grid.','未確認。例を見て次の問題に挑戦。')
-  display(message,'<div class="studyPlay">'+grid(p,a,{focus:demo.i,good:[...demo.evidence,...(demo.pattern||[])],bad:[...(demo.cuts||[]),...(demo.blocked||[])]})+
-   '<section><strong>'+names[demo.kind]+' · '+name(demo.i)+' = '+demo.n+'</strong><p>'+rules[demo.kind]+'</p><p class="studyTrace">'+explain(demo,a)+'</p>'+
+  const own=m&&standard&&!m.pattern?task.evidence:null
+  const differs=own&&(own.length!==demo.evidence.length||own.some(i=>!demo.evidence.includes(i)))
+  const view=evidence=>grid(p,a,{focus:demo.i,good:demo.pattern||evidence,bad:[...(demo.cuts||[]),...(demo.blocked||[])]})
+  display(message,'<div class="studyPlay"><div id="proofGrid">'+view(own||demo.evidence)+'</div>'+
+   '<section><strong>'+names[demo.kind]+' · '+name(demo.i)+' = '+demo.n+'</strong><p>'+rules[demo.kind]+'</p><p class="studyTrace" id="proofTrace">'+explain({...demo,evidence:own||demo.evidence},a)+'</p>'+
+   (differs?btn('compareProof',t('对照另一种证法','Compare another proof','別の証明を見る')):'')+
    (outcome==='field'?btn('takeField',t('继续这盘 · 不限时','Finish grid · untimed','時間無制限で続ける'),true):!m||alt?btn('newProof',t('换新题','Fresh task','新しい問題'),true):'')+
    btn('returnPlan',t('今日训练','Today','今日の練習'))+'</section></div>')
+  if(differs){
+   let other=false
+   $('#compareProof').onclick=()=>{
+    other=!other
+    const evidence=other?demo.evidence:own
+    $('#proofGrid').innerHTML=view(evidence)
+    $('#proofTrace').textContent=explain({...demo,evidence},a)
+    $('#compareProof').textContent=other?t('回到我的依据','My evidence','自分の根拠へ'):t('对照另一种证法','Compare another proof','別の証明を見る')
+   }
+  }
   if($('#takeField'))$('#takeField').onclick=field
   if($('#newProof'))$('#newProof').onclick=again
   $('#returnPlan').onclick=plan
@@ -102,13 +126,13 @@ export function expert({p,a,c,solutions},{display,grid,pad,btn,back,finish,field
   $('#verifyMove').onclick=()=>{
    if(!removing){removing=true;return show()}
    const matched=solutions.find(m=>matches(m,n,pattern,targets))
-   const alternate=!matched&&kinds.some(kind=>proofs(c,kind,n).some(m=>matches(m,n,pattern,targets)))
+   const alternate=!matched&&kinds.flatMap(kind=>proofs(c,kind,n)).find(m=>matches(m,n,pattern,targets))
    result(matched,alternate)
   }
   $('#revealMove').onclick=()=>result()
  }
  function result(match,alternate){
-  const m=match||solutions[0]
+  const m=match||alternate||solutions[0]
   const outcome=finish(match?{n,evidence:pattern,targets}:alternate?'alternate':null)
   const status=match?t('独立通过','Verified','合格'):alternate?t('其他有效解法','Valid alternative','別解'):t('示范','Example','例')
   display(status+' · '+label,'<div class="studyPlay">'+grid(p,a,{notes,good:m.pattern,bad:m.targets})+
