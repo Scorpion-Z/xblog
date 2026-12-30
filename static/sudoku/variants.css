@@ -1,0 +1,91 @@
+header,main{width:min(1060px,96vw)}
+header{padding:17px 0}
+#sync{color:#e0f6ff;font-size:13px}
+#types,#game,.tools,#keys,#lesson,.line{display:flex;align-items:center;gap:12px}
+#types{margin-bottom:18px}
+#types button{flex:1;display:flex;align-items:center;justify-content:center;gap:14px;font-size:20px;color:#e8f2ff;background:#294972;border:2px solid #5779a2;padding:12px;text-align:left}
+#types small{display:block;font-size:12px;margin-top:3px;opacity:.88}
+#types svg{width:46px;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#types circle{fill:#ffd86d}#types text{stroke:none;font-size:17px;fill:currentColor}
+#types button[aria-pressed=true]{color:var(--ink);background:linear-gradient(120deg,#ffe895,#ffc748);border-color:#ffeb99;box-shadow:inset 0 -5px #efa328,0 4px #0a1b30}
+#game{align-items:start;gap:19px;padding-bottom:44px}
+#game .panel{padding:18px}
+#game .arena{width:min(61%,650px);min-width:0}
+aside{flex:1;display:grid;gap:17px;min-width:0}
+.line{justify-content:space-between;gap:8px}
+.line button,select,#lesson button,.tools button,#watch{font-size:15px;font-family:inherit;color:inherit;border:2px solid #203957;border-radius:10px;padding:8px 12px;font-weight:bold}
+select{font-size:15px;background:#fff}
+#clock{margin-left:auto;font-variant-numeric:tabular-nums}
+#board{position:relative;aspect-ratio:1;container-type:inline-size;margin:14px 0;border:3px solid var(--ink);border-radius:9px;overflow:hidden;background:white}
+#cells,#art{position:absolute;inset:0;width:100%;height:100%}
+#cells{display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr)}
+#cells button{border:0;background:transparent;border-radius:0;box-shadow:none;color:#1169c7;padding:0;font-size:5.7cqw;line-height:1;position:relative;font-family:Arial,sans-serif;transform:none}
+#cells button:after{content:'';position:absolute;inset:0;border-right:1px solid #9caec0;border-bottom:1px solid #9caec0}
+#cells button:nth-child(3n):after{border-right:2.5px solid var(--ink)}
+#cells button:nth-child(9n):after{border-right:0}
+#cells button:nth-child(n+19):nth-child(-n+27):after,#cells button:nth-child(n+46):nth-child(-n+54):after{border-bottom:2.5px solid var(--ink)}
+#cells button:nth-child(n+73):after{border-bottom:0}
+#cells button.given{color:#192e48}
+#cells button.label{padding-top:2.1cqw;font-size:5.1cqw}
+#cells .peer{background:#edf6fc}
+#cells .area{background:#ccedf6}
+#cells .same{background:#b5d8ff}
+#cells button.focus{background:#ffe28a;box-shadow:inset 0 0 0 3px #ee9b27}
+#cells button:hover{box-shadow:inset 0 0 0 2px #3987bb}
+#cells span{position:absolute;inset:9%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);font-size:2.7cqw;color:#114e8b}
+#cells .label span{top:32%;font-size:2.15cqw}
+#cells i{font-style:normal;display:grid;place-items:center}
+#cells .mark:not(:empty){background:#17579a;color:white;border-radius:3px}
+#art{pointer-events:none;fill:none}
+.cage path{stroke:#875539;stroke-width:2.4;stroke-dasharray:7 4}
+.cage text{fill:#87390d;font:bold 24px Arial}
+#art .thermo{stroke:#c14336;stroke-width:31;stroke-linecap:round;stroke-linejoin:round;opacity:.27}
+.thermo circle{fill:#c14336;stroke:none}
+#art .diagonal{stroke:#6241c8;stroke-width:25;opacity:.23}
+#keys,.tools,#lesson{gap:7px}
+#keys button,.tools button,#lesson button{flex:1;padding:9px 1px}
+#keys button{font-size:23px;color:#145ba6;background:#edf6ff}
+.tools{margin-top:13px}
+.tools button{font-size:15px}
+#game button[aria-pressed=true]{background:#1668b3;color:white}
+#game .guide{background:linear-gradient(135deg,#fff4c7,#ffde86)}
+p{font-size:15px;line-height:1.65;margin-top:12px}
+#lesson,#jump,#watch{margin-top:15px;width:100%}
+#jump{max-width:100%}
+progress{width:100%;height:14px;accent-color:#20816e;margin:11px 0}
+#stats .line:not(:first-child){font-size:14px;margin:5px 0}
+#tips p{padding-top:10px;border-top:1px dashed #b6c2cf}
+#tips b{color:#13745f}
+#history button{width:100%;margin-top:10px;font-size:14px}
+@media(max-width:840px){
+ header,main{width:min(96vw,610px)}
+ header{flex-wrap:wrap;gap:8px;padding:14px 0}
+ #game{flex-direction:column;gap:13px}
+ #game .arena,aside{width:100%}
+ #game .panel{padding:13px}
+ #types button{font-size:16px;gap:6px;padding:10px 0}
+ #types svg{width:30px}
+ .hubNav{order:3;gap:17px;display:flex}
+ .hubNav a{font-size:14px;padding:5px 0}
+ #types,.tools,#keys{gap:5px}
+ #types{margin-bottom:12px}
+ #board{margin:10px 0}
+ #sync{max-width:46%;text-align:right}
+}
+@media(max-width:520px){
+ #game .panel{padding:10px}
+ #types button{font-size:14px;gap:4px}#types small{display:none}#types svg{width:21px}
+ #keys button{padding:6px 0;font-size:19px}
+ .tools button,.line button,select,#lesson button{font-size:13px}
+ .line button,select{padding:7px}
+ .line h2{font-size:16px}
+ .tools{margin-top:10px}
+ .cage path{stroke-width:3}
+ #cells button.label{padding-top:2.6cqw}
+ p{font-size:14px;margin-top:8px}
+}
+#tier{width:auto;flex:none}.line h2,.line button{white-space:nowrap}
+#practice,#lab{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px;align-items:center}
+#practice button,#lab button{font-size:13px;padding:7px;background:#e6f2ff;color:#154673}
+#lab strong{margin-right:auto}
+#stats .line b{font-size:15px}#stats p{text-align:left;color:#315171;font-size:14px}#stats .line:not(:first-child){padding:4px 0}#game:has(#replay:not([hidden])) #watch{display:none}

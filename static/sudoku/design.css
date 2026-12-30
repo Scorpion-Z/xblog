@@ -1,0 +1,367 @@
+/* V3.1 · shared geometry. Page styles own their illustrations and gameplay states. */
+:root{
+ --gutter:24px;--gap:24px;--inset:20px;--radius:16px;--control:44px;
+ --navy:#142c4c;--accent:#ffdb65;--paper:#fffdf5;--action:#195dbf;
+ --frame:min(1200px,100% - 2 * var(--gutter));
+ --columns:repeat(12,minmax(0,1fr));
+ font-family:system-ui,"PingFang SC","Hiragino Sans","Microsoft YaHei",sans-serif;
+}
+@media(max-width:600px){:root{--gutter:16px;--gap:12px;--inset:14px;--radius:14px}}
+:focus-visible{outline:3px solid #287aff;outline-offset:3px}
+:where(button,input,select,textarea){font-family:inherit}
+:where(header,main,dialog) :is(h1,h2,h3,button,summary,a,small,strong,b){overflow-wrap:anywhere}
+:where(header,main) :is(section,aside,article,form,div,details){min-width:0}
+:where([data-shell=portal],[data-shell=desk]) :where(button.primary,a.primary){min-height:48px}
+[data-shell=portal] body>main,[data-shell=portal] body>header:not(:has(.wide)),[data-page=security] .wide,.contextLinks{
+ width:var(--frame);max-width:none;margin-inline:auto
+}
+[data-shell=portal] header:not(:has(.wide)),[data-page=security] header>.wide{
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+ padding:18px 0;gap:12px;min-height:88px
+}
+[data-shell=portal] .hubNav{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(12px,1.7vw,24px)}
+[data-shell=portal] .hubNav a{color:#eef6ff;background:none;border:0;box-shadow:none;font-size:15px;padding:10px 0;line-height:1.45;max-width:none;white-space:normal;text-align:center;overflow:visible}
+[data-shell=portal] .hubNav a:is([aria-current=page],:hover){color:var(--accent);box-shadow:0 3px var(--accent)}
+[data-shell=portal] .utilities{flex-wrap:wrap;justify-content:flex-end;gap:10px;max-width:100%}
+[data-shell=portal] header :is(#account,.sign){white-space:normal;overflow:visible;max-width:180px}
+[data-shell=portal] header .locale{min-height:38px}
+.contextLinks{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 16px}
+.contextLinks a{color:#eef6ff;padding:7px 14px;background:#203d65;border:1px solid #5881a7;border-radius:12px;font-size:14px}
+.contextLinks a[aria-current]{color:var(--accent)}
+[data-shell=portal] :is(.panel,.vista,.mode,.marketGate){border-radius:var(--radius)}
+[data-shell=portal] .panel.stack{padding:var(--inset)}
+[data-shell=portal] .heading{flex-wrap:wrap}
+@media(max-width:1080px){
+ [data-shell=portal] .hubNav{order:5;width:100%;justify-content:space-evenly}
+}
+@media(max-width:600px){
+ [data-shell=portal] header:not(:has(.wide)),[data-page=security] header>.wide{padding:14px 0;gap:8px}
+ [data-shell=portal] header .logo{font-size:21px;letter-spacing:0}
+ [data-shell=portal] header .logo img{margin-right:5px}
+ [data-shell=portal] .hubNav{gap:6px;justify-content:space-between}
+ [data-shell=portal] .hubNav a{font-size:13px;flex:1 1 auto;padding:7px 0}
+ [data-shell=portal] .utilities{gap:6px;margin-left:auto}
+ [data-shell=portal] .utilities :is(.sign,#account){font-size:12px;padding:8px;max-width:118px}
+ .contextLinks a{font-size:12px;padding:6px 9px}
+}
+/* Adventure hub */
+[data-page=lobby] main{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap)}
+[data-page=lobby] main>:is(.options,.marketGate,.festivalLinks,#notice,.below){margin:0}
+[data-page=lobby] .options,.gateGrid.teamLinks{display:grid;grid-template-columns:var(--columns);gap:16px}
+[data-page=lobby] .options>:is(a,.pinnable){grid-column:span 3}
+.gateGrid.teamLinks a{
+ grid-column:span 6;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
+ gap:14px;min-height:104px;margin:0;padding:16px 18px;border-radius:var(--radius);font-size:19px;color:white
+}
+.gateGrid.teamLinks .towerLink img{position:static;width:56px;height:60px;object-fit:cover;object-position:center;z-index:auto}
+.gateGrid.teamLinks a svg{width:46px}
+.gateGrid.teamLinks a small{display:block;font-size:13px;line-height:1.45;color:#f2f7ff;margin-top:5px}
+.gateGrid.teamLinks a>:is(b,span:last-child){
+ margin:0;white-space:normal;text-align:center;font-size:14px;background:#fff1bd;color:var(--navy);
+ border-radius:10px;box-shadow:0 3px #11294766;padding:10px;width:138px
+}
+[data-page=lobby] .below{align-items:start}
+[data-page=lobby] .marketGate{padding:12px 18px}
+@media(max-width:980px){
+ [data-page=lobby] .options>:is(a,.pinnable){grid-column:span 6}
+ .gateGrid.teamLinks a{grid-template-columns:auto 1fr;gap:9px;padding:14px;align-items:start}
+ .gateGrid.teamLinks a>:is(b,span:last-child){grid-column:1/-1;width:100%;align-self:end}
+}
+@media(max-width:600px){
+ [data-page=lobby] .options,.gateGrid.teamLinks{gap:10px}
+ .gateGrid.teamLinks a{display:flex;flex-direction:column;align-items:stretch;font-size:16px;padding:11px;gap:7px}
+ .gateGrid.teamLinks a svg,.gateGrid.teamLinks .towerLink img{width:34px;height:34px}
+ .gateGrid.teamLinks a small{font-size:12px}
+ .gateGrid.teamLinks a>:is(b,span:last-child){margin-top:auto;font-size:12px;min-height:36px;padding:8px}
+ [data-page=lobby] .marketGate{display:grid;grid-template-columns:auto 1fr auto;padding:12px}
+ .marketGate small{grid-column:2/-1}.marketGate strong{grid-area:1/3}
+ [data-page=lobby] .mode{min-width:0;align-items:start}
+ [data-page=lobby] .mode small{font-size:12px}
+}
+/* Growth, rewards and skill progress */
+.seasonTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.seasonTabs a{display:grid;place-items:center;text-align:center;color:white;min-height:var(--control);padding:8px 5px;max-width:none;white-space:normal;background:#244774;border-color:#42638d}
+.seasonTabs a[aria-current=page]{background:var(--accent);color:var(--navy);border-color:#edb23e}
+[data-page=season] .layout:has([data-seasons=history]:not([hidden])){grid-template-columns:minmax(0,1fr)}
+[data-page=season] .layout:has([data-seasons=history]:not([hidden]))>.column:first-child{display:none}
+@media(min-width:901px){
+ [data-page=season] .layout:has([data-seasons=history]:not([hidden]))>.column:last-child{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+}
+[data-page=profile] #honorList:has(:nth-child(3):last-child),[data-page=profile] #honors:has([data-view=featured][aria-pressed=true]) #honorList{grid-template-columns:repeat(3,minmax(0,1fr))}
+[data-page=profile] .filters{display:flex;flex-wrap:wrap}
+[data-page=profile] .filters button{flex:1;padding:8px;min-height:38px;white-space:normal}
+[data-page=tower] .tree{grid-template-columns:minmax(0,1fr);gap:9px}
+[data-page=tower] .leaf{padding:12px;display:flex;align-items:center;gap:12px}
+[data-page=tower] .leaf>div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px}
+[data-page=tower] .leaf span{grid-column:2;grid-row:1/6;margin:0;text-align:right;font-weight:700}
+[data-page=tower] .leaf small{margin:0}
+@media(min-width:1060px){
+ [data-page=tower] .leaf>div{grid-template-columns:1fr 1.4fr auto}
+ [data-page=tower] .leaf span{grid-column:3;grid-row:1/4}
+ [data-page=tower] .leaf .xpTrack{grid-column:1;grid-row:3}
+ [data-page=tower] .leaf small:first-of-type{grid-column:1;grid-row:2}
+ [data-page=tower] .leaf small:last-of-type{grid-column:2;grid-row:2/4}
+}
+.skillGroup{margin:14px 0;border-radius:12px;background:#edf4fc;padding:12px}
+.skillGroup>summary,.guildRules summary{font-weight:750;cursor:pointer;color:#1a4778}
+.skillGroup .skill summary{gap:8px}
+.guildRules small{margin-top:12px}
+.choices>.panel,.shelf>.card{display:flex;flex-direction:column;align-items:stretch}
+.choices>.panel>button,.shelf>.card>button{margin-top:auto;min-height:var(--control)}
+.shelf>.card{align-items:center}
+[data-page=store] .card button:disabled{cursor:default}
+@media(max-width:600px){
+ .skillGroup .skill summary{grid-template-columns:1fr auto auto;gap:6px}
+ .skillGroup .skill summary em{grid-area:2/1/3/-1}
+ .skillGroup .skill summary:after{grid-column:3}
+ .skillGroup .skill summary b{padding:5px}
+ [data-page=tower] .leaf>div{display:block}
+ [data-page=tower] .leaf small{margin-top:4px}
+ [data-page=tower] .leaf span{margin-top:6px}
+}
+/* The same two tracks are used for normal play and guided reasoning. */
+[data-page=index] #coach{min-height:0;overflow:auto;overscroll-behavior:contain}
+[data-page=index] #reason{min-height:2.8em;overflow:auto;overflow-wrap:anywhere}
+[data-page=index] .lessonActions{flex-shrink:0}
+[data-page=index] .lessonActions button{white-space:normal;line-height:1.15}
+[data-page=index] .bar{min-width:0}
+[data-page=index] .bar>#stage{min-width:0;line-height:1.15}
+[data-page=index] footer{background:#102b4aed;max-width:96vw;flex-wrap:wrap;justify-content:center}
+[data-page=index] .modes button{white-space:normal;line-height:1.1}
+[data-page=index] dialog:has(.courseGrid){width:min(96vw,1050px);max-height:92svh}
+.courseGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.courseGrid .course{margin:0;height:auto;justify-content:start}
+.courseGrid .course strong{flex-wrap:wrap;gap:6px}
+.courseGrid .course progress{margin-top:auto}
+.courseIntro{display:flex;flex-direction:column;gap:12px;text-align:left}
+.courseIntro button{margin:0}
+.courseIntro .overview{background:#eaf2fb;border-radius:12px;padding:12px;flex-wrap:wrap}
+@media(min-width:761px){
+ [data-page=index] body{--size:min(58vw - 38px,max(376px,100svh - 364px),594px);padding:96px 0 78px}
+ [data-page=index] header{height:88px;padding:10px max(24px,50vw - 600px)}
+ [data-page=index] body.learning .game{padding-bottom:14px}
+ [data-page=index] body.learning :is(#quickMarks,.modes){display:flex;visibility:hidden}
+ [data-page=index] body.learning #quickMarks{display:grid}
+ [data-page=index] body.learning aside{grid-template-rows:36% 12% 46%;min-height:0}
+ [data-page=index] body.learning aside #coach{grid-row:1/3}
+ [data-page=index] body.learning aside :is(#pad,#playback){grid-row:3}
+ [data-page=index] body.learning .game{position:relative}
+ [data-page=index] .guideKey{position:absolute;bottom:14px;left:18px;right:18px;min-height:82px;display:none;align-items:center;justify-content:space-evenly;background:#edf3f9;border-radius:12px;gap:8px;padding:10px}
+ .guideKey b{display:flex;align-items:center;gap:6px;font-size:13px}
+ .guideKey b:before{content:"";width:16px;height:16px;flex:none;border-radius:5px;border:2px solid #dc8a15;background:#ffe397}
+ .guideKey b:nth-child(2):before{background:#b7f5d4;border-color:#289961}
+ .guideKey b:nth-child(3):before{background:#ffe4e1;border-color:#e05b52}
+ [data-page=index] body.learning .guideKey{display:flex}
+ [data-page=index] article:has(.courseGrid){display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,2.3fr);gap:20px}
+ [data-page=index] article:has(.courseGrid) h2{grid-column:1/-1}
+ .courseIntro{position:sticky;top:0;align-self:start;max-height:75svh;overflow:auto}
+}
+@media(max-width:760px){
+ .courseGrid{grid-template-columns:1fr;margin-top:16px}
+ [data-page=index] .guideKey{display:none}
+ [data-page=index] body{--size:min(100vw - 58px,465px)}
+ [data-page=index] body.learning header{display:flex}
+ [data-page=index] body.learning header nav{display:flex;visibility:hidden}
+ [data-page=index] body.learning .enemy{display:flex}
+ [data-page=index] .game{padding-bottom:10px;margin-bottom:10px}
+ [data-page=index] .modes{margin-top:6px;height:38px}
+ [data-page=index] #quickMarks{margin-top:7px;height:34px}
+ [data-page=index] .tools{height:48px;margin-bottom:12px}
+ [data-page=index] #coach:not([hidden]){order:0;height:133px;margin:0 0 12px;gap:3px;padding:6px 9px 9px}
+ [data-page=index] #coach:not([hidden]):has(#run:not([hidden])){display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 4px minmax(0,1fr) auto}
+ [data-page=index] #coach :is(#reason,#progress,.lessonActions){grid-column:1/-1}
+ [data-page=index] #coach #reason{min-height:0;line-height:1.35}
+
+ [data-page=index] .lessonTitle{gap:4px}
+ [data-page=index] .lessonTitle strong{font-size:13px}
+ [data-page=index] #leave.exitLesson{padding:0 5px;font-size:12px}
+ [data-page=index] #continuous{font-size:12px}
+ [data-page=index] .modes button{height:32px;min-width:0}
+ [data-page=index] .bar>#stage{font-size:13px}
+}
+@media(max-width:460px){
+ [data-page=index] .tools button{font-size:12px;flex-direction:column;gap:1px}
+ [data-page=index] .tools svg{width:17px;height:17px}
+ [data-page=index] #quickMarks strong{font-size:10px;max-width:44px}
+ [data-page=index] #multi,[data-page=index] #auto{padding:0 3px;font-size:11px;max-width:23%}
+ [data-page=index] .switch svg{display:none}
+}
+/* Operations workspace */
+[data-shell=desk]{--frame:min(1280px,100% - 2 * var(--gutter));background:#f1f5fa;font-size:14px;line-height:1.5;color:var(--navy)}
+[data-shell=desk] body{background:#f1f5fa;min-height:100svh}
+[data-shell=desk] body:before,[data-shell=desk] body:after{display:none}
+[data-shell=desk] body>header{width:100%;padding:16px 0;background:#122a47;color:white}
+[data-shell=desk] :is(.wide,main,.deskNav){width:var(--frame);margin-inline:auto;max-width:none}
+[data-shell=desk] .brand{display:flex;gap:10px;align-items:center;letter-spacing:1px;font-size:18px;color:white;font-weight:750}
+[data-shell=desk] .brand img{width:32px}
+[data-shell=desk] header a{color:white;text-decoration:none}
+[data-shell=desk] .deskNav{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:13px 0;border-bottom:1px solid #cfdaea}
+[data-shell=desk] .deskNav a{display:block;white-space:normal;max-width:none;font-size:14px;padding:9px 12px;border:0;box-shadow:none;background:none;color:#34516f;font-weight:650;border-radius:8px}
+[data-shell=desk] .deskNav a:is(:hover,[aria-current]){background:#dfebff;color:#124da6}
+[data-shell=desk] main.stack{margin-top:22px;grid-template-columns:minmax(0,1fr)}
+[data-shell=desk] :is(.panel,main>section,.tile,dialog){background:white;border:1px solid #dce5ef;border-radius:14px;box-shadow:0 4px 12px #213c6306;color:var(--navy);padding:var(--inset)}
+[data-shell=desk] :is(input,select,textarea){font:inherit;max-width:100%;min-width:0;border:1px solid #bccde0;border-radius:8px;padding:9px;color:var(--navy)}
+[data-shell=desk] :is(button:not(.cell),main nav a){font-family:inherit;white-space:normal;max-width:none;background:#fff;box-shadow:none;border:1px solid #bccde0;color:#224064;border-radius:8px;font-size:14px;padding:9px 13px;min-height:40px}
+[data-shell=desk] button:is(.primary,.on,[aria-pressed=true]){color:white;background:var(--action);border-color:var(--action)}
+[data-shell=desk] :is(.row,.heading,main nav){flex-wrap:wrap}
+[data-shell=desk] .panel h2{font-size:19px}
+[data-shell=desk] .layout{align-items:start}
+[data-page=publish] #composer>.grid{align-items:start}
+[data-page=publish] #composer section:has(#draft){position:sticky;top:16px;max-height:calc(100svh - 32px);overflow:auto}
+@media(max-width:850px){
+ [data-shell=desk] .deskNav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ [data-shell=desk] .deskNav a{font-size:13px;padding:6px;text-align:center}
+ [data-page=publish] #composer section:has(#draft){position:static;max-height:none}
+}
+[data-page=index] #coach[hidden]{display:none}
+[data-page=index] #coach #reason{scrollbar-width:thin}
+[data-page=tower] .sky img{right:0}
+[data-page=social] .cupHero .prize{right:10%}
+[data-shell=portal] .modeLinks a{white-space:normal;overflow:visible;max-width:none}
+[data-shell=portal] main :where(.column,.duo,.profileLayout,.basecamp,.layout,.shelf,.choices){gap:var(--gap)}
+[data-page=season] .layout>.column{align-self:start}
+[data-page=season] .seasonTabs a{font-weight:750}
+[data-shell=portal] .choices>section>button{min-height:48px}
+[data-shell=portal] .shelf .card>button{min-height:44px}
+[data-page=profile] .profileLayout>.column:first-child{align-self:start}
+[data-shell=desk] .deskNav a{transition:background .15s}
+[data-shell=desk] main button:is(.danger,.red){color:#b12134;background:#fff2f2}
+[data-shell=desk] main button:disabled{opacity:.6;cursor:default}
+@media(min-width:1081px){
+ [data-shell=portal] header:not(:has(.wide)):not(.play header),[data-page=security] header>.wide{
+  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px
+ }
+ [data-shell=portal] header .hubNav{grid-column:2}
+ [data-shell=portal] header>:is(.locale,.utilities),[data-shell=portal] header .wide>.locale{justify-self:end}
+ [data-shell=portal] header:has(>#sync,>#signal){
+  grid-template-columns:1fr auto 1fr auto!important
+ }
+ [data-shell=portal] header :is(#sync,#signal){justify-self:end}
+}
+@media(max-width:760px){
+ [data-page=index] #runStatus{display:block;position:absolute;right:5%;top:14px;max-width:51%;padding:5px 8px;border-radius:9px;background:#16395b;color:white;font-size:11px}
+ [data-page=index] .gameBrand #sync{max-width:90vw;font-size:11px}
+ [data-page=index] footer{gap:6px;font-size:11px;padding:6px 9px}
+ [data-page=index] footer button{font-size:12px}
+ [data-page=index] footer>span{display:none}
+}
+@media(max-width:600px){
+ [data-page=variants] header #sync,[data-page=live] header #signal{order:4}
+ [data-page=variants] header #sync{width:100%}
+ [data-page=live] header #signal{font-size:12px}
+ [data-page=lobby] .festivalLinks{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:901px){
+ [data-page=profile] .profileLayout{grid-template-columns:repeat(2,minmax(0,1fr))}
+ [data-page=profile] .profileLayout>.column{display:contents}
+ [data-page=profile] .totals{grid-area:1/1/2/-1}
+ [data-page=profile] #honors{grid-column:1/-1}
+ [data-page=profile] #honorList{grid-template-columns:repeat(6,minmax(0,1fr))}
+ [data-page=profile] #honors:has([data-view=featured][aria-pressed=true]) #honorList{display:flex;flex-wrap:wrap}
+ [data-page=profile] #honors:has([data-view=featured][aria-pressed=true]) #honorList button{flex:1 1 110px}
+ [data-page=profile] .bio{gap:16px}
+ [data-page=profile] .profileLayout .passport{display:flex;flex-direction:column}
+ [data-page=profile] .passport .bio{flex:1}
+}
+[data-page=climb] #text{overflow:auto;min-height:2.8em}
+[data-page=climb] #actions button{white-space:normal}
+[data-page=climb] .explain{overflow:auto;min-height:0}
+@media(min-width:761px){
+ [data-page=climb] aside{grid-template-rows:47% 50%;gap:0}
+ [data-page=climb] main{grid-template-rows:minmax(0,auto)}
+ [data-page=climb] aside{contain:size}
+}
+@media(max-width:760px){
+ [data-shell=board] body{--size:min(100vw - 58px,465px)}
+ [data-page=climb] .explain{height:172px}
+ [data-page=climb] #actions{flex-shrink:0}
+ [data-shell=board]:not([data-page=index]) h1{font-size:clamp(16px,4.9vw,22px);letter-spacing:0}
+ [data-shell=board]:not([data-page=index]) header{gap:6px;justify-content:space-between}
+ [data-shell=board]:not([data-page=index]) nav a{padding:7px}
+}
+[data-page=store] .shelf .card>button{line-height:1.3;padding-block:8px;min-height:56px}
+@media(max-width:880px){
+ [data-page=store] .shelf{grid-template-columns:repeat(2,minmax(0,1fr))}
+ [data-page=store] .shelf .card>button{min-height:60px}
+}
+@media(max-width:360px){
+ [data-page=index] .tools button{font-size:11px}
+ [data-page=index] #hintScope button{padding:5px 3px;font-size:11px}
+ [data-page=index] .lessonTitle strong{font-size:12px}
+ [data-page=index] #continuous{gap:3px}
+ [data-page=index] #continuous:before{width:26px}
+}
+[data-page=admin] #access{font-size:13px;color:#496583}
+[data-page=admin] .layout{grid-template-columns:repeat(2,minmax(0,1fr))}
+[data-page=admin] #players,[data-page=admin] #log{max-height:460px;overflow:auto}
+[data-page=admin] #settings{gap:12px}
+[data-page=admin] #settings textarea{resize:vertical;width:100%}
+[data-page=admin] #settings .row>a{color:var(--action);font-weight:bold}
+[data-shell=portal] .playerBox .playerName strong{overflow:visible;white-space:normal}
+[data-shell=portal] .playerName{overflow-wrap:anywhere}
+[data-page=season] .objective{padding:11px 12px}
+[data-page=season] .layout .panel{gap:12px}
+@media(max-width:900px){[data-page=admin] .layout{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:841px) and (max-height:860px){
+ [data-page=variants] #game .arena{width:min(61%,max(462px,100svh - 205px))}
+}
+.tree .branch>summary{color:#264b71;background:#e3edf9;font-weight:750;border-radius:10px;cursor:pointer;padding:10px 14px}
+.tree .branch .leaf{margin-top:8px}
+@media(max-width:600px){
+ .gateGrid.teamLinks a{display:grid;grid-template-columns:26px 1fr;align-items:center;align-content:space-between;padding:10px;gap:8px 6px}
+ .gateGrid.teamLinks a svg,.gateGrid.teamLinks .towerLink img{width:26px;height:30px}
+ .gateGrid.teamLinks a small{margin-left:-32px;padding-top:5px}
+ .gateGrid.teamLinks a>span:first-child,.gateGrid.teamLinks .towerLink img{align-self:start}
+ [data-page=lobby] .options{order:0}
+ [data-page=lobby] .basecamp:not(.below){gap:12px}
+ [data-page=lobby] .vista{min-height:205px}
+ [data-page=lobby] .launch{margin-top:16px}
+ [data-page=lobby] .playerBox{padding:12px 14px 16px;gap:8px}
+ [data-page=lobby] .options .mode{align-items:center}
+ [data-page=lobby] .options .mode svg{width:29px}
+}
+.gateGrid.teamLinks .towerLink div b{white-space:normal;font-size:inherit}
+.gateGrid.teamLinks .towerLink>div{min-width:0}
+@media(max-width:600px){
+ .gateGrid.teamLinks a{grid-template-columns:26px minmax(0,1fr)}
+ .gateGrid.teamLinks .towerLink div b{font-size:15px}
+ .gateGrid.teamLinks a>div{font-size:15px}
+}
+/* Overlay controls stay outside the lesson and level titles. */
+[data-page=index] dialog:not(:has(#atlas))>form>button{
+ width:36px;height:36px;right:9px;top:7px;border-radius:10px;
+ background:#e4edf7;color:#203754;font-size:22px;z-index:1
+}
+[data-page=index] dialog:not(:has(#atlas)) article>h2{padding-inline:32px;line-height:1.25}
+[data-page=index] .catalog .paging .primary{height:auto;min-height:40px;width:auto;flex:1;padding:6px}
+@media(max-width:520px){
+ [data-page=index] .catalog .paging{gap:8px}
+ [data-page=index] .catalog .paging .primary{font-size:13px}
+ [data-page=index] .catalog .tabs{gap:4px}
+ [data-page=index]:lang(en) .catalog .tabs button{font-size:clamp(11px,3.1vw,14px)}
+ [data-page=index]:lang(en) #atlas .isleTabs{grid-template-columns:1.25fr 1fr .85fr 1fr .85fr}
+ [data-page=index]:lang(en) #atlas .isleTabs button{font-size:clamp(10px,2.9vw,14px);overflow-wrap:normal}
+ [data-page=index]:lang(en) .catalog .tileLabel{gap:3px}
+ [data-page=index] .catalog .tileLabel b{white-space:nowrap}
+}
+@media(max-width:600px){
+ [data-page=monitor] table,[data-page=monitor] tbody{display:block}
+ [data-page=monitor] thead{display:block}
+ [data-page=monitor] thead tr{display:flex;padding:6px 12px;gap:8px;background:#f4f7fb}
+ [data-page=monitor] thead th{position:static;border:none;padding:0;font-size:12px}
+ [data-page=monitor] thead th:first-child{margin-right:auto}
+ [data-page=monitor] tbody tr{display:grid;grid-template-columns:1fr auto auto;align-items:center;padding:8px;border-top:1px solid #d9e3f0}
+ [data-page=monitor] tbody td{padding:5px;border:0;text-align:left;white-space:normal}
+ [data-page=monitor] tbody td:first-child{grid-column:1/-1;max-width:none;position:static;font-weight:bold}
+ [data-page=monitor] tbody td:last-child button{white-space:nowrap}
+}
+
+/* Focus uses the same cells, controls, timer and saved game as adventure. */
+[data-page=index] .remaining,.focusBoard :is(.scene,#name){display:none}
+html[data-page=index] body.focusBoard:before{background:#dceaf3}
+[data-page=index] .focusBoard .remaining{display:inline}
+.focusBoard .enemy{justify-content:center}
+.focusBoard .track div{background:#598fc5}
+@media(min-width:761px){
+ [data-page=index] .focusBoard:not(.learning) aside{grid-template-rows:18% 13% 62%}
+}

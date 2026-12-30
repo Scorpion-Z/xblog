@@ -1,0 +1,110 @@
+#school{color:#ffdf78}
+#toSchool,#fromBoard{background:#c7f5e6;box-shadow:inset 0 -4px #80d8c4,0 3px var(--ink)}
+[data-page=index] dialog:has(.study){width:min(96vw,620px);padding:20px;max-height:96svh}
+[data-page=index] dialog:has(.studyPlay){width:min(97vw,870px)}
+.study{font-size:15px;line-height:1.5}
+.study button{margin:6px 0;padding:9px;line-height:1.3}
+.study p{font-size:14px;line-height:1.6;margin:9px 0}
+.studyProgress,.studyRow{display:flex;align-items:center;gap:8px;justify-content:space-evenly}
+.studyProgress{background:#173857;color:white;padding:9px;border-radius:11px;margin-bottom:7px;font-size:14px}
+.studyProgress b{color:#ffe18d}
+.studyMap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 16px}
+.studyMap button,.study [data-learn]{border-width:2px;box-shadow:0 2px var(--ink);border-radius:9px;background:white;justify-content:flex-start;margin:0;text-align:left;font-size:14px}
+.studyMap b{border-radius:7px;padding:4px 7px;background:#dcedfc;flex-shrink:0}
+.studyMap button[aria-pressed=true],#pencil[aria-pressed=true]{background:#ffe18d}
+.studyMap button[aria-pressed=true] b{background:#173857;color:white}
+.studyStage{padding:12px;background:#e2f1fa;border-radius:15px}
+.study [data-learn]{margin:8px 0;justify-content:space-between}
+.study [data-learn] span{color:#126451}
+.study details{margin-top:12px;font-size:13px;color:#3e5975}
+.study summary{cursor:pointer}
+.studyPlay{display:grid;grid-template-columns:1.55fr 1fr;align-items:center;gap:20px;text-align:left}
+.studyPlay section{min-width:0}
+.studyTrace{border-left:4px solid #238673;padding:8px;background:#e1f6ed;overflow-wrap:anywhere}
+.studyFeedback{font-weight:bold;color:#9b3e19}
+.studyPad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+.studyPad button{margin:0;font-size:19px;padding:7px 0}
+.studyGrid{display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);aspect-ratio:1;width:100%;border:3px solid var(--ink);background:white;container-type:inline-size}
+.studyGrid button{position:relative;background:transparent;box-shadow:none;border:0;border-radius:0;padding:0;margin:0;min-height:0;font-size:5.8cqw;line-height:1;border-right:1px solid #a7b8ca;border-bottom:1px solid #a7b8ca}
+.studyGrid button.thick1{border-right:2.5px solid var(--ink)}
+.studyGrid button.thick2{border-bottom:2.5px solid var(--ink)}
+.studyGrid button.extra{background:#cbe6ff}
+.studyGrid button.odd:before{content:"";position:absolute;inset:9%;border:1.5px solid #7663be;border-radius:100%}
+.studyGrid .scope{background:#ddefff}
+.studyGrid .proof{background:#9aeaca}
+.studyGrid .cut{background:repeating-linear-gradient(135deg,#ffb8ae 0 4px,#ffd3cc 4px 8px)}
+.studyGrid .penciled{color:#145cb3}
+.studyGrid button.pick,.studyGrid button.target{background:#ffe274;box-shadow:inset 0 0 0 2px #e6971b}
+.studyGrid button small{position:absolute;z-index:1;background:#ffcf66;color:#2b3043;font-size:2.7cqw;line-height:1.2;padding:0 .35cqw;border-radius:5px;pointer-events:none}
+.studyGrid button small.right{right:0;transform:translateX(55%)}
+.studyGrid button small.below{bottom:0;transform:translateY(55%)}
+.studyGrid button em{position:absolute;inset:1px;border:dashed #744b20;font:700 max(9px,2.6cqw)/1 Arial;text-align:left;color:#6f4818;pointer-events:none}
+.studyGrid button:has(em){font-size:4.9cqw;padding-top:1.5cqw}
+.studyGrid button span{position:absolute;inset:1px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);font-size:2.8cqw;pointer-events:none}
+.studyGrid button:has(em) span{top:3cqw;font-size:2.25cqw}
+@media(max-width:700px){
+ [data-page=index] dialog:has(.study){padding:13px 10px}
+ [data-page=index] dialog:has(.study) h2{font-size:18px;margin:2px 0 12px}
+ .studyPlay{display:block;max-width:450px;margin:auto}
+ .studyGrid{max-width:min(100%,52svh);margin:0 auto 10px}
+ .studyPad{grid-template-columns:repeat(9,1fr);gap:3px}
+ .studyPad button{border-width:2px;font-size:17px;border-radius:8px;padding:10px 0}
+ .studyRow button{margin:2px 0}
+ .studyMap button{padding:6px 4px;font-size:12px;gap:4px}
+ .studyMap b{padding:4px}
+ .studyProgress{font-size:12px}
+ .study p{font-size:13px}
+}
+.studyToggle{display:flex;align-items:center;justify-content:center;cursor:pointer;gap:6px;margin:9px 0;font-size:14px}
+.studyToggle input{width:18px;height:18px;accent-color:#137557}
+.studyGrid button.extra.proof{background:#9aeaca}
+#todayPlan{color:#bfffee}
+#firstSteps:not([hidden]),#checkBoard:not([hidden]){display:flex;align-items:center;gap:8px;padding:9px;margin-top:8px;line-height:1.48;background:#e3f2ff;border-radius:12px;font-size:clamp(13px,1.12vw,16px)}
+#firstSteps b,#firstSteps button,#checkBoard button{white-space:nowrap;padding:7px;border-radius:8px;background:#173857;color:#ffea9f}
+#firstSteps button,#checkBoard button{margin-left:auto}
+[data-page=index] .beginner :is(.modes,#quickMarks),[data-page=index] .learning :is(#firstSteps,#checkBoard){display:none}
+#board button.firstArea{background:#d6eeff}
+#board button.firstClue{background:#80ebbb}
+#board button.firstTarget{background:#ffdf72!important}
+[data-page=index] .enemy .remaining{display:inline;font-size:12px;white-space:nowrap}
+[data-page=index] #hp{color:#263f55}
+#firstAdvice{margin:8px 0}
+#paperClue,#clueText{font-size:15px;font-weight:bold;color:#116654;overflow-wrap:anywhere}
+.studyGrid button:focus-visible,#board button:focus-visible{outline:3px solid #9b4300;outline-offset:-4px}
+.studyPad button[aria-pressed=true]{background:#ffe18d}
+#why{font:inherit;width:100%;padding:9px;border-radius:9px;background:#fff;color:var(--ink)}
+.road{text-align:left}
+.road .studyStage button,.skillRows button{display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:left}
+.road .studyStage button span{font-size:13px}
+.road h3{font-size:17px;margin:16px 0 4px}
+.road .studyRow button{font-size:14px;padding-inline:4px}
+.skillRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.skillRows button{font-size:14px;border:1px solid #a1bad1;border-radius:9px;box-shadow:none;margin:0;min-height:49px;background:white}
+.skillRows b{font-size:13px;color:#116654}
+.skillRows small{display:block;padding:0;color:#55728d;background:none;font-weight:400}
+.planLinks{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.planLinks a{color:#10588a;font-weight:700}
+.studyGrid button em{font-size:max(10px,2.8cqw)}
+@media(max-width:440px){
+ .skillRows{grid-template-columns:1fr}
+ [data-page=index] .enemy .remaining{font-size:10px}
+ [data-page=index] footer{flex-wrap:wrap;gap:5px;justify-content:center}
+ [data-page=index] footer button{font-size:12px}
+ [data-page=index] .study button[data-task]{font-size:14px}
+}
+.beginner #board .peer:not(.firstArea,.firstClue){background:white}
+@media(max-width:370px) and (max-height:680px){
+ #firstSteps:not([hidden]),#checkBoard:not([hidden]){font-size:12px;line-height:1.25;padding:4px;gap:4px;margin-top:4px}
+ #firstSteps b,#firstSteps button{padding:5px}
+}
+@media(orientation:landscape) and (min-width:560px) and (max-height:680px){
+ [data-page=index] .game :is(#firstSteps,#checkBoard):not([hidden]){position:absolute;left:var(--rack);right:0;top:65px;height:74px;font-size:13px;line-height:1.3;margin:0;padding:6px;overflow:auto}
+ [data-page=index] .game:has(#checkBoard:not([hidden])) :is(#quickMarks,.modes){display:none}
+}
+.studyGrid button.pick{background:#a0ead3;box-shadow:inset 0 0 0 2px #248868}
+#moreTools:not([hidden]){margin:10px auto 0;font-size:14px;padding:10px;background:#e3f2ff;border-radius:9px}
+[data-page=index] .simplePlay :is(.modes,#quickMarks),[data-page=index] .learning #moreTools{display:none}
+#syncCoach a{display:block;background:#daf6ef;padding:10px;border-radius:10px;color:#0e5a52;font-weight:bold}
+@media(orientation:landscape) and (min-width:560px) and (max-height:680px){
+ #moreTools:not([hidden]){position:absolute;top:70px;left:var(--rack);right:0}
+}

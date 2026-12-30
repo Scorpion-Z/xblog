@@ -1,0 +1,149 @@
+/* The scene and status line share the original enemy slot, never the board. */
+.enemy .scene{background:#183950;min-height:0;overflow:hidden}
+#duel,#finisher{display:block;width:100%;image-rendering:pixelated}
+#duel{height:100%;position:absolute;inset:0}
+#finisher{aspect-ratio:240/112;border-radius:12px;border:2px solid var(--ink);margin:12px auto;max-height:26svh;object-fit:cover}
+.noKnight .scene:after{content:"";background:url(knight.svg) center/contain no-repeat;position:absolute;width:30%;height:55%;left:7%;bottom:16%;transform:scaleX(-1)}
+.enemy .stats{padding:8px 12px 10px;min-width:0}
+.enemy .stats>div{gap:3px}
+.enemy #name{font-size:clamp(14px,1.35vw,17px)}
+.enemy #hp{white-space:nowrap;font-size:13px}
+.enemy .track{margin-top:4px;height:13px}
+#battleInfo{display:flex;gap:6px;align-items:center;justify-content:space-between;font-size:12px;width:100%;min-height:27px;color:#224369;font-weight:750;padding:3px 0 0;line-height:1.12;text-align:left}
+#battleInfo b{background:#213c60;border-radius:50%;width:17px;height:17px;color:#fff4b8;display:grid;place-items:center;flex:none}
+#battleCaption{color:#365c79;text-align:right;flex:1}
+#battleGoal{color:#95510f}
+#seals{display:flex;gap:2px;flex:1}
+#seals span{height:10px;border-radius:2px;border:1px solid #213c60;flex:1;background:linear-gradient(to right,#27c98f var(--charge),#bed3ec var(--charge))}
+#seals:empty,.enemy[data-boss=""] #battleGoal,.enemy:not([data-boss=""]) #battleCaption{display:none}
+.enemy[data-boss=""] #battleCaption{text-align:left}
+.enemy:not([data-move=""]) #battleCaption{display:block;text-align:left;color:#165b93}
+.enemy:not([data-move=""]) :is(#battleGoal,#seals){display:none}
+.enemy[data-phase="2"] .track div{background:linear-gradient(#ffb365 20%,#ff802f 22% 70%,#be4425 70%)}
+.focusBoard #battleInfo{display:none}
+.focusBoard .enemy .stats{width:100%}
+#fieldManual{font-size:14px;line-height:1.55;text-align:left}
+#fieldManual div{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-block:12px}
+#fieldManual span{color:#203f64;padding:7px 8px;background:#e5effa;border-radius:7px;font-size:13px;font-weight:700}
+#fieldManual strong{color:#1667a4}
+@media(max-width:760px){
+ .enemy .scene{width:37%}
+ .enemy .stats{padding:4px 7px}
+ .enemy #name,.enemy #name em,.enemy #hp{font-size:11px}
+ .enemy #name em{margin-right:4px}
+ .enemy .track{height:8px;margin-top:2px}
+ #battleInfo{font-size:10px;min-height:20px;gap:4px}
+ #battleInfo b{width:14px;height:14px}
+ #seals span{height:8px}
+}
+@media(max-width:375px){.enemy #name em{display:none}.enemy #hp{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.enemy .track div{transition:none}}
+
+.enemy.still .track div{transition:none}
+#fieldManual .wardGrid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;margin:6px 0}
+.wardGrid b{grid-column:1/-1}
+#fieldManual .wardGrid button{display:block;min-width:0;width:100%;height:32px;padding:0;margin:0;border-radius:6px;background:#e2f0ff;color:#254363;font-size:13px;border:1px solid #99b4d4;box-shadow:none}
+#fieldManual .wardGrid button[aria-pressed=true]{background:#ffdf71;border-color:#e88a22}
+#fieldManual .wardGrid button:disabled{color:#086040;background:#bdeed5;opacity:1}
+body:not(.learning,.focusBoard) #board [data-ward]:before{content:"";position:absolute;inset:1px;border:2px dashed #cb700a;border-radius:4px;pointer-events:none}
+
+.enemy.noCanvas .scene{background:url(world.png) center 78%/cover}
+.noCanvas #duel{background:url(knight.svg) center/contain no-repeat}
+#seals[data-target]:not([data-target=""]) span{display:none}
+#seals[data-target]:not([data-target=""]):before{content:attr(data-target);color:#92530d;border-bottom:1px dashed currentColor}
+.haul,.haul .material{display:flex;align-items:center;justify-content:center;gap:5px}
+.haul{padding:9px 4px;margin:8px 0;background:#f3e8cd;border-radius:10px;justify-content:space-evenly}
+.haul .material{color:#35446a;font-size:clamp(11px,3vw,14px);font-weight:700}
+.haul .material b{color:#136444}
+.haul svg{width:20px;height:20px}
+@media(max-width:370px){.haul .material{gap:2px}.haul svg{width:16px;height:16px}}
+
+#teamSkill{position:absolute;top:5px;left:6px;color:#fff7b8;background:#132945e8;border:1px solid #ffcd61;padding:2px 6px;border-radius:6px;font-size:12px;font-weight:bold;pointer-events:none}
+:is(.palReward,.gearReward){display:flex;align-items:center;justify-content:space-between;gap:6px;color:#563493;background:#ece6ff;border-radius:9px;padding:9px;margin:9px 0;text-decoration:none;font-size:14px;font-weight:bold;text-align:left}
+:is(.palReward,.gearReward) b{flex:none;color:#214978}
+@media(max-width:760px){#teamSkill{top:1px;left:2px;font-size:9px;line-height:1.1;padding:1px 4px}:is(.palReward,.gearReward){font-size:12px}}
+.gearReward{color:#81430e;background:#fff0be}
+
+/* The lesson occupies exactly the space of the mark rows and tools. */
+@media(max-width:760px) and (max-height:808px){
+ [data-page=index] body{--size:min(100vw - 52px,max(238px,100svh - 348px),465px)}
+ [data-page=index] header:has(.gameBrand){height:55px;padding-block:3px 18px}
+ [data-page=index] .enemy{height:56px;margin-bottom:7px}
+ [data-page=index] .bar{height:35px}
+ [data-page=index] .game{padding-bottom:8px;margin-bottom:7px}
+ [data-page=index] #quickMarks{height:31px;margin-top:4px}
+ [data-page=index] #quickMarks button{height:31px}
+ [data-page=index] .modes{height:36px;margin-top:4px}
+ [data-page=index] .tools{height:41px;margin-bottom:8px}
+ [data-page=index] #coach:not([hidden]){height:116px;margin-bottom:8px;padding:2px 6px 4px;gap:1px}
+ [data-page=index] #coach #reason{font-size:13px;line-height:1.3}
+ [data-page=index] #pad{grid-template-rows:47px}
+ [data-page=index] .bar>[data-icon=flag], [data-page=index] .bar #clock svg{display:none}
+ [data-page=index] .bar>#stage{font-size:12px}
+ [data-page=index] #difficulty{flex:none;white-space:nowrap}
+ [data-page=index] #board .notes{font-size:min(10px,calc(var(--size)*.031))}
+}
+@media(max-width:560px) and (max-height:590px){
+ [data-page=index] header:has(.gameBrand){height:51px;padding-block:2px 15px}
+ [data-page=index] .enemy{height:53px;margin-bottom:5px}
+ [data-page=index] .game{margin-bottom:5px}
+ [data-page=index] .tools,[data-page=index] #coach:not([hidden]){margin-bottom:6px}
+ [data-page=index] #pad{grid-template-rows:42px}
+ [data-page=index] #pad button{font-size:20px}
+}
+@media(orientation:landscape) and (min-width:560px) and (max-height:680px){
+ [data-page=index] body{--size:min(48vw - 28px,100svh - 110px);--edge:2px solid var(--ink);padding:0 0 8px;justify-content:start}
+ [data-page=index] header:has(.gameBrand){height:53px;position:static;padding:4px 2% 12px}
+ [data-page=index] header h1{display:none}
+ [data-page=index] header #sync{font-size:10px;margin-top:1px}
+ [data-page=index] header nav{display:flex;gap:6px}
+ [data-page=index] header nav button{height:34px;font-size:13px;min-width:35px}
+ [data-page=index] main{display:grid;width:min(96vw,1040px);grid-template-columns:calc(var(--size) + 24px) minmax(0,1fr);gap:12px;position:relative;--rack:calc(var(--size) + 36px)}
+ [data-page=index] body .game{width:auto;position:static;padding:0 10px 9px;margin:0;border-radius:14px}
+ [data-page=index] .bar{height:35px;font-size:13px;gap:3px}
+ [data-page=index] .bar>[data-icon=flag],[data-page=index] .bar #clock svg{display:none}
+ [data-page=index] body .bar>#stage{font-size:12px}
+ [data-page=index] .bar svg{width:16px}
+ [data-page=index] #runStatus{position:fixed;top:8px;right:3%;background:#152f50;color:white;padding:5px 10px;border-radius:9px}
+ [data-page=index] body.learning .game{padding-bottom:9px}
+ [data-page=index] body.learning .bar #hintScope button{white-space:nowrap;padding:5px 3px}
+ [data-page=index] #duel{object-fit:contain}
+ [data-page=index] .bar #clock{font-size:13px}
+ [data-page=index] #pause{width:26px;height:26px}
+ [data-page=index] .bar #difficulty{font-size:11px;padding:3px}
+ [data-page=index] #hintScope button{font-size:11px;padding:5px}
+ [data-page=index] .game :is(#quickMarks,.modes){position:absolute;left:var(--rack);right:0;margin:0;gap:3px}
+ [data-page=index] .game #quickMarks{top:65px;height:34px;padding:0 5px;background:#fffdf6;border-radius:8px}
+ [data-page=index] .game #quickMarks strong{font-size:10px;max-width:36px}
+ [data-page=index] #quickMarks button{height:30px;font-size:16px}
+ [data-page=index] .game .modes{top:104px;height:34px}
+ [data-page=index] .modes button{height:32px;font-size:12px;padding:0 4px;gap:2px}
+ [data-page=index] .switch svg,[data-page=index] .guideKey{display:none!important}
+ [data-page=index] .modes button:before{display:none}
+ [data-page=index] body aside,[data-page=index] body.learning aside,[data-page=index] body.focusBoard:not(.learning) aside{display:grid;grid-template-rows:59px 80px 36px minmax(0,1fr);gap:4px;min-width:0;height:calc(var(--size) + 45px)}
+ [data-page=index] body aside>*{width:100%;height:auto;margin:0;min-width:0}
+ [data-page=index] body aside :is(#pad,#coach,.tools){width:100%}
+ [data-page=index] .enemy{flex-direction:row;grid-row:1}
+ [data-page=index] .enemy .scene{width:34%;flex:none}
+ [data-page=index] .enemy .stats{padding:4px 7px;flex:1}
+ [data-page=index] .enemy .track{height:8px;margin-top:2px}
+ [data-page=index] .enemy :is(#name,#hp,#name em,#battleInfo){font-size:11px;min-height:0}
+ [data-page=index] aside .tools{grid-row:3;gap:5px}
+ [data-page=index] .tools button{font-size:12px;flex-direction:row;gap:3px}
+ [data-page=index] .tools svg{width:16px;height:16px}
+ [data-page=index] body.learning :is(.enemy,.tools,.modes){display:none}
+ [data-page=index] body.learning aside #coach:not([hidden]){grid-row:1/4;height:auto;padding:7px;gap:4px}
+ [data-page=index] #coach #reason{font-size:13px;min-height:0;line-height:1.29}
+ [data-page=index] #coach .lessonActions button{height:32px}
+ [data-page=index] body aside :is(#pad,#playback),[data-page=index] body.learning aside :is(#pad,#playback){grid-row:4;margin-top:4px}
+ [data-page=index] #pad{grid-template:repeat(3,minmax(0,1fr))/repeat(3,1fr);gap:5px}
+ [data-page=index] #pad button{font-size:20px;padding:0 0 3px;border-radius:7px;box-shadow:inset 0 -3px #c6deef,0 2px #203754}
+ [data-page=index] #pad span{width:auto;right:5px;font-size:11px}
+ [data-page=index] #playback{overflow:auto}
+ [data-page=index] footer{position:static;margin-top:16px}
+ [data-page=index] #board .notes{font-size:min(11px,calc(var(--size)*.031))}
+}
+@media(orientation:landscape) and (min-width:560px) and (max-height:350px){
+ [data-page=index] #pad{grid-template:1fr/repeat(9,minmax(0,1fr));gap:2px}
+ [data-page=index] #pad span{width:100%;right:0}
+}

@@ -1,0 +1,30 @@
+<!doctype html><html data-shell="portal" data-page="variants" lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>变体秘境 · 数独远征</title>
+<link rel="icon" href="sword.svg"><link rel="stylesheet" href="platform.css"><link rel="stylesheet" href="hub.css"><link rel="stylesheet" href="variants.css">
+<link rel="stylesheet" href="global.css"><link rel="stylesheet" href="design.css">
+<header><a class="logo" href="./"><img src="sword.svg" alt="">数独<b>远征</b></a>
+<nav class="hubNav"><a class="blogHome" translate="no" href="../">‹ 返回博客</a><a href="./" id="lobby" hidden>游戏大厅</a><a href="index.html">经典数独</a><a aria-current="page" href="variants.html">变体秘境</a></nav><span id="sync">本机存档</span></header>
+<main>
+<div id="types" aria-label="选择变体"></div>
+<div id="game">
+<section class="panel arena">
+<div class="line"><h2 id="name"></h2><select id="tier" aria-label="难度"></select><strong id="clock"></strong><button id="new">换题</button></div>
+<div id="lab" hidden><strong id="labName"></strong><button id="again">换例题</button><button id="return">回到原局</button></div><div id="board"><div id="cells"></div><svg id="art" viewBox="0 0 900 900" aria-hidden="true"></svg></div>
+<div id="keys"></div>
+<div class="tools"><button id="pen">标记</button><button id="auto">自动候选</button><button id="undo">撤销</button><button id="erase">擦除</button><button id="hint" class="primary">提示</button></div>
+</section>
+<aside>
+<section class="panel guide">
+<div class="line"><h2 id="title">推理向导</h2><button id="follow">连续教学</button></div>
+<p id="reason" aria-live="polite"></p>
+<div id="lesson" hidden><button id="prev">上一步</button><button id="next" class="primary">下一步</button><button id="quit">退出</button></div>
+<div id="replay" hidden><select id="jump" aria-label="选择复盘步骤"></select><div class="tools"><button id="before">上一步</button><button id="after">下一步</button><button id="close">结束复盘</button></div></div>
+</section>
+<section class="panel" id="stats"></section>
+<section class="panel manual"><h2>技巧手册</h2><p id="rule"></p><div id="tips"></div><div id="practice"></div></section>
+<section class="panel"><h2>通关记录</h2><div id="history"></div></section>
+</aside></div></main>
+<dialog id="confirm"><form method="dialog"><h2>换一道新题？</h2><p>当前难度的未完成进度将被替换，其他难度和通关记录会保留。</p><div class="tools"><button value="no">取消</button><button value="yes" class="primary">换题</button></div></form></dialog>
+<script type="module" src="global.js"></script>
+<script type="module" src="variants.js"></script></html>

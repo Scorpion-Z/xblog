@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 128 88" shape-rendering="crispEdges">
+<ellipse cx="64" cy="83" rx="31" ry="4" fill="#101632" opacity=".4"/>
+<defs>
+<g id="wing">
+<path fill="#160f30" d="M51 53H40v-5H28v-4H16v4H8v6H2V33h3V21h5V12h5V7h10V3h9v7h-4v5h6v6h6v6h5v9h5z"/>
+<path fill="#983365" d="M6 43V32h3V21h5v-7h9v9h5v6h6v8h6v7h-9v-5H14v4z"/>
+<path fill="#ff724f" d="M6 40V29h4v-8h4v-6h5v7h-4v8h-4v8zM19 35V25h4v5h4v7h-4v-2z"/>
+<path fill="#623984" d="M17 12h9v7h7v5h6v6h5v9h5v9h-6v-8h-6v-7h-6v-5h-5v-5h-5v-5h-4z"/>
+<path fill="#ffba5b" d="M16 13v-3h10V6h5v3h-5v4z"/>
+</g>
+<g id="leg">
+<path fill="#170f34" d="M48 55H37v5h-5v11h-5v8h21v-5h6V60z"/>
+<path fill="#aa3670" d="M49 59H39v4h-4v7h9v3h5z"/>
+<path fill="#ffe6ad" d="M30 76v-4h5v4zm8 0v-4h4v4z"/>
+</g>
+<g id="horn">
+<path fill="#171333" d="M50 26H35v-6h-5V8h-4V1h9v5h5v5h9v5h7v12z"/>
+<path fill="#ffab42" d="M50 22H38v-6h-5V8h3v6h9v4h5z"/>
+<path fill="#fff0af" d="M30 5h3v4h-3zm4 6h4v4h-4z"/>
+</g>
+<g id="eye">
+<path fill="#1e1137" d="M41 29h9v4h7v4h5v10H49v-4h-6z"/>
+<path fill="#ffb11f" d="M46 35h5v3h7v6h-7v-4h-5z"/>
+<path fill="#ffffd9" d="M50 37h4v4h-4z"/>
+</g>
+</defs>
+<use xlink:href="#wing"/><use xlink:href="#wing" transform="translate(128) scale(-1 1)"/>
+<use xlink:href="#leg"/><use xlink:href="#leg" transform="translate(128) scale(-1 1)"/>
+<path fill="#191034" d="M44 35h40v35h-7v8H51v-8h-7z"/>
+<path fill="#803b86" d="M47 46h34v22h-6v6H53v-6h-6z"/>
+<path fill="#ffc454" d="M54 57h20v11h-3v6H57v-6h-3z"/><path fill="#ee7544" d="M54 65h20v3H54z"/>
+<use xlink:href="#horn"/><use xlink:href="#horn" transform="translate(128) scale(-1 1)"/>
+<path fill="#16102d" d="M49 15h9V9h12v6h9v5h9v7h5v10h-4v8h5v6h-9v5h-7v7H50v-7h-7v-5h-9v-6h5v-8h-4V27h5v-7h9z"/>
+<path fill="#b93461" d="M42 24h10v-5h9v-6h6v6h9v5h10v6h3v5h-5v12h4v2H77v5H51v-5H40v-2h4V35h-5v-5h3z"/>
+<path fill="#fa5545" d="M42 24h10v-5h24v5h10v6h-9v5h-7v8H58v-8h-7v-5h-9z"/>
+<path fill="#ff9c52" d="M44 24h11v-4h9v4h-7v4H44z"/>
+<path fill="#ffd758" d="M61 15h6v11h-6zm1 11h4v5h-4z"/>
+<use xlink:href="#eye"/><use xlink:href="#eye" transform="translate(128) scale(-1 1)"/>
+<path fill="#301033" d="M50 49h28v10H50z"/>
+<path fill="#ff8654" d="M54 45h20v7H54z"/>
+<path fill="#661f43" d="M56 46h4v4h-4zm12 0h4v4h-4z"/>
+<path fill="#fff7cd" d="M53 52h5v6h-5zm17 0h5v6h-5z"/>
+<path fill="#fa4c6d" d="M60 56h8v4h-8z"/>
+</svg>

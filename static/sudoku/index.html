@@ -1,60 +1,81 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5f5f7"><meta name="description" content="超能日志数独：一个简洁、免费的在线数独游戏，支持多种难度、候选数、提示、撤销和成绩统计。">
-<title>数独 Sudoku · 超能日志</title>
-<link rel="stylesheet" href="./styles.css">
-</head>
-<body>
-<header class="topbar">
-  <a class="brand" href="../"><span class="brand-mark">9</span><span>超能日志 <i>/</i> 数独</span></a>
-  <div class="top-actions"><button class="icon-btn" id="themeBtn" aria-label="切换主题" title="切换主题">◐</button><a class="back-link" href="../">返回博客</a></div>
+<html data-shell="board" data-page="index" lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数独远征 V6.0 · 超能日志</title>
+<meta name="description" content="从第一格开始学数独。跟随四步入门，挑战九域远征，在棋盘上练习推理、复盘错题并用新题检验进步。进度保存在当前浏览器。">
+<link rel="icon" href="sword.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="atlas.css">
+<link rel="stylesheet" href="global.css"><link rel="stylesheet" href="design.css"><link rel="stylesheet" href="battle.css">
+<link rel="stylesheet" href="course.css">
+<header>
+ <div class="gameBrand"><a class="blogHome" translate="no" href="../">‹ 返回博客</a><h1><img src="sword.svg" alt=""><span>数独<b>远征</b></span></h1><a id="lobby" href="./" hidden>‹ 大厅</a><span id="sync"></span></div>
+ <nav><button id="coins" aria-label="金币商店"><i></i><strong>0</strong><b>+</b></button>
+ <button id="challenge">自由挑战</button>
+ <button id="map" data-icon="map" aria-label="关卡地图"><span>关卡地图</span></button>
+ <button id="settings" data-icon="settings" aria-label="设置"></button></nav>
 </header>
-<main class="shell">
-  <section class="intro">
-    <div><p class="eyebrow">DAILY LOGIC PRACTICE</p><h1>数独 <span>Sudoku</span></h1><p class="subtitle">让每一个数字，都有它出现的理由。</p></div>
-    <button class="daily-chip" id="dailyBtn" type="button" title="开始今天的固定题目"><span class="live-dot"></span><span id="dateLabel">每日挑战</span><b>开始 →</b></button>
-  </section>
-  <section class="game-layout">
-    <div class="board-panel">
-      <div class="board-head"><div><span class="eyebrow">CURRENT GAME</span><h2 id="levelTitle">普通</h2></div><div class="timer-wrap"><span class="timer-icon">◷</span><strong id="timer">00:00</strong></div></div>
-      <div id="board" class="board" role="grid" aria-label="数独棋盘"></div>
-      <div class="board-footer"><span id="filledCount">已填写 0 / 81</span><span id="statusText" aria-live="polite">选择空格开始游戏</span></div>
-      <div class="number-pad" id="numberPad" aria-label="数字输入"></div>
-      <div class="tool-row">
-        <button class="tool-btn" id="notesBtn" aria-pressed="false"><span>✎</span> 笔记</button>
-        <button class="tool-btn" id="candidatesBtn" aria-pressed="false"><span>⁙</span> 候选数</button><button class="tool-btn" id="eraseBtn"><span>⌫</span> 擦除</button>
-        <button class="tool-btn" id="undoBtn"><span>↶</span> 撤销</button>
-        <button class="tool-btn" id="redoBtn"><span>↷</span> 重做</button>
-      </div>
-    </div>
-    <aside class="side-panel">
-      <section class="side-card difficulty-card"><div class="card-title"><h3>选择难度</h3><span class="subtle">每局均为唯一解</span></div><div class="difficulty-list" id="difficultyList">
-        <button class="difficulty active" data-level="easy"><span class="diff-dot easy-dot"></span><span><b>简单</b><small>适合入门</small></span><span class="chevron">›</span></button>
-        <button class="difficulty" data-level="medium"><span class="diff-dot medium-dot"></span><span><b>普通</b><small>循序渐进</small></span><span class="chevron">›</span></button>
-        <button class="difficulty" data-level="hard"><span class="diff-dot hard-dot"></span><span><b>困难</b><small>需要综合判断</small></span><span class="chevron">›</span></button>
-        <button class="difficulty" data-level="expert"><span class="diff-dot expert-dot"></span><span><b>专家</b><small>挑战逻辑极限</small></span><span class="chevron">›</span></button>
-      </div><button class="primary-btn" id="newGameBtn">开始新游戏 <span>→</span></button></section>
-      <section class="side-card"><div class="card-title"><h3>本局进度</h3><span class="subtle" id="progressPct">0%</span></div><div class="progress-track"><div id="progressBar"></div></div><div class="stats-grid"><div><strong id="mistakes">0</strong><small>错误次数</small></div><div><strong id="hints">0</strong><small>提示次数</small></div><div><strong id="remaining">81</strong><small>剩余空格</small></div></div></section>
-      <section class="side-card help-card"><div class="card-title"><h3>辅助工具</h3></div><button class="wide-tool" id="hintBtn"><span class="help-icon">✧</span><span><b>下一步推理</b><small>自动应用一步逻辑并解释原因</small></span><span class="chevron">›</span></button><button class="wide-tool" id="checkBtn"><span class="help-icon">✓</span><span><b>检查棋盘</b><small>标记当前冲突和错误</small></span><span class="chevron">›</span></button><button class="wide-tool" id="solveBtn"><span class="help-icon">▦</span><span><b>查看答案</b><small>展示本局完整解答</small></span><span class="chevron">›</span></button></section><section class="side-card lesson-card"><div class="card-title"><h3>推理课堂</h3><span class="subtle">逐步讲解</span></div><h4 id="lessonTitle">等待开始推理</h4><p id="lessonBody">点击“下一步推理”，系统会识别当前局面可以使用的技巧，并解释判断依据。</p><div class="lesson-legend"><span></span> 本步涉及的格子</div></section>
-    </aside>
-  </section>
-  <section class="side-card exercise-card"><div class="card-title"><h3>自主推理练习</h3><span class="subtle">先思考，再看提示</span></div><h4 id="exerciseTitle">准备开始</h4><p id="exerciseBody">系统会从当前棋盘中寻找一个可通过逻辑推理确定的数字。你需要先独立判断，再提交答案。</p><div class="exercise-answer-row"><label for="exerciseAnswer">你认为应该填写</label><input id="exerciseAnswer" type="number" min="1" max="9" inputmode="numeric" placeholder="1–9"><button id="exerciseSubmit" type="button">提交</button></div><p id="exerciseHint" class="exercise-hint">提示尚未显示</p><div class="exercise-actions"><button id="exerciseStart" type="button">开始练习</button><button id="exerciseHintBtn" type="button">逐级提示</button><button id="exerciseReset" type="button">重置</button></div></section>
-  <section class="side-card drill-card"><div class="card-title"><h3>技巧专项训练库</h3><span class="subtle">13 道标准例题</span></div><p class="drill-intro">按技巧选择专题，阅读候选数条件，判断可以成立的逻辑结论。提交后查看标准答案和完整推理过程。</p><div class="drill-controls"><label for="drillTechnique">训练专题</label><select id="drillTechnique"><option value="all">全部技巧（随机抽题）</option></select><button id="drillStart" type="button">换一道题</button></div><div class="drill-meta"><span id="drillTier">基础 · 入门</span><span>完成 <b id="drillCompleted">0 / 13</b></span><span>作答 <b id="drillAttempts">0 次</b></span></div><h4 id="drillTitle">准备开始</h4><p id="drillQuestion" class="drill-question">选择一个专题，开始专项训练。</p><div id="drillOptions" class="drill-options"></div><div class="drill-actions"><button id="drillSubmit" type="button">提交答案</button></div><p id="drillFeedback" class="drill-feedback">选择你认为正确的结论，再提交答案。</p><div id="drillSolution" class="drill-solution" hidden><strong id="drillStandard"></strong><p id="drillExplanation"></p></div><div class="drill-progress"><div class="card-title"><h4>各技巧训练记录</h4><span class="subtle">本机保存</span></div><div id="drillProgressList" class="drill-progress-list"></div></div></section>
-  <section class="side-card daily-learning-card"><div class="card-title"><h3>每日学习目标</h3><span class="subtle">每天完成 3 道推理练习</span></div><div class="daily-goal-row"><strong id="dailyGoalCount">0 / 3</strong><span>今日完成</span><strong id="dailyStreak">0 天</strong><span>连续学习</span></div><div class="progress-track"><div id="dailyGoalBar"></div></div><p id="learningRecommendation" class="learning-summary">完成自主练习后，系统会根据错误情况推荐需要复习的技巧。</p></section>
-  <section class="side-card learning-card"><div class="card-title"><h3>技巧学习进度</h3><span class="subtle" id="techniqueCount">0 / 13</span></div><div class="progress-track"><div id="techniqueProgress"></div></div><p id="techniqueUsage" class="learning-summary">完成推理步骤后，这里会记录你使用过的技巧。</p><div class="course-grid" id="courseGrid"></div></section>
-  <section class="side-card course-card"><div class="card-title"><h3>数独技巧课程</h3><span class="subtle">13 个知识点</span></div><div class="course-groups">
-<details open><summary>基础技巧 · 建立候选数意识</summary><p><b>裸数：</b>一个格子只剩一个合法候选数，直接确定。</p><p><b>隐性唯一数：</b>一个数字在某行、某列或某宫只剩一个位置。</p></details>
-<details><summary>进阶技巧 · 排除与组合</summary><p><b>裸数对：</b>两个格子锁定同一对候选数。</p><p><b>隐性数对：</b>两个数字只能落在同一对格子。</p><p><b>宫内排除：</b>宫内候选位置锁定在同一行或列。</p><p><b>区块摒除：</b>行列候选位置锁定在同一宫。</p></details>
-<details><summary>高级技巧 · 数组与鱼形</summary><p><b>裸数三数组、四数组：</b>将数对的集合排除推广到三个或四个格子。</p><p><b>隐性三数组、四数组：</b>多个数字的候选位置被限制在同样数量的格子。</p><p><b>X-Wing：</b>两行与两列构成候选数矩形。</p></details>
-<details><summary>专家技巧 · 多线与翼形</summary><p><b>Swordfish：</b>三条线与三条交叉线构成鱼形排除结构。</p><p><b>XY-Wing：</b>三个双候选格形成枢轴与双翼关系。</p></details>
-</div></section>
-  <section class="side-card mistake-card"><div class="card-title"><h3>错题复盘</h3><span class="subtle">最近 6 条 · 本机保存</span></div><div id="mistakeList" class="mistake-list"><p class="empty-mistakes">目前没有错题记录。</p></div></section>
-  <section class="bottom-grid"><article class="info-card"><span class="info-symbol">01</span><div><h3>数独规则</h3><p>在 9×9 的棋盘中填入 1 至 9。每一行、每一列和每一个 3×3 宫内，数字都不能重复。</p></div></article><article class="info-card"><span class="info-symbol">02</span><div><h3>记录保存在本机</h3><p>完成成绩和主题偏好保存在当前浏览器。清理浏览器数据后，这些记录可能丢失。</p></div></article><article class="info-card"><span class="info-symbol">03</span><div><h3>键盘操作</h3><p>方向键移动，数字键填写，Delete / Backspace 擦除，N 切换笔记，Ctrl/⌘+Z 撤销。</p></div></article></section>
-  <footer><span>Sudoku · 超能日志</span><span>独立开发 · 无广告 · 免费使用</span></footer>
+<main>
+ <section class="panel game">
+ <div class="bar"><span data-icon="flag"></span><strong id="stage"></strong><button id="difficulty" aria-label="选择难度" title="自由选择难度"></button><div id="hintScope" role="group" aria-label="提示范围" hidden>
+  <button id="wholeHint">全盘提示</button><button id="cellHint">选中格</button>
+ </div><div id="clock" data-icon="clock"><time>00:00</time></div><button id="pause" data-icon="pause" aria-label="暂停"></button></div>
+ <div id="board" aria-label="数独棋盘"></div>
+ <div id="firstSteps" translate="no" hidden><b></b><span role="status"></span><button></button></div>
+ <button id="moreTools" translate="no" hidden></button>
+ <div id="checkBoard" translate="no" hidden><span role="status"></span><button></button></div>
+ <div class="guideKey"><b>观察目标</b><b>推理依据</b><b>排除位置</b></div><div id="quickMarks" role="group" aria-label="辅助标记">
+  <strong><span>辅助</span>标记</strong>
+ </div>
+ <div class="modes">
+  <div class="switch">
+   <button id="pen" aria-pressed="true" title="填写答案">填数</button>
+   <button id="note" data-icon="note" aria-pressed="false" title="添加或删除候选数 (N)"><span>标记</span></button>
+   <button id="brush" aria-pressed="false" title="选一个数字，连续点格子添加或取消标记">连标</button>
+  </div>
+  <button id="multi" aria-pressed="false" title="同时编辑多个格子的笔记">多选</button>
+  <button id="auto" aria-pressed="false" title="按行、列、宫自动计算候选数 (A)">自动候选</button>
+ </div>
+ </section>
+ <aside>
+ <section id="coach" class="panel" aria-label="分步推理" hidden>
+  <div class="lessonTitle"><strong></strong><small></small><button id="change" hidden>换题</button><button id="leave" aria-label="结束教学">×</button></div>
+  <div id="run" hidden>
+   <button id="continuous" role="switch" aria-checked="false" title="每次答对后，自动分析更新后的棋盘">连续教学</button>
+   <span id="runStatus" aria-live="polite"></span>
+  </div>
+  <div id="progress"></div>
+  <div id="reason" aria-live="polite"></div>
+  <div class="lessonActions"><button id="explain" hidden>看讲解</button><button id="back">上一步</button><button id="next">下一步</button></div>
+ </section>
+ <section class="panel enemy">
+ <div class="scene"><canvas id="duel" width="240" height="112" aria-hidden="true"></canvas><span id="teamSkill" translate="no" role="status" hidden></span></div>
+ <div class="stats"><div><strong id="name"></strong><strong class="remaining">待填格数</strong><span id="hp"></span></div><div class="track"><div></div></div>
+ <button id="battleInfo" translate="no"><span id="battleGoal"></span><span id="seals" aria-hidden="true"></span><span id="battleCaption" role="status"></span><b aria-hidden="true">?</b></button></div>
+ </section>
+ <div class="tools">
+ <button id="undo" data-icon="undo">撤销</button>
+ <button id="redo" data-icon="undo">重做</button>
+ <button id="erase" data-icon="erase">擦除</button>
+ <button id="hint" data-icon="hint">提示</button>
+ </div>
+ <div id="pad"></div>
+ <section id="realmTrack" class="panel" translate="no" hidden>
+  <canvas width="320" height="216" aria-hidden="true"></canvas>
+  <div><b></b><span></span></div>
+ </section>
+ <section id="playback" class="panel" aria-label="步骤回放" hidden>
+  <b id="playSource"></b>
+  <select id="jump" aria-label="跳转到解题步骤"></select>
+  <div class="lessonActions"><button id="earlier">上一步</button><button id="later">下一步</button></div>
+  <div class="lessonActions"><button id="returnReport">复盘总览</button><button id="retrain">练此技巧</button></div>
+ </section>
+ </aside>
 </main>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<div class="modal-backdrop" id="winModal" hidden><section class="modal"><div class="win-mark">✓</div><p class="eyebrow">PUZZLE COMPLETED</p><h2>完成得很好。</h2><p id="winSummary">你完成了本局挑战。</p><button class="primary-btn" id="nextGameBtn">再来一局 <span>→</span></button><button class="text-btn" id="closeModalBtn">返回棋盘</button></section></div>
-<script src="./app.js" defer></script>
-</body></html>
+<footer><button id="todayPlan" translate="no"></button><span>◆</span><button id="school" translate="no"></button><span>◆</span><button id="academy" data-icon="hint">技巧练习</button><span>◆</span><button id="help" data-icon="help">玩法指南</button><span>◆</span><button id="restart" data-icon="restart">重新开始</button></footer>
+<dialog><form method="dialog"><button aria-label="关闭">×</button></form><article></article></dialog>
+<div id="toast" role="status"></div>
+<script type="module" src="global.js"></script>
+<script type="module" src="game.js"></script>
+</html>

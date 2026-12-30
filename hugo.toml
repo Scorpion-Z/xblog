@@ -86,7 +86,7 @@ weight = 20
 
 [[menu.main]]
 identifier = 'sudoku'
-name = '数独'
+name = '数独远征'
 url = '/sudoku/'
 weight = 25
 
