@@ -23,7 +23,7 @@ export function primer(modal,done){
   $('#penTry').textContent=next.disabled?t('看看这一行已经有哪些数。再点一次可取消。','Check the existing digits. Tap again to remove.','入っている数字を確認。再タップで解除。'):t('3 和 8 都有可能。回棋盘后先选空格，再点辅助标记里的小数字。','Both 3 and 8 fit. Select a blank, then tap the small digits.','3と8が候補。空きマスを選んで小さな数字を押そう。')
  }
 }
-export function warmup(kind,modal,done,finishLabel){
+export function warmup(kind,modal,done,finishLabel,preview){
  const size={fish:2,sword:3,jelly:4}[kind]
  const chain=kind==='chain'||kind==='wing'
  const lines=[0,3,6,1],cols=[0,4,8,2]
@@ -39,24 +39,35 @@ export function warmup(kind,modal,done,finishLabel){
  size?t('多出的候选让这些行可以用到另一列，原先的列不一定全部被占满。','Another column is possible. The old columns need not all be used.','別の列も使えるため、元の列が全て埋まるとは限りません。'):
  t('多出的 1 在交叉区域以外，不能再断定数字一定落在交叉处。','The extra 1 is outside the intersection. The lock is gone.','交点の外にも1の候補があり、限定できません。')
  const badFirst=Math.random()<.5
- function screen(stage,msg=''){
-  const quiz=stage===2||stage===3,invalid=quiz&&(stage===2)===badFirst
-  const view=cells.map(i=>{
+ const digit=2+Math.floor(Math.random()*8)
+ const shifted=i=>(i%9)*9+8-Math.floor(i/9)
+ const displayDigit=n=>1+(n+digit-2)%9
+ function screen(stage,msg='',answered=false,flip=false){
+  const quiz=stage===2||stage===3,invalid=quiz&&(((stage===2)===badFirst)!==flip)
+  const transfer=stage===4
+  const view=cells.map(pos=>{
+   const i=transfer?cells.find(j=>shifted(j)===pos):pos
    const j=sources.indexOf(i),source=j>=0
    const base=size?lines.slice(0,size).includes(Math.floor(i/9)):chain?false:kind==='claim'?i<9:i%9<3&&i<27
-   const v=source&&chain?(j+1)+'·'+(j===sources.length-1?1:j+2)+(invalid&&j===1?'·9':''):source||i===target||invalid&&!chain&&i===extra?'1':''
-   return '<button data-mini="'+i+'" class="'+(source?(chain?'source chainCell':'source'):i===target&&quiz?'query':base?'base':'')+'" style="--delay:'+Math.max(0,j)*.23+'s" '+(stage===1&&v?'':'disabled')+'>'+v+'</button>'
+   const noise=i===50||i===68
+   const value=source&&chain?(j+1)+'·'+(j===sources.length-1?1:j+2)+(invalid&&j===1?'·9':''):source||noise||i===target||invalid&&!chain&&i===extra?'1':''
+   const v=transfer?value.replace(/[1-9]/g,n=>displayDigit(+n)):value
+   const state=transfer&&!answered?'':source?(chain?'source chainCell':'source'):i===target&&(quiz||answered)?'query':base?'base':''
+   const label=state.startsWith('source')?'依据 '+(j+1):state==='query'?'目标':state==='base'?'观察区':''
+   const name='第'+(Math.floor(pos/9)+1)+'行第'+(pos%9+1)+'列 '+label+(v?' 候选 '+v:' 空白')
+   return '<button data-mini="'+pos+'" aria-label="'+name+'" class="'+state+'" style="--delay:'+Math.max(0,j)*.16+'s" '+((stage===1||transfer&&!answered)&&v?'':'disabled')+'>'+v+'</button>'
   }).join('')
-  const label=stage===0?reason:stage===1?t('点一个绿色以外、可以删掉 1 的格子。只删小数字，不填答案。','Tap the non-green cell where 1 can be removed.','緑以外で1を消せるマスを選ぼう。'):quiz?
-   t('只凭这组条件，金格里的 1 一定可以删吗？','Can you definitely remove 1 in gold?','金色の1を必ず消せますか？'):t('先找到限制，再确认没有例外。回到整盘也要检查这个条件。','Look for constraints and check exceptions. Try the puzzle.','条件と例外を確認して盤面へ。')
-  const actions=quiz?[true,false].map(yes=>[yes?t('可以删','Remove','消せる'):t('依据不足','Not proven','根拠不足'),()=>{
-   const right=yes!==invalid
-   screen(right?stage+1:stage,t(right?'上一幅判断正确。':'再想想。',right?'Previous case correct. ':'Try again. ',right?'前の図は正解。':'再確認。')+(invalid?whyNot:reason))
-  }]):stage===1?[]:[[stage===4?finishLabel||t('进入实战','Play','実戦へ'):more,stage===4?done:()=>screen(1),true]]
-  modal(names[kind]+' · '+(stage+1)+'/5','<div class="study" translate="no"><p>'+t('候选示意图 · 只显示相关小数字','Diagram · relevant candidates only','関連候補のみの模式図')+'</p><div class="miniProof">'+view+'</div><p>'+label+'</p><p class="studyTrace" role="status">'+msg+'</p></div>',actions)
-  if(stage===1)for(const b of document.querySelectorAll('[data-mini]:enabled'))b.onclick=()=>{
-   if(+b.dataset.mini===target)screen(2,t('已找到排除格。对照两幅图，留意条件变化。','Found it. Compare the next two cases.','正解。次の二例を比較。'))
-   else $('.studyTrace').textContent=reason
+  const label=stage===0?reason:stage===1?t('点一个依据格以外，可以删掉 1 的位置。带下划线的是依据。','Tap a cell outside the underlined pattern to remove 1.','下線以外で1を消せる場所を選ぼう。'):quiz?
+   '只凭这组条件，目标格里的 1 一定可以删吗？':answered?'新图验证完成。现在试试完整棋盘。':'换个方向。在没有标记的新图里，找一个可以删掉 '+digit+' 的位置。'
+  const actions=quiz?answered?[[more,()=>screen(stage+1),true],['对照另一幅',()=>screen(stage,'',true,!flip)]]:
+   [true,false].map(yes=>[yes?'可以删':'依据不足',()=>{
+    const right=yes!==invalid
+    screen(stage,(right?'判断成立。':'再想想。')+(invalid?whyNot:reason),right)
+   }]):stage===0?[[more,()=>screen(1),true]]:transfer&&answered?[...(preview?[['去陌生盘预练',preview,true]]:[]),[finishLabel||'进入实战',done,!preview],['重看图解',()=>screen(0)]]:[]
+  modal(names[kind]+' · '+(stage+1)+'/5','<div class="study" translate="no"><p>候选示意图 · 只显示相关小数字</p><div class="miniProof">'+view+'</div><p>'+label+'</p><p class="studyTrace" role="status">'+(flip?invalid?whyNot:reason:msg)+'</p></div>',actions)
+  for(const b of document.querySelectorAll('[data-mini]:enabled'))b.onclick=()=>{
+   if(+b.dataset.mini===(transfer?shifted(target):target))return transfer?screen(4,'已找出排除格。下划线表示依据，双框表示排除目标。',true):screen(2,'找到排除格了。接下来检查条件是否仍然成立。')
+   $('.studyTrace').textContent=transfer?'再检查这个格子与依据格之间的限制。':reason
   }
  }
  screen(0)

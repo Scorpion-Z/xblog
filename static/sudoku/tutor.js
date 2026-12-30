@@ -26,7 +26,7 @@ export function locked(c,kind,accept){
   for(const [other,v] of units.entries()){
    if(k===other||!pattern.every(i=>v.includes(i)))continue
    const targets=without(v,pattern).filter(has(c,n))
-   if(targets.length&&(!accept||accept(targets,n)))return {kind:k>=18?'point':'claim',pattern,k,other,targets,n}
+   if(targets.length&&(!accept||accept(targets,n,pattern)))return {kind:k>=18?'point':'claim',pattern,k,other,targets,n}
   }
  }
 }
@@ -40,7 +40,7 @@ export function subset(c,size,accept){
     if(nums.length!==size)continue
     for(const n of nums){
      const targets=without(u,pattern).filter(has(c,n))
-     if(targets.length&&(!accept||accept(targets,n)))return {kind:size===2?'pair':'triple',pattern,k,nums,targets,n}
+     if(targets.length&&(!accept||accept(targets,n,pattern)))return {kind:size===2?'pair':'triple',pattern,k,nums,targets,n}
     }
    }
   }
@@ -54,7 +54,7 @@ function fish(c,accept){
    if(q<=p||a.length!==2||b.length!==2||!a.every((i,t)=>cross(i)===cross(b[t])))continue
    const pattern=[...a,...b],base=[off+p,off+q],other=a.map(i=>9-off+cross(i))
    const targets=without(other.flatMap(k=>units[k]),pattern).filter(has(c,n))
-   if(targets.length&&(!accept||accept(targets,n)))return {kind:'fish',base,other,pattern,n,targets}
+   if(targets.length&&(!accept||accept(targets,n,pattern)))return {kind:'fish',base,other,pattern,n,targets}
   }
  }
 }
@@ -68,7 +68,7 @@ function wing(c,accept){
    if(z===y)continue
    for(const t of arms.filter(k=>c[k].includes(y)&&c[k].includes(z))){
     const targets=peers[j].filter(k=>sees(k,t)&&c[k].includes(z))
-    if(targets.length&&(!accept||accept(targets,z)))return {kind:'wing',pattern:[i,j,t],targets,n:z,x,y}
+    if(targets.length&&(!accept||accept(targets,z,[i,j,t])))return {kind:'wing',pattern:[i,j,t],targets,n:z,x,y}
    }
   }
  }
@@ -255,7 +255,7 @@ export function nextProof(a,c){
  const m=forced(a,c)||deduction(c)||trial(a,c)
  if(m)return {...m,c}
 }
-export function verifyMove(a,i,n,remove,kind,c=initial(a)){
+export function verifyMove(a,i,n,remove,kind,c=initial(a),matchesPattern=()=>true){
  if(!c[i]?.includes(n))return
  if(!remove){
   if(kind==='single'&&c[i].length===1)return {kind,c,i,n}
@@ -265,7 +265,7 @@ export function verifyMove(a,i,n,remove,kind,c=initial(a)){
   }
   return
  }
- const accept=(targets,d)=>d===n&&targets.includes(i)
+ const accept=(targets,d,pattern)=>d===n&&targets.includes(i)&&matchesPattern(pattern)
  let m
  if(kind==='point'||kind==='claim')m=locked(c,kind,accept)
  if(kind==='pair'||kind==='triple')m=subset(c,kind==='pair'?2:3,accept)

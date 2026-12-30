@@ -28,7 +28,7 @@ function clueFor(p,i){
  return p.edges?.filter(e=>e.includes(i)).map(e=>'±1 '+name(e.find(j=>j!==i))).join(' ')||''
 }
 const back=t('课程表','Course','コース')
-const solo=t('独立练习','Solo','自力練習')
+const solo=t('指定练习','Targeted','指定練習')
 const guide=t('跟练','Guided','ガイド')
 const retry=t('再练一题','Another puzzle','もう一問')
 const check=t('整盘挑战','Full grids','全盤挑戦')
@@ -60,7 +60,7 @@ function grid(p,a,{focus,area=[],good=[],bad=[],picked=[],notes=[]}={}){
    }
   }
   const pencil=notes[i]?'<span>'+digits.map(d=>'<b>'+(notes[i]&(1<<d)?d:'')+'</b>').join('')+'</span>':''
-  const label=({target:t('目标','Target','対象'),proof:t('依据','Evidence','根拠'),cut:t('排除','Excluded','除外'),pick:t('已选','Selected','選択中')})[fill]||''
+  const label=({target:t('目标','Target','対象'),proof:t('依据','Evidence','根拠'),cut:t('排除','Excluded','除外'),scope:t('观察区','Region','範囲'),pick:t('已选','Selected','選択中')})[fill]||''
   return '<button tabindex="'+(i===(focus??0)?0:-1)+'" data-square="'+i+'" aria-label="'+name(i)+' '+(a[i]||'·')+' '+label+' '+clueFor(p,i)+' '+(notes[i]?digits.filter(d=>notes[i]&(1<<d)).join(' '):'')+'" class="'+fill+edge+extra+(!Number(p.given[i])?' penciled':'')+'">'+(a[i]||pencil)+marks+'</button>'
  }).join('')+'</div>'
 }
@@ -194,29 +194,32 @@ export function school(data,save,modal,current,useHint,commit,links){
   const pattern=source?t('在蓝色宫内，点齐下列数字的所有可能位置','In the blue boxes, tap every possible spot for','青い枠内で候補を全て選ぶ')+' · '+(m.pair||[m.n]).join(' / '):''
   function render(){
    const look=phase==='look',picking=phase==='pick',done=phase==='done'
-   const reveal=done||guided&&!look
-   const area=(look||picking)&&source?source:m.area
+   const reveal=done||guided&&!look&&!!feedback
+   const fading=!guided&&!done&&r.score===1&&['house','line'].includes(k)
+   const area=fading?[]:(look||picking)&&source?source:m.area
    const good=reveal?[...m.evidence,...(m.pattern||[])]:[]
    const bad=reveal?[...(m.blocked||[]),...(m.cuts||[])]:[]
    const focus=locate&&!done?undefined:m.i
    const label=live?t('随局跟练','On this board','盤面練習'):guided?guide:solo
-   const text=done?name(m.i)+' = '+m.n:look?t('先观察','Look first','観察')+' · '+(m.source?.map(b=>'B'+(b+1)).join(' + ')|| (locate?zone:name(m.i)))+(locate?' → '+(m.pair||[m.n]).join(' / '):''):picking?pattern+'　'+picks.length+'/'+m.pattern.length:ask
+   const text=fading?t('只给数字 '+m.n+'。自己找一个'+(k==='house'?'宫':'行或列')+'，点出它的唯一位置。','Choose a '+(k==='house'?'box':'line')+' with one spot for '+m.n+'.',m.n+' の唯一の位置を探そう。'):done?name(m.i)+' = '+m.n:look?t('先观察','Look first','観察')+' · '+(m.source?.map(b=>'B'+(b+1)).join(' + ')|| (locate?zone:name(m.i)))+(locate?' → '+(m.pair||[m.n]).join(' / '):''):picking?pattern+'　'+picks.length+'/'+m.pattern.length:ask
    if(done)a[m.i]=m.n
    display(names[k]+' · '+label,`
    <div class="studyPlay">${grid(p,a,{area,focus,good,bad,picked:picking?picks:[]})}
     <section><strong>${done?'✓ ':''}${text}</strong>
-    ${locate&&!done?btn('flashUnit',t('看位置','Locate','位置')+' · '+zone):''}
+    ${locate&&!done&&!fading?btn('flashUnit',t('看位置','Locate','位置')+' · '+zone):''}
     ${phase==='answer'&&!locate?pad():''}
     <p class="studyFeedback" role="status">${feedback}</p>
     ${guided||done?'<p>'+rules[k]+'</p>':''}
+    ${guided&&!look&&!reveal?btn('showBasis',t('看示范 · 标出依据','Show evidence','根拠を表示')):''}
     ${reveal?'<p class="studyTrace">'+explain(m,Array.from(p.given,Number))+'</p>':''}
     ${done?'<p>'+solo+' · '+r.score+'/2 '+(ready(k)?'★':'')+'</p>'+btn('again',live?t('填回本局','Apply to game','盤面へ記入'):k==='house'&&ready(k)&&!r.found&&!progress.field?t('练习点选依据','Try evidence','根拠を練習'):ready(k)?t('返回课程表','Back to lessons','教室へ'):retry,true):
-      look?btn('showProof',t('查看推理','Show reasoning','推論を見る'),true):
+      look?btn('showProof',t('试着找一步','Try it','一手を探す'),true):
       !guided?btn('studyHelp',t('看讲解 · 本题转跟练','Get help · reset streak','解説・連続記録をリセット')):''}
     ${btn('syllabus',back)}
     </section>
    </div>`)
    if($('#clueText'))$('#clueText').textContent=clueFor(p,m.i)
+   if($('#showBasis'))$('#showBasis').onclick=()=>{feedback='先看依据，再逐个排除。';render()}
    if($('#flashUnit'))$('#flashUnit').onclick=()=>{
     for(const j of units[m.k]){
      const b=$('[data-square="'+j+'"]')
@@ -246,6 +249,10 @@ export function school(data,save,modal,current,useHint,commit,links){
      picks.push(i);feedback=''
      if(picks.length===m.pattern.length)phase='answer'
      return render()
+    }
+    if(fading){
+     const other=findLesson(a,k,v=>v.i===i&&v.n===m.n,false)
+     if(other){m=other;return success()}
     }
     if(i===m.i)success()
     else wrong(i)
@@ -320,8 +327,8 @@ export function school(data,save,modal,current,useHint,commit,links){
   }
   show(false)
  }
- function plan(){
-  planView(data,{links,btn,display,practice,certification,failures,menu,exam:()=>exam(),frontier:frontier(),pending})
+ function plan(message){
+  planView(data,{message:typeof message==='string'?message:'',links,btn,display,practice,certification,failures,menu,exam:()=>exam(),frontier:frontier(),pending})
  }
  function proofPractice(){
   const p=fresh('house'),a=Array.from(p.given,Number),m=findLesson(a,'house')
@@ -329,15 +336,21 @@ export function school(data,save,modal,current,useHint,commit,links){
   function render(msg=''){
    const blocked=m.blocked.filter(i=>peers[i].some(j=>chosen.has(j)))
    const done=blocked.length===m.blocked.length
+   const cause=[...chosen].map(j=>'<button data-locate="'+j+'">第'+(Math.floor(j/9)+1)+'行第'+(j%9+1)+'列 → 挡住 '+m.blocked.filter(i=>peers[i].includes(j)).map(name).join('、')+'</button>').join('')
    display(t('点选依据 · 不计分','Proof practice','根拠の練習'),'<div class="studyPlay">'+grid(p,a,{focus:m.i,area:m.area,picked:[...chosen],bad:blocked})+
     '<section><b>'+plainUnit(m.k)+' · '+m.n+'</b><p>'+t('金格要填这个数。点选宫外已有的同数，划掉宫里其他空位。','Select matching clues outside the box to block all other blanks.','枠外の同じ数字を選び他の空きマスを消します。')+'</p><p class="studyTrace" role="status">'+(done?t('所有其他位置都被挡住了。这就是宫内排除。','Only gold remains. This is a box scan.','金色のみ残りました。'):msg||blocked.length+' / '+m.blocked.length)+'</p>'+
-    (done?btn('blindNow',test,true):btn('proofHint',t('示范一个','Show one','一つ見る')))+btn('syllabus',back)+'</section></div>')
+    cause+(done?btn('blindNow',test,true):btn('proofHint',t('示范一个','Show one','一つ見る')))+btn('syllabus',back)+'</section></div>')
    function pick(i){
     if(a[i]!==m.n||!m.blocked.some(j=>peers[j].includes(i)))return render(t('找一个和空位同行或同列的同数。','Look along a blank’s row or column.','空きマスと同じ行や列を確認。'))
     if(chosen.has(i))chosen.delete(i);else chosen.add(i)
     render()
    }
    for(const b of document.querySelectorAll('[data-square]'))b.onclick=()=>pick(+b.dataset.square)
+   for(const b of document.querySelectorAll('[data-locate]'))b.onclick=()=>{
+    const j=+b.dataset.locate
+    for(const i of [j,...m.blocked.filter(i=>peers[i].includes(j))])$('[data-square="'+i+'"]').classList.add('hereUnit')
+    $('[data-square="'+j+'"]').focus()
+   }
    if(done)$('#blindNow').onclick=()=>certification('house')
    else $('#proofHint').onclick=()=>pick(m.evidence.find(i=>!chosen.has(i)&&m.blocked.some(j=>!blocked.includes(j)&&peers[j].includes(i))))
   }
@@ -489,8 +502,10 @@ export function school(data,save,modal,current,useHint,commit,links){
     else skill.retry=true
     delete progress.field
     save(false,true)
-    if(index<0)return plan()
-    return menu(index,r.retried?t('已修正。换一盘独立验证。','Repaired. Verify on another grid.','修正完了。新問で確認。'):t('实战通过，明天用新题再试。','Grid passed. Review tomorrow.','実戦合格。明日復習。'))
+    const proof=skill.proofs?.at(-1)
+    const summary=proof?'已验证 '+(names[p.kind]||skillName(p.kind))+' · '+proof.evidence.map(name).join('、')+'。其余落笔未逐一验证。'+(skill.next?'下次复测 '+new Date(skill.next).toLocaleDateString():''):''
+    if(index<0)return plan(summary)
+    return menu(index,r.retried?t('已修正。换一盘独立验证。','Repaired. Verify on another grid.','修正完了。新問で確認。'):t('实战通过，明天用新题再试。','Grid passed. Review tomorrow.','実戦合格。明日復習。')+summary)
    }
    if(wrong>=0)return failed(false,wrong)
    if(++r.pos<set.length)return nextBoard()
@@ -503,7 +518,7 @@ export function school(data,save,modal,current,useHint,commit,links){
   if(timed){timer=setInterval(tick,500);tick()}
  }
  dialog.addEventListener('keydown',e=>{
-  if(!dialog.open||!$('.studyPlay')||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
+  if(!dialog.open||!$('.studyGrid')||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
   if(e.target.tagName==='SELECT')return
   const cell=e.target.closest('[data-square]')
   if(cell&&e.key.startsWith('Arrow')){
@@ -521,8 +536,15 @@ export function school(data,save,modal,current,useHint,commit,links){
   if(e.key.toLowerCase()==='n')$('#pencil')?.click()
  })
  return {
-  targeted(k){
-   const a=current(),m=a&&findLesson(a,k,()=>true,false)
+  preview(k){
+   const task=challenge(k,[progress.lastPreview])
+   progress.lastPreview=task.p.seed
+   save()
+   expert(task,{display,grid,pad,btn,back,plan,again:()=>this.preview(k),finish:()=>null},skillName(k)+' · 预练，不计认证')
+  },
+  evidence:(a,focus,picked,notes)=>grid({kind:'easy',given:a},a,{focus,picked,notes}),
+  targeted(k,goal){
+   const a=current(),m=a&&(goal||findLesson(a,k,()=>true,false))
    if(!m)return false
    teach(a,m)
    return true

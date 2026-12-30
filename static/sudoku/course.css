@@ -165,3 +165,31 @@
 @keyframes lightUnit{0%,70%{box-shadow:inset 0 0 0 3px #0078b6;background:#cdeaff}}
 .studyGrid .hereUnit{animation:lightUnit 2s}
 #proofGrid{min-width:0}
+
+.stepKeys{display:grid;gap:4px}
+#firstSteps .stepKeys button{font-size:12px;padding:5px 8px;margin:0}
+#firstSteps #rulesDemo{background:#fff;color:#16615c;border:1px solid #39857d}
+#zoomCell{cursor:zoom-in;text-align:center;border-bottom:1px dashed currentColor;padding:3px}
+.zoomDigits,.ruleDemo,.routeList{display:grid;gap:6px;grid-template-columns:repeat(3,1fr);margin:10px auto;max-width:310px}
+.zoomDigits button{font-size:26px;height:60px;margin:0}
+.zoomDigits [aria-pressed=true],.routeList [aria-current]{background:#175c83;color:white}
+.zoomDigits :disabled{opacity:.32}
+.ruleDemo{border:3px solid #1a395d;gap:1px;background:#638cb0}
+.rule0{grid-template-columns:repeat(9,1fr)}
+.rule1{grid-template-columns:1fr;width:42px}
+.rule2{width:165px}
+.ruleDemo b{background:#d9efff;display:grid;place-items:center;font-size:18px;aspect-ratio:1}
+.ruleDemo b:nth-child(4){background:#ffdf79}
+#checkHelp:not([hidden]){padding:7px;background:#fff4cf;line-height:1.4;font-size:14px;border-radius:10px}
+#checkHelp button{background:#143957;color:white;border-radius:8px;margin:4px;padding:7px}
+body:has(#checkHelp:not([hidden])) :is(#trailCue,#checkBoard){display:none!important}
+.routeList{grid-template-columns:1fr 1fr;max-width:none}
+.study .routeList button{margin:0;font-size:13px}
+#report .overview{grid-template-columns:repeat(4,minmax(0,1fr))}
+#report table button{padding:4px}
+.studyGrid .pick::after{content:'✓';position:absolute;top:0;right:0;font-size:2.4cqw}
+.studyGrid button:focus-visible,.miniProof button:focus-visible,#zoomCell:focus-visible{outline:3px solid #8b319d;outline-offset:-3px}
+
+.miniProof button.source{text-decoration:underline;text-underline-offset:.16em}
+.miniProof button.query{outline:3px double #744003;outline-offset:-4px}
+.miniProof button:has(+.chainCell){letter-spacing:-.05em}

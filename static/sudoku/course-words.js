@@ -5,8 +5,8 @@ import {digits,peers} from './engine.js'
 export const title=t('远征课堂','Quest school','遠征教室')
 export const names={
  house:t('宫内排除','Box scan','ブロック限定'),line:t('行列排除','Line scan','行列限定'),
- block:t('区块排除','Pointing','ブロックからの除外'),pair:t('数对占位','Hidden pair','隠れペア'),
- single:t('唯余解法','Naked single','唯一候補'),combo:t('组合区块','Box pairs','ブロックの組合せ'),
+ block:t('区块排除','Pointing','ブロックからの除外'),pair:t('隐性数对（数对占位）','Hidden pair','隠れペア'),
+ single:t('唯一候选数（唯余）','Naked single','唯一候補'),combo:t('组合区块','Box pairs','ブロックの組合せ'),
  diagonal:t('对角线','Diagonal','対角線'),extra:t('额外区域','Hyper','追加領域'),
  odd:t('奇数','Odd','奇数'),jigsaw:t('不规则','Jigsaw','ジグソー'),
  knight:t('无马','Anti-knight','ナイト禁止'),consecutive:t('连续','Consecutive','連続'),

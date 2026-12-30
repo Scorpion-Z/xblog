@@ -74,6 +74,7 @@ export function collect(data,l,report,read){
  const batches=data.notebook[l]??=[]
  const incoming=new Map()
  read(l,report).forEach((item,index)=>{
+  if(item.cascade)return
   if(item.errors||item.source==='guided'||item.source==='seen'){
    incoming.set(identity(item),{index,turn:item.turn,kind:item.kind,errors:item.errors,source:item.source,stage:0,due:0,failures:0})
   }
