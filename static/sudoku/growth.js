@@ -1,3 +1,4 @@
+import {mentor} from './mentor.js'
 import {earned} from './mastery.js'
 import {kinds} from './realm-rules.js'
 import {classic,lessons} from './course-engine.js'
@@ -31,6 +32,7 @@ export function rankOf(data){
 }
 export function growth(data){
  const {goals,titles,index,pending}=rankOf(data)
+ const m=mentor(data)
  const {skills,passed,last}=data.school
  const completed=data.best.slice(0,50).filter(v=>v!=null).length
  const total=Object.values(data.training||{}).reduce((sum,r)=>sum+(r.finished||0),0)
@@ -39,13 +41,13 @@ export function growth(data){
  const r=skills[recent]
  const stage=r?(r.retry?t('待巩固','Review','復習'):earned(r)?t('已跨日掌握','Retained','習得済'):r.nextDay?t('已通过次日复测','Day 1 passed','翌日合格'):t('已独立完成整盘','Full grid passed','全盤合格')):''
  const when=r?.next?new Date(r.next).toLocaleString(lang,{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):''
- const status=r?(names[recent]||skillName(recent))+' · '+stage+(when?' · '+(r.retry||r.next<=Date.now()?t('现在可复测','Review now','復習可能'):when+t(' 复测',' retest',' 復習')):''):data.intro===4?t('已走完四步入门','Intro completed','入門完了'):t('学会观察一行、一列和一宫','Start with rows, columns and boxes','行・列・枠から始めよう')
+ const status=r?(names[recent]||skillName(recent))+' · '+stage+(when?' · '+(r.retry||r.next<=Date.now()?t('现在可复测','Review now','復習可能'):when+t(' 复测',' retest',' 復習')):''):data.first64?t('四步推理已通过','Intro completed','入門完了'):t(data.camp64?.completed?'训练营毕业 · 观察小骑士':data.intro==='skip'||data.intro===4?'入门推理待验证':'学会观察一行、一列和一宫','Start with rows, columns and boxes','行・列・枠から始めよう')
  const today=data.practiceToday?.day===new Date().toDateString()?data.practiceToday.count:0
  const {master,blind}=progress(data)
  const legacy=[...lessons,...kinds].every(k=>earned(skills[k]))&&passed.filter(Boolean).length>=9&&data.soloBoards?.[4]
  const stats=[today?t('今日练题','Exercises today','本日の練習')+' '+today+'（含复习 '+(data.practiceToday.review||0)+'）':'',completed?t('主线','Levels','冒険')+' '+completed+'/50':'',passed.some(Boolean)?t('印章','Seals','印')+' '+passed.filter(Boolean).length+'/9':'',total?t('累计专项','Exercises','練習')+' '+total:''].filter(Boolean)
- return '<div class="growth"><b>✦ '+titles[index]+'</b><p>'+status+'</p>'+(stats.length?'<strong>'+stats.join('　')+'</strong>':'')+
- '<details><summary>'+t('成长目标','Next goal','目標')+' · '+(goals[pending]?.[1]||titles[7])+'</summary>'+goals.map(([ok,goal],i)=>'<p>'+(ok?'✓ ':'○ ')+titles[i]+' · '+goal+'</p>').join('')+
+ return '<div class="growth"><b>✦ '+t(m.title,titles[index],titles[index])+'</b><p>'+status+'</p>'+(stats.length?'<strong>'+stats.join('　')+'</strong>':'')+
+ '<button id="passport64">成长档案 · 举证 '+m.verified+' 项 · 跨日 '+m.retained+' 项 ›</button><details><summary>'+t('历代称号与目标','Next goal','目標')+' · '+(goals[pending]?.[1]||titles[7])+'</summary>'+goals.map(([ok,goal],i)=>'<p>'+(ok?'✓ ':'○ ')+titles[i]+' · '+goal+'</p>').join('')+
  '<p>大师新盘 '+master+'/3 · 混合点格证明 '+blind+'/5 · 跨日 '+[...classic,...kinds].filter(k=>earned(skills[k])).length+'/11</p>'+
  (legacy?'<p>保留荣誉 · V6.1 数独宗师</p>':'')+
  '<p>'+t('游戏称号。独立盘要求无误填、无提示、无引导和自动候选。大师认证选自由挑战最高档。','Game titles. Solo grids require no mistakes, guidance or hints. Free play counts too.','ゲーム内称号。自力は誤答・ガイド・ヒントなし。自由挑戦も対象。')+'</p></details></div>'

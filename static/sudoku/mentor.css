@@ -1,0 +1,56 @@
+/* Coaching views keep their own, bounded layout in Safari. */
+.mentorNote,.explain64:not(:empty){background:#e2f6ed;border-left:4px solid #168571;color:#173b41;padding:10px 13px;text-align:left;line-height:1.55;border-radius:6px}
+.mentorNote p,.passport64 p{margin:6px 0}
+.passport64{text-align:left;line-height:1.55}
+.passport64 ol{padding:0;list-style:none}
+.passport64 li{padding:7px 4px;border-bottom:1px solid #d9e5f0}
+.passport64 summary{font-weight:800;cursor:pointer}
+.camp64{text-align:center;display:grid;gap:12px;justify-items:center;line-height:1.45;min-width:0}
+.campMeta{width:100%;color:#275686;display:flex;gap:14px;align-items:center;font-weight:750}
+.campMeta progress{height:12px;flex:1;width:0;accent-color:#138375}
+.camp64 p,.camp64 strong{margin:0}
+.camp64 strong{color:#143859;font-size:17px}
+.mini64{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));width:min(100%,440px);border:2px solid #183859;background:white}
+.mini64.cols1{width:clamp(28px,4.6svh,52px)}
+.mini64.cols3{width:min(60%,214px)}
+.mini64.cols4{width:min(84%,280px)}
+dialog article .camp64 .mini64 button{
+ -webkit-appearance:none;display:grid;place-items:center;border-radius:0;aspect-ratio:1;width:100%;height:auto;min-width:0;min-height:0;line-height:1;padding:0;margin:0;border:0;border-right:1px solid #afbed3;border-bottom:1px solid #afbed3;box-shadow:none;color:#183859;opacity:1;background:white;font-size:clamp(16px,5.2vw,26px);font-weight:750;transform:none;filter:none
+}
+dialog article .camp64 button.leftLine{border-left:2px solid #1d3653}
+dialog article .camp64 button.topLine{border-top:2px solid #1d3653}
+dialog article .camp64 button.zone{background:#dceefd}
+dialog article .camp64 button.fog{background:#e6eaf0}
+dialog article .camp64 button.gold{background:#ffe385;box-shadow:inset 0 0 0 2px #cf7600}
+dialog article .camp64 button.barred{background:#ffd0bf;box-shadow:inset 0 0 0 2px #ba4326}
+.choices64{display:grid;grid-template-columns:repeat(var(--choices),minmax(0,1fr));gap:5px;width:100%}
+dialog article .choices64 button{font-size:18px;padding:6px 0;min-width:0;min-height:44px;border-radius:10px;margin:0}
+.choices64:empty,.explain64:empty{display:none}
+.fault64 div{display:flex;gap:4px}
+.fault64 button[aria-pressed=true]{background:#ffdf6b}
+body.learning .enemy{display:none!important}
+body.learning #toast{pointer-events:none}
+@media(max-width:600px){
+ dialog:has(.camp64){padding:14px 11px}
+ dialog:has(.camp64) article{gap:9px}
+ .camp64{gap:8px}
+ .camp64 strong,.camp64 p,.explain64{font-size:14px}
+ .choices64{gap:2px}
+ dialog article .choices64 button{font-size:16px;min-height:40px}
+ .camp64 .cols9:has(.leftLine){width:min(100%,54svh)}
+ .camp64 .cols1{width:min(10vw,4.7svh)}
+ .passport64{font-size:14px}
+ [data-page=index] body:not(.fullLayout) .enemy{display:none!important}
+ [data-page=index] body:not(.fullLayout):not(.learning) #pad{margin-bottom:6px}
+ [data-page=index] body:not(.fullLayout) #zoomCell{font-weight:850;color:#084688;background:#e0f3ff}
+ [data-page=index] body:not(.fullLayout) .game:has(#checkHelp:not([hidden])) :is(#firstSteps,#trailCue){display:none}
+}
+@media(max-height:740px) and (max-width:520px) and (orientation:portrait){
+ [data-page=index] body:not(.fullLayout){--size:min(100vw - 32px,max(276px,100svh - 292px))}
+ [data-page=index] body:not(.fullLayout).learning{--size:min(100vw - 32px,max(254px,100svh - 340px))}
+ [data-page=index] body:not(.fullLayout) header:has(.blogHome){min-height:46px;height:46px}
+}
+[data-page=index] #trailCue #proofNow:not([hidden]){background:#ffdf71;color:#18385b}
+[data-page=index] #trailCue .trailButtons:has(#proofNow:not([hidden])){gap:3px}
+[data-page=index] #trailCue .trailButtons:has(#proofNow:not([hidden])) button{flex:auto}
+@media(max-width:430px){[data-page=index] #trailCue .trailButtons:has(#proofNow:not([hidden])) button{font-size:12px;padding-inline:1px}}

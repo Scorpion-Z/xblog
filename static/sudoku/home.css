@@ -141,3 +141,34 @@ a:focus-visible,select:focus-visible{outline:4px solid #fff;outline-offset:6px}
  .extras a{min-height:32px;font-size:13px}
  footer{margin-bottom:8px}
 }
+#myProfile{background:#f3fbff;border:2px solid var(--ink);border-radius:15px;display:flex;align-items:center;text-align:left;padding:6px 16px;gap:12px;min-height:50px;box-shadow:0 4px #173050;color:#193757}
+#myProfile b{font-size:18px}
+#myProfile b:before{content:'✦ ';color:#a86406}
+#record{font-size:14px;font-weight:650;margin-left:auto}
+@media(max-height:850px){.menu{gap:14px}.brand{margin-bottom:20px}main{padding-block:18px 30px}}
+@media(max-width:600px),(max-height:740px){
+ #myProfile{padding:4px 10px;gap:4px;min-height:39px}
+ #myProfile b{font-size:14px}
+ #record{font-size:12px}
+}
+@media(max-height:670px){
+ .menu{gap:12px}nav{gap:12px}
+ .action{min-height:62px;padding-block:6px 11px}
+ #play{min-height:68px}
+ .brand{margin-bottom:14px}
+ .subtitle{margin-top:7px}
+ main{padding-block:10px 26px}
+}
+@media(max-height:590px) and (orientation:portrait){
+ .subtitle{display:none}
+ .brand{margin-bottom:13px}
+ .hero{width:15vw}
+ #play strong{font-size:21px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #myProfile{min-height:31px;padding-block:2px}
+ .menu{gap:9px}
+ .action,#play{min-height:50px;padding-block:3px 8px}
+ .brand{margin:0}
+ main{padding-block:6px 10px}
+}

@@ -25,7 +25,11 @@ import {boardGuide,guide,followUp} from './guide.js'
 import {findExercise,verifyMove,frames,techniques,place,house} from './tutor.js'
 import {rearrange,variant,variantNames,attempt,generate,kinds,label,names,nextGoal,profile,questions,reasonFor,recommend,tierFor} from './training.js'
 import challenges from './challenges.js'
-import levels from './levels.js'
+import originalLevels from './levels.js'
+import {campaignBoards} from './trail-boards.js'
+import {camp} from './camp.js'
+import {mentor,subjects,stages} from './mentor.js'
+import {scaffold} from './scaffold.js'
 import {cells,digits,peers,row,col,solve,units,candidates} from './engine.js'
 import {wardrobeState} from './gear.js'
 import {items,wardrobeName} from './gear-words.js'
@@ -49,11 +53,26 @@ const battle=createBattle(modal)
 const storage=await connect()
 let data={level:0,coins:0,skin:0,owned:[0],best:[],games:{},highlight:true,counts:true}
 Object.assign(data,storage.data)
+const levels=campaignBoards(originalLevels,data)
+document.body.classList.toggle('fullLayout',data.compact64===false)
 journey(data)
 let coach=null,tutorial
 let observing=null,cue
 const modes={guided:t('手把手','Guided','ガイド'),region:t('半独立','Area','範囲'),solo:t('自主解题','Solo','自力'),cert:t('独立认证','Exam','認定')}
-const assistance=()=>gridId!==null?'solo':game.guideMode||([0,1,3].includes(level)?'guided':[5,7].includes(level)?'region':'solo')
+function assistance(){
+ if(gridId!==null)return 'solo'
+ if(game.guideMode)return game.guideMode
+ if(level===0&&Number.isInteger(data.intro)&&data.intro<4)return 'guided'
+ if(level>=10)return 'solo'
+ // Fade only automatic cues. Explicit choices and the silent exam always win.
+ const k=level<3?'last':level<7?'hidden':'single'
+ if(data.reasoning?.[k]?.proofs?.length||data.school?.skills?.[k==='hidden'?'house':k]?.found)return 'solo'
+ if([0,1,3].includes(level)){
+  const count=game.log?.length||0
+  return count<5?'guided':count<10?'region':'solo'
+ }
+ return [5,7].includes(level)?'region':'solo'
+}
 const chooseFirst=()=>level===0&&gridId===null&&data.intro===3&&!focusMode()&&!cellFirst&&assistance()==='guided'
 const showArea=()=>observing||['guided','region'].includes(assistance())
 function changeMode(k){
@@ -82,6 +101,8 @@ function leaveExam(){
  modal('退出独立认证？','<p>退出后本盘保留，可继续练习和求助，无法再获得本盘认证。</p>',[['继续独立推理',null,true],['退出认证，转为自主解题',()=>changeMode('solo')]])
 }
 $('#guideMode').onclick=modeMenu
+$('#proofNow').textContent=t('举证','Prove','証明')
+$('#proofNow').onclick=boardEvidence
 $('#rulesDemo').textContent=t('演示','Demo','例')
 $('#zoomCell').innerHTML=t('<span>放大</span>候选','Zoom','拡大')
 $('#rulesDemo').onclick=()=>rulesDemo(modal)
@@ -98,12 +119,12 @@ $('#lookAround').onclick=()=>{
 function bridgeKind(l){
  return l>=20&&l<25?'claim':l>=25&&l<30?'pair':null
 }
-function shortLesson(k){
+function shortLesson(k,back){
  bridgeLesson(k,modal,classroom.evidence,proof=>{
   const rec=data.bridges??={}
   rec[k]={...proof,passed:!!rec[k]?.passed||!proof.help,at:Date.now()}
   save()
- },()=>{if(!health())victory(false)})
+ },back||(()=>{if(!health())victory(false)}))
 }
 // Replay a placement from this very grid. The answer is already known, so
 // this is practice only and cannot advance a spaced test or give an exam pass.
@@ -149,7 +170,7 @@ function recommendStep(l){
 $('#tryLesson').onclick=()=>{
  if(!free&&bridgeKind(level))return shortLesson(bridgeKind(level))
  if(!free&&level>=10&&level!==30)return pathway(level)
- if(level===30)return warmup('claim',modal,()=>{if(!game.auto)$('#auto').click();setNotes(true)},t('打开候选，试着删数','Open candidates','候補を開く'))
+ if(level===30)return crossing()
  if(level===6)return primer(modal,()=>{data.showTools=true;save();draw()})
  if(wrongCell()>=0)return reviewHelp()
  const goal=cue?.m||trailCue(game.a,level,true)?.m
@@ -178,6 +199,10 @@ function drawTrail(){
   cue.text=k?(data.bridges?.[k]?.passed?'已验证删数。试试自己发现下一步。':k==='pair'?'两格共用两个数，能从哪里删掉它们？':'一行里的某个数只能落在同一宫，能删掉什么？'):
    level<15?'找一个数，检查每一行、列和宫还剩哪些位置。':level<20?'选一个空格。同行、同列和同宫能排掉哪些数？':level<35?'试试把三格的候选合在一起，还剩几种数字？':level<40?'追踪一个小数字，看看两行有没有用到同样两列。':'先找必然的一步。需要假设时，在沙盘里试推。'
  }
+ if(!game.guideMode&&!showArea()&&!free&&level>=20&&level<40&&!data.trail64.legacy.includes(level)){
+  cue.text=level<25?'观察哪条线的同数只能放在一宫，再删去宫内其他位置。':level<30?'两格独占两个数。找出可以删掉的候选。':level<35?'找三格合起来只有三种候选的位置。':level<37?'找两行里只出现在相同两列的候选。':'从一个双候选格出发，找两翼共同看见的格子。'
+ }
+ if(!free&&!showArea()&&[2,5,9].includes(level)&&!game.proofs?.length&&!game.log.length)cue.text='选一格，点「举证」，试着用已知数说明为什么。'
  const recover=game.returnGoal
  if(recover&&showArea()&&!units[recover.k].some(j=>game.a[j]===recover.n)){
   const {k,n}=recover
@@ -188,9 +213,10 @@ function drawTrail(){
  $('#trailTitle').textContent=(title||milestones[level]||segment(level).title)+' · '
  const region=assistance()==='region'
  $('#trailText').textContent=region&&cue.area?t('只看蓝区。自己找限制，能确定再落笔。','Check the blue area for constraints.','青い範囲から手掛かりを探そう。'):cue.text
+ $('#proofNow').hidden=showArea()||!!free
  $('#guideMode').textContent=modes[assistance()]+' ▾'
  $('#lookAround').textContent=showArea()?t('自己试','Solo','自力'):t('只看这一步','One clue','一手だけ')
- $('#tryLesson').textContent=!free&&bridgeKind(level)?'练删数':!free&&level>=10&&level!==30?'短练':level===6?t('练标记','Pencil','メモ'):level===30?t('练删数','Learn','練習'):level===0?t('分步提示','Hint','ヒント'):t('跟练','Learn','学ぶ')
+ $('#tryLesson').textContent=!free&&bridgeKind(level)?'练删数':!free&&level>=10&&level!==30?'短练':level===6?t('练标记','Pencil','メモ'):level===30?t('过渡训练','Learn','練習'):level===0?t('分步提示','Hint','ヒント'):t('跟练','Learn','学ぶ')
  if(cue.area)for(const j of cue.area)buttons[j].classList.add('firstArea')
  if(!region&&cue.focus!=null)buttons[cue.focus].classList.add('firstTarget')
 }
@@ -269,6 +295,90 @@ function toast(message,brushPrompt=false){
  t.textContent=message;t.style.opacity=1
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.opacity=0,1800)
 }
+function apprentice(){
+ camp(data,modal,save,()=>{
+  if(health()&&gridId===null&&!free&&level===0)return
+  const next=levels.findIndex((_,i)=>data.best[i]==null)
+  if(next>=0)resume(next);else map()
+ },passport)
+}
+function diagnostic(){
+ dialog.close()
+ nextMixed({all:entries(data),back:passport,plan:['hidden','single',data.best[29]!=null?'pair':'claim'],results:[],proofOnly:true,diagnostic:true})
+}
+function passport(){
+ const s=mentor(data)
+ const pending=Object.keys(checkpoints).filter(l=>data.best[l]!=null&&!data.exams64?.[l])
+ const makeup=pending.length?'<details><summary>未验证的关卡 · '+pending.length+' 项</summary>'+pending.map(l=>'<button data-retake="'+l+'">第 '+(+l+1)+' 关 · '+subjects[checkpoints[l]]+'</button>').join('')+'</details>':''
+ const list=s.checks.map(([yes,label],j)=>'<li><b>'+(yes?'✓ ':j===s.missing?'◆ ':'○ ')+stages[j]+'</b>　'+label+'</li>').join('')
+ const rows=Object.keys(subjects).map(k=>{
+  const r=data.reasoning?.[k]
+  const status=r?.week?'跨日掌握':r?.next<=Date.now()?'到期复测':r?.next?'下次 '+new Date(r.next).toLocaleDateString():'待验证'
+  return '<button data-probe="'+k+'">'+subjects[k]+' · '+status+'</button>'
+ }).join('')
+ const proof=s.proofs.map(k=>subjects[k]).join('、')||'尚无独立举证'
+ const step=s.diagnostic?['3 题摸底 · 自选突破口',diagnostic]:s.reviews?['今日复测',()=>classroom.plan()]:
+  s.missing===0?['走进新手训练营',apprentice]:s.missing===1?['独立完成一盘',chooseExam]:
+  s.topic?['换盘证明 · '+subjects[s.topic],()=>testProof(s.topic,passport)]:
+  s.missing===3||s.missing===4?['独立挑战 · 选择难度',chooseExam]:['混合盲测',()=>startMixed(entries(data),passport)]
+ const medal=s.missing===-1?'✦ 毕业徽章 · 独立推理大师':s.title+' · 成长档案'
+ const honours=[data.camp64?.completed?'观察小骑士':'',...Object.keys(checkpoints).filter(l=>data.exams64?.[l]).map(l=>'第 '+(+l+1)+' 关 · '+(subjects[data.exams64[l].kind]||'推理徽章'))].filter(Boolean)
+ const note=s.missing===-1?'恭喜毕业！你在陌生棋盘上独立解题、证明了关键步骤，也通过了跨日验证。':'下一步 · '+s.next
+ modal(medal,'<section class="passport64" translate="no"><div class="mentorNote"><strong>'+note+'</strong><p>远征 '+s.campaign+'　独立解盘 '+s.solo+' 个难度</p><p>推理举证 '+s.verified+' 项　跨日掌握 '+s.retained+' 项</p><small>新盘认证 '+s.exams+' 盘。专项举证和课堂验证分别统计。</small></div>'+
+  (honours.length?'<p>✦ '+honours.join('　✦ ')+'</p>':'')+
+  '<ol>'+list+'</ol>'+makeup+'<details><summary>证明与复测 · '+proof+'</summary><p>在新题选出依据。次日及满七天后再换题验证。看过答案或重试只记练习。</p>'+rows+'</details></section>',[
+   [...step,true],['查看今日训练',()=>classroom.plan()],...(step[1]===diagnostic?[]:[['3 题摸底',diagnostic]]),...(step[1]===apprentice?[]:[['新手训练营',apprentice]]),['过渡训练',crossing],['30 秒规则演示',()=>rulesDemo(modal)],['返回游戏首页',()=>location.assign('./')]])
+ for(const b of article.querySelectorAll('[data-retake]'))b.onclick=()=>checkpoint(+b.dataset.retake,passport,true)
+ for(const b of article.querySelectorAll('[data-probe]'))b.onclick=()=>testProof(b.dataset.probe,passport)
+}
+function crossing(){
+ const records=data.bridges||{}
+ const passed=k=>records[k]?.passed
+ const done=i=>data.best[indexOf(2,i)]!=null
+ const label=v=>v?'✓ ':'○ '
+ const trial=data.trial64
+ const tasks=[
+  [passed('claim'),'区块 · 找依据、删候选、填数',()=>shortLesson('claim',crossing)],
+  [done(0),'过渡盘 A · 区块排除',()=>resume(indexOf(2,0))],
+  [passed('pair'),'数对 · 留出两个位置',()=>shortLesson('pair',crossing)],
+  [done(8),'过渡盘 B · 显性数对',()=>resume(indexOf(2,8))],
+  [data.reasoning?.triple?.proofs?.length,'三数组 · 换盘举证',()=>testProof('triple',crossing)],
+  [trial,'反证沙盘 · 假设与撤销',()=>startPractice('trial',null,null,0)]
+ ]
+ const current=tasks.findIndex(([v])=>!v)
+ modal('第 31 关前 · 过渡训练','<div class="mentorNote">先在小局面练习，接着独立解一盘。蓝色空格里的小数字是候选。删去一个候选后，找一找哪一格只剩一个数。<p>已完成 '+tasks.filter(([v])=>v).length+' / 6 · 进度自动保存</p></div>',[
+  ...tasks.map(([v,name,fn],i)=>[label(v)+name,fn,current===i]),
+  ['分阶段训练与反例',()=>pathway(30)],...(data.best[29]!=null?[['继续第 31 关',()=>resume(30),current<0]]:[]),['回到原局']])
+}
+const checkpoints={2:'last',5:'hidden',9:'single',14:'hidden',19:'single',24:'claim',29:'pair',34:'triple',39:'wing',44:'trial',49:'fish'}
+function checkpoint(l,advance,retake=false){
+ const k=checkpoints[l]
+ if(!k||focusMode()&&!retake||data.exams64?.[l])return advance()
+ const next=()=>{if(l===29&&!retake)crossing();else advance()}
+ const run=()=>{dialog.close();nextMixed({all:entries(data),back:next,plan:[k],proofOnly:true,results:[],checkpoint:l,retake})}
+ modal('第 '+(l+1)+' 关 · 推理考核','<div class="mentorNote"><b>换一盘，自己找一步。</b><p>先选格、选数字，再点出推理依据。填数或排除都可以。用另一种有效方法也会记录。一次独立证明获得徽章。</p>跳过不影响冒险进度，该项标为未验证。</div>',[
+  ['接受考核',run,true],['先看条件和反例',()=>pathway(l)],...(l===29?[['过渡训练',crossing]]:[]),[retake?'返回档案':'暂时跳过，继续远征',advance]])
+}
+function introductionError(i,n){
+ const conflicts=peers[i].filter(j=>game.a[j]===n)
+ const again=()=>{single(i);cellFirst=true;draw()}
+ if(!conflicts.length){
+  modal('先别急着落笔','<p>只检查有没有重复还不够。看看题目要求的数字在哪些行、列已经出现了，再排除位置。</p>',[['重新观察',again,true],['看规则演示',()=>rulesDemo(modal)]])
+  return
+ }
+ const a=game.a.slice();a[i]=n
+ modal('找出重复的 '+n,'<div class="study studyPlay">'+classroom.evidence(a,i,[],[])+'<section><p class="studyTrace" id="duplicate64">金格是刚才想填的位置。点出同行、同列或同宫已经有的 '+n+'。</p></section></div>',[['重新观察',again]])
+ for(const b of article.querySelectorAll('[data-square]'))b.onclick=()=>{
+  const j=+b.dataset.square
+  if(!conflicts.includes(j)){$('#duplicate64').textContent='从金格出发，只看它所在的行、列和宫。';return}
+  const shared=units.findIndex(u=>u.includes(i)&&u.includes(j))
+  b.classList.add('proof')
+  $('#duplicate64').textContent=house(shared)+' 已有 '+n+'。这次没有写入棋盘，回去自己改。'
+  const back=article.lastElementChild
+  back.className='primary';back.textContent='明白了，我来改'
+ }
+}
+
 function modal(title,body,actions=[]){
  article.innerHTML='<h2>'+title+'</h2>'+body
  for(const [label,fn,primary] of actions){
@@ -473,6 +583,14 @@ function load(l,reset=false,trip=activeTrail(data,l)){
  if(game.guideMode==='cert')game.auto=false
  prepare(l,reset)
  const k=bridgeKind(l)
+ if(!reset&&[30,35,37,40].includes(l)&&!game.introduced&&!game.log.length&&!focusMode()&&!data.hideTrail&&!data.trail64.legacy.includes(l)&&(!launch||launch==='campaign')){
+  game.introduced=true;save()
+  const k=({30:'triple',35:'fish',37:'wing',40:'trial'})[l]
+  modal('第 '+(l+1)+' 关 · '+subjects[k],'<div class="mentorNote">'+techniques[k][1]+'<p>先看条件，再辨认一个反例。跟练保留主线进度。</p></div>',[
+   ...(l===30?[['过渡训练',crossing]]:[]),
+   [k==='trial'?'进入反证沙盘':advanced.includes(k)?'图解与反例':'条件与反例',()=>k==='trial'?startPractice(k,null,null,0):advanced.includes(k)?warmup(k,modal,()=>{},'回到主线',()=>classroom.preview(k)):pathway(l),true],
+   ['换盘独立验证',()=>testProof(k,()=>{})],['自己试试']])
+ }
  if(!reset&&[20,25].includes(l)&&!game.introduced&&!game.log.length&&!focusMode()&&!data.hideTrail&&!data.bridges?.[k]?.passed&&!data.reasoning?.[k]?.proofs?.length&&(!launch||launch==='campaign')){
   game.introduced=true;save()
   shortLesson(k)
@@ -556,7 +674,12 @@ function playGrid(id,campaign,puzzle,meta){
  prepare(level,!!puzzle)
  if(!health())victory(false)
 }
+function topOfGame(){
+ if(innerWidth<=600)requestAnimationFrame(()=>window.scrollTo(0,0))
+}
 function prepare(l,reset){
+ $('#toast').style.opacity=0
+ topOfGame()
  boardMatch=gridId===null&&health()?openMatch({type:'board',l,board:game.a.join(''),reset}):null
  game.excluded??=Array(81).fill(0)
  initializeLog(game,start)
@@ -672,6 +795,17 @@ function record(prev,lesson){
 function enter(n,mode='normal',lesson){
  if(coach)return respond('digit',n)
  if(!health())return victory(false)
+ if(tutorial&&n&&!lesson){
+  const expected=[16,36,26,25][data.intro]
+  if(data.intro===3&&(!cellFirst||![24,25].includes(selected)))return toast('先点右上宫的一个空格。')
+  if(data.intro<3&&selected!==expected){single(expected);draw();return toast('先试试金格。')}
+  if(n!==answer[selected]||selected!==expected){
+   game.introRetries=(game.introRetries||0)+1
+   game.assisted=true;save()
+   if(data.intro===3&&n!==7&&!peers[selected].some(j=>game.a[j]===n))return toast('这次先找 7，看看哪一列还没有 7。')
+   return introductionError(selected,n)
+  }
+ }
  if(chooseFirst()&&!lesson)return toast(t('先点右上宫的一个空格。','Select a blank in the top right box.','右上の枠の空きマスを選びます。'))
  if(brush!==null&&mode!=='paint'){
   if(n)return chooseBrush(n)
@@ -707,9 +841,10 @@ function enter(n,mode='normal',lesson){
  if(a[i]!==prev.a[i])observing=null
  if(n&&a[i]!==prev.a[i]&&tutorial){
   prev.intro=data.intro
-  tutorial.placed(i)
+  if(a[i]===answer[i])tutorial.placed(i)
+  if(data.intro===4&&[16,36,26,25].every(j=>a[j]===answer[j]))data.first64=true
   if(data.intro===3)cellFirst=false
-  if(data.intro===4)toast(t('可以继续观察，也可以点「自己试」。','Continue on your own. Tap Hint for reasoning.','ここからは自力で。困ったらヒントを使いましょう。'))
+  if(data.intro===4)toast(t('四步完成。点「自己试」，找下一格。','Continue on your own. Tap Hint for reasoning.','ここからは自力で。困ったらヒントを使いましょう。'))
  }
  draw();save()
  if(!health())victory(true)
@@ -738,11 +873,12 @@ function gridVictory(fresh){
  if(game.boost)actions.splice(2)
  const next=weakSkill(data)
  if(next||data.realms.campaign.games.boost?.a.includes(0))actions.push([t('强化训练','Practice','強化練習')+' · '+gridLabel(data.realms.campaign.games.boost?.a.includes(0)?data.realms.campaign.games.boost.tier:next.id),()=>startGrid(id,'boost'),true])
+ if(!game.boost&&[9,14,19,25,29,39].includes(id))actions.unshift(['换盘举证 · 九域盲测',()=>classroom.plan(),true])
  if(!game.boost&&id<39)actions.unshift(['挑战下一关',()=>startGrid(id+1,data.realms.campaign.games?.[id+1]?.a.includes(0)?'resume':'new'),true])
  const a=game.assessment
- const summary=a?t('整盘成绩不计作技巧证明。','Proofs are separate from clears.','技法の証明は別に記録。')+'<br>'+t('实耗','Active time','実時間')+' '+duration(a.seconds)+' · '+t('连续独立通关','Solo streak','連続自力クリア')+'<br>'+a.progress.map(([k,n])=>technique(k)+' '+n+'/2').join(' · '):game.repeated?t('重玩不计入掌握度','Replays do not count toward mastery','再挑戦は習熟度の対象外'):''
+ const summary=a?t('整盘成绩不计作技巧证明。','Proofs are separate from clears.','技法の証明は別に記録。')+'<br>'+t('实耗','Active time','実時間')+' '+duration(a.seconds)+' · '+t('连续无提示通关','Solo streak','連続自力クリア')+'<br>'+a.progress.map(([k,n])=>technique(k)+' '+n+'/2').join(' · '):game.repeated?t('重玩不计入掌握度','Replays do not count toward mastery','再挑戦は習熟度の対象外'):''
  modal((game.boost?gridLabel(game.tier):realmTitle(id))+' · '+t('整盘通关','Puzzle cleared','クリア'),
-  '<p class="atlasMedal" translate="no">'+stamp(5+Math.floor(id/10))+(game.hints||game.errors?t('完成挑战','Cleared','クリア'):t('★ 独立通过 · 整盘无提示','★ Solo clear · no hints','★ 自力クリア'))+'</p>'+
+  '<p class="atlasMedal" translate="no">'+stamp(5+Math.floor(id/10))+(game.hints||game.errors?t('完成挑战','Cleared','クリア'):t('★ 本盘未使用游戏提示','★ Solo clear · no hints','★ 自力クリア'))+'</p>'+
   '<p>用时 '+duration(game.seconds)+'　错误 '+game.errors+'　提示 '+game.hints+'</p>'+(game.boost?'':'<p>最佳纪录 '+duration(best)+'</p>')+'<p translate="no">'+summary+'</p>',actions)
  if(fresh)battle.finish()
 }
@@ -787,10 +923,10 @@ function victory(fresh){
  const actions=free?[
   ...(remaining!=null?[['同难度下一题',()=>resume(remaining),true]]:[]),
   ['自由选题',()=>catalog(),remaining==null]
- ]:[[level===49?'查看远征地图':'挑战下一关',()=>level===49?map():load(level+1),true]]
+ ]:[[level===49?'查看远征地图':'挑战下一关',()=>level===49?map():checkpoint(level,()=>load(level+1)),true]]
  if(level===49)actions.unshift([t('前往黄金沙海','Sail to Golden Dunes','黄金の砂海へ'),()=>map({realm:0}),true])
- if(!free&&[2,5,9,14,19,24,29,34,39,44].includes(level))actions.unshift([level===29?'第 31 关前 · 过渡训练':'下一阶段 · '+segment(level+1).title,()=>pathway(level+1),true])
- if(free&&[indexOf(2,0),indexOf(2,8)].includes(level))actions.unshift(['回到过渡训练',()=>pathway(30),true])
+ if(!free&&[2,5,9,14,19,24,29,34,39,44].includes(level))actions.unshift([level===29?'第 31 关前 · 过渡训练':'下一阶段 · '+segment(level+1).title,()=>level===29?crossing():pathway(level+1),true])
+ if(free&&[indexOf(2,0),indexOf(2,8)].includes(level))actions.unshift(['回到过渡训练',crossing,true])
  const fork=!free&&[0,4].includes(level%10)
  if(trip){
   const main=levels.findIndex((_,i)=>data.best[i]==null)
@@ -839,7 +975,7 @@ function victory(fresh){
   game.guideMode==='cert'?['证明一步 · '+ranks[world],()=>testProof(['last','hidden','pair','fish','trial'][world],()=>classroom.plan())]:
   [classroom.recommendation(),classroom.recommended]
  const bossVictory=t('击败了','Defeated ','撃破 · ')+(bosses[world][0])+'！'
- modal(free?tierNames[world]+' #'+(numberOf(level)+1)+' 挑战成功！':level===49?t('五境远征完成','Five realms cleared','五つのエリアを制覇！'):focusMode()?'挑战成功！':level%10===9?bossVictory:'击败了'+monsters[level%10]+'史莱姆！',
+ modal(assistance()==='cert'&&!data.certificates?.[level]?'整盘已完成 · 本次未获认证':free?tierNames[world]+' #'+(numberOf(level)+1)+' 挑战成功！':level===49?t('五境远征完成','Five realms cleared','五つのエリアを制覇！'):focusMode()?'挑战成功！':level%10===9?bossVictory:'击败了'+monsters[level%10]+'史莱姆！',
  (game.guideMode==='cert'?'<p>'+ (data.certificates?.[level]?'✓ 陌生整盘独立认证通过 · 单项技巧另行验证':'本盘为练习记录，查看首次误填后可换新盘认证。')+'</p>':'')+(discovery?'<p class="atlasMedal" translate="no">◆ '+discovery+'</p>':'')+medal+`<p>用时 ${duration(game.seconds)}　错误 ${game.errors}　提示 ${game.hints}</p><p>最佳纪录 ${duration(data.best[level])}</p>`+(fresh&&first?'<p><i></i> 首通奖励 +'+reward+' 金币</p>':'')+loot,
  [...actions,...(!free&&level<49?[['查看远征地图',map]]:[]),...(review||practice?[[classroom.recommendation(),classroom.recommended]]:[]),...(!review||practice?[['通关复盘',()=>openReview(level)]]:[]),['再玩一次',()=>load(level,true)]])
  if(fresh)battle.finish()
@@ -848,6 +984,17 @@ function victory(fresh){
  insight.id='firstAdvice'
  insight.textContent=review&&!practice?t('回看这局的推理','Review this grid','解き方を復習'):advice
  insight.onclick=review&&!practice?()=>openReview(level):()=>{dialog.close();if((practice==='claim'||practice==='point')&&level!==29)warmup(practice,modal,follow);else follow()}
+ if(!free&&!focusMode()&&checkpoints[level]&&!data.exams64?.[level]){
+  insight.textContent='换盘考核 · '+subjects[checkpoints[level]]
+  insight.onclick=()=>checkpoint(level,()=>level===49?map():resume(level+1))
+ }
+ if(free&&[indexOf(2,0),indexOf(2,8)].includes(level)){
+  insight.textContent='继续过渡训练';insight.onclick=crossing
+ }
+ if(game.errors&&data.reports[level]?.incidents?.length){
+  insight.textContent='回到首次误填 · 找出原因'
+  insight.onclick=()=>faultView(level,data.reports[level])
+ }
  article.querySelector('h2').after(insight)
  const rewards=article.querySelectorAll('.haul,.gearReward,.palReward')
  if(rewards.length){
@@ -1076,10 +1223,20 @@ async function nextMixed(run){
  const pos=run.results.length
  if(pos===run.plan.length){
   closeLesson()
+  const correct=run.results.filter(r=>r.proof)
+  if(run.diagnostic){
+   data.diagnostic64={at:Date.now(),proved:correct.map(r=>r.kind),pending:run.plan.filter(k=>!correct.some(r=>r.kind===k))}
+  }
+  const passed=run.checkpoint!=null&&correct.length
+  if(passed)(data.exams64??={})[run.checkpoint]={kind:correct[0].kind,at:Date.now()}
+  save(false,true)
   const wins=run.results.filter(r=>r.clean).length
-  modal('混合训练战报',`<p>独立发现 <b>${wins} / ${pos}</b> 个突破口</p>`+
+  modal(passed?'✦ 获得推理徽章':run.diagnostic?'摸底报告 · '+correct.length+' / 3 项举证':'混合训练战报',`<p>独立发现 <b>${wins} / ${pos}</b> 个突破口</p>`+
    run.results.map((r,i)=>`<p>${i+1}　${skillName(r.kind)} · ${r.proof?'依据已验证':r.verified?'通过混合检验':r.clean?'步骤有效，未提交依据':r.help?'查看讲解':'重试通过'}</p>`).join(''),
-   [['再练一轮',()=>run.proofOnly?testProof(run.plan[0],run.back):startMixed(run.all,run.back),true],['返回训练',run.back]])
+   [...(run.checkpoint!=null?[[run.retake?'返回成长档案':run.checkpoint===29?'进入过渡训练':'继续远征',run.back,true]]:[]),
+    ...(run.diagnostic&&data.diagnostic64.pending.length?[['补练 · '+skillName(data.diagnostic64.pending[0]),()=>testProof(data.diagnostic64.pending[0],passport),true]]:[]),
+    ['再练一轮',()=>run.diagnostic?diagnostic():run.checkpoint!=null?nextMixed({...run,results:[]}):run.proofOnly?testProof(run.plan[0],run.back):startMixed(run.all,run.back),!passed],
+    ...(run.checkpoint!=null?[['成长档案',passport]]:[['返回训练',run.back]])])
   return
  }
  const kind=run.plan[pos],p=profile(book,kind)
@@ -1177,12 +1334,13 @@ function finishMixed(move,i,help){
  if(clean&&x.evidence){
   const proof={a:a.join(''),i,n:move.n,evidence:x.evidence,at:Date.now(),blind:!x.run.proofOnly}
   saveProof(data,move.kind,proof)
+  if(data.diagnostic64)data.diagnostic64.pending=data.diagnostic64.pending.filter(k=>k!==move.kind)
  }
  x.result={kind:move.kind,clean,help,verified,n:move.n,proof:clean&&!!x.evidence}
  x.run.results.push(x.result)
  x.message=x.run.ticket?(clean?'独立发现，返回计划查看评估。':'本次有提示或重试，继续巩固。'):verified?'通过混合检验，已掌握！':clean?'独立发现！':'本次不计独立通过。'
  if(clean&&!x.run.ticket)x.message=x.evidence?'已验证你选出的依据。':'步骤成立，未提交依据，不计推理证明。'
- if(clean&&x.run.proofOnly&&move.kind!==x.run.plan[0])x.message='另一种有效解法。已按实际依据记录，可换题再验证目标技巧。'
+ if(clean&&x.run.proofOnly&&move.kind!==x.run.plan[x.pos])x.message='另一种有效解法。已按实际依据记录，可换题再验证目标技巧。'
  coach.move=move
  coach.steps=mixedPages(a,move,i)
  coach.index=0
@@ -1347,6 +1505,19 @@ function faultView(l,report,pos=0){
   }],['返回复盘',()=>openReview(l)])
   modal(title,'<div class="study">'+classroom.snapshot(before,f.i,[],hit==null?[]:[hit],notes)+
    '<p>'+cause+(effect.length?' 随后第 '+effect.map(g=>g.turn).join('、')+' 步可能受影响。':'')+'</p><p>'+times.map(([v,k])=>duration(v)+' '+k).join(' · ')+'</p><p translate="no">'+t('当时尝试填 ','Tried ','記入した数字 ')+f.n+'。'+text+'</p><p class="studyTrace" role="status" id="rethink" translate="no">'+ask+'</p>'+retry+'</div>',actions)
+  const explain=document.createElement('div')
+  explain.className='fault64'
+  explain.innerHTML='<strong>当时卡在哪里？</strong><div>'+['手滑','漏看','还不懂'].map((v,i)=>'<button data-cause="'+i+'" aria-pressed="'+(f.cause64===i)+'">'+v+'</button>').join('')+'</div>'
+  article.querySelector('.study').after(explain)
+  for(const b of explain.querySelectorAll('button'))b.onclick=()=>{
+   const reason=+b.dataset.cause
+   f.cause64=reason
+   if(entry)entry.card.cause64=reason
+   data.repair64={reason,l,turn:f.turn,at:Date.now(),kind:entry?.card.kind||'hidden'}
+   save(false,true)
+   modal(['先确认再落笔','再找一次限制','先学条件，再做新题'][reason],'<p>'+['保留本次误填记录。手滑不优先列作弱项。','先回到误填前，找出相冲突的数字，再换题验证。','看一次同类讲解，然后在新题自行推理。'][reason]+'</p>',[
+    [reason===0?'回到复盘':reason===1?'原盘重练':'同类跟练',reason===0?()=>openReview(l):reason===1?ready:()=>startPractice(data.repair64.kind,null,null,0),true],['同类新题',common]])
+  }
   for(const b of article.querySelectorAll('[data-rethink]'))b.onclick=()=>{
    const ok=+b.dataset.rethink===correct[f.i]
    $('#rethink').textContent=ok?t('已改正。再试一道同类新题。','Correct. Try a similar task.','正解。類題へ。'):t('再看看金格的行、列和宫。','Check the row, column and box.','行・列・枠を見直そう。')
@@ -1533,11 +1704,13 @@ function showCoach(){
  $('#cellHint').textContent=game.a[selected]?'选中格':'选中格 '+(row(selected)+1)+'行'+(col(selected)+1)+'列'
  brush=null;focusDigit=game.a[selected]
  document.body.classList.add('learning')
+ topOfGame()
  $('#coach').hidden=false
  $('#toast').style.opacity=0
  renderLesson()
 }
 function closeLesson(){
+ topOfGame()
  document.body.classList.remove('inRealm')
  $('#realmTrack').hidden=true
  coach=null
@@ -1576,7 +1749,7 @@ function lessonPanel(){
  $('#back').textContent=menu?(round?.focus?'返回复盘':'练习目录'):'上一步'
  $('#back').disabled=!menu&&!index
  $('#back').hidden=!!practice&&!menu&&steps.length===1
- $('#next').textContent=done?(round?.length===5?'查看战报':'下一题 →'):f.ask?({digit:'按数字键',cell:'请点空格',reject:'按数字键',derive:'按数字键',contradiction:'点选矛盾',remove:'点格排除',pattern:'点选位置',common:'按数字键'})[f.ask]:'下一步 →'
+ $('#next').textContent=done&&practice?.kind==='trial'&&data.trial64&&data.best[29]!=null&&!round?'过渡训练':done?(round?.length===5?'查看战报':'下一题 →'):f.ask?({digit:'按数字键',cell:'请点空格',reject:'按数字键',derive:'按数字键',contradiction:'点选矛盾',remove:'点格排除',pattern:'点选位置',common:'按数字键'})[f.ask]:'下一步 →'
  $('#next').disabled=!!f.ask&&!done
  if(view){
   $('#back').textContent='上一页'
@@ -1903,7 +2076,24 @@ $('#hint').onclick=()=>{
  if(brush!==null)setNotes(false)
  if(!health())return victory(false)
  if(wrongCell()>=0)return reviewHelp(!game.a.includes(0))
- if(!classroom.hint())beginLesson()
+ if(tutorial||focusMode()||data.classicHints64||data.school?.coach){if(!classroom.hint())beginLesson();return}
+ const plan=(gridId!==null&&gridPlan(game.a,game.excluded))||boardGuide(game.a,game.excluded)
+ if(!plan)return beginLesson()
+ const move=plan.move
+ const session={continuous:false,completed:0}
+ let counted=false
+ scaffold({modal,a:game.a,plan,grid:classroom.evidence,
+  full:()=>beginLesson('board',session,plan),cell:game.a[selected]?null:()=>beginLesson('cell',session),
+  transfer:()=>gridId!==null&&advanced.includes(move.kind)?classroom.preview(move.kind):testProof(move.kind,()=>{}),
+  bridge:!free&&gridId===null&&level>=20&&level<=34?crossing:null,
+  remember:step=>{
+   if(!counted){
+    counted=true;game.hints++;game.assisted=true
+    hintStep(boardMatch,move);sawHint(game,move)
+    data.lessonFocus={kind:move.kind,at:Date.now(),level}
+   }
+   game.hintDepth=Math.max(game.hintDepth||0,step);save()
+  }})
 }
 function zoomCell(){
  const i=selected
@@ -1985,6 +2175,7 @@ function noteAttempt(event){
 }
 function finishPractice(){
  const {practice:task,move:m,picked}=coach
+ if(task.kind==='trial'&&task.tier===0&&!task.session)data.trial64=true
  noteAttempt('finish')
  const p=profile(book,m.kind)
  const clean=!task.error&&!task.help
@@ -2010,6 +2201,7 @@ function finishPractice(){
 function continuePractice(){
  const {round,kind}=coach.practice
  closeLesson()
+ if(!round&&kind==='trial'&&data.trial64&&data.best[29]!=null)return crossing()
  if(!round)return startPractice(kind)
  if(round.length<5){
   const next=round.focus?(round.at(-1).clean?round.focus[round.length%round.focus.length]:kind):recommend(book,round.map(r=>r.kind))
@@ -2048,10 +2240,10 @@ const classroom=school(data,save,modal,
   coachLesson:k=>{dialog.close();personalLesson('coach/'+k)},
   coach:()=>api('coach',{uid:storage.uid,action:'read'}),
   uid:storage.uid,online:!$('#lobby').hidden,academy,notebook:()=>notebook(),
-  due:()=>startVariant({queue:entries(data).filter(e=>dueNow(e.card)).slice(0,5),pos:0,back:()=>classroom.plan()}),
+  due:()=>startVariant({queue:entries(data).filter(e=>dueNow(e.card)&&e.card.cause64!==0).slice(0,5),pos:0,back:()=>classroom.plan()}),
   mix:()=>startMixed(entries(data),()=>classroom.plan()),
   train:k=>{dialog.close();startPractice(k)},
-  boardEvidence,testProof:k=>testProof(k,()=>classroom.plan()),pathway:()=>pathway(gridId!==null?50:free?data.campaign||0:level),certify:chooseExam,bridge:()=>pathway(30),
+  boardEvidence,testProof:k=>testProof(k,()=>classroom.plan()),pathway:()=>pathway(gridId!==null?50:free?data.campaign||0:level),certify:chooseExam,bridge:crossing,passport,diagnostic,apprentice,
   preview:k=>classroom.preview(k),
   warmup:k=>campaignProgress(data).open?warmup(k,modal,()=>map({realm:'front',practice:true}),null,()=>classroom.preview(k)):
    warmup(k,modal,()=>classroom.plan(),t('回到今日训练','Return to plan','今日の練習へ'),()=>classroom.preview(k)),
@@ -2108,6 +2300,7 @@ function academy(){
 }
 $('#academy').onclick=academy
 dialog.addEventListener('close',()=>{
+ if(!dialog.open)topOfGame()
  if(!dialog.open&&!coach?.realm&&['#realms','#drills'].includes(location.hash))history.replaceState(null,'',gridId===null?location.pathname:(game.boost?'#boost/':'#grid/')+gridId)
 })
 function startStation(id){
@@ -2140,11 +2333,13 @@ $('#coins').onclick=()=>{
  article.querySelectorAll('button').forEach((b,i)=>b.style.background=colors[i])
 }
 $('#settings').onclick=function settings(){
- modal('游戏设置','<p translate="no">'+t('进度仅保存在当前浏览器。清除网站数据会删除存档。','Progress is saved in this browser. Clearing site data erases it.','進捗はこのブラウザ内に保存されます。サイトデータを消すと失われます。')+'</p>',[['focus','纯净数独'],['highlight','高亮同行、同列和同宫'],['counts','显示数字剩余数量']].map(([key,name])=>[name+' · '+((key==='focus'?focusMode():data[key])?'开':'关'),()=>{
+ modal('游戏设置','<p translate="no">'+t('进度仅保存在当前浏览器。清除网站数据会删除存档。','Progress is saved in this browser. Clearing site data erases it.','進捗はこのブラウザ内に保存されます。サイトデータを消すと失われます。')+'</p>',[['focus','纯净数独'],['highlight','高亮同行、同列和同宫'],['counts','显示数字剩余数量'],['classicHints64','直接分步讲解（跳过五级提示）']].map(([key,name])=>[name+' · '+((key==='focus'?focusMode():data[key])?'开':'关'),()=>{
   if(key==='focus')localStorage.setItem('quest.focus',document.body.classList.toggle('focusBoard')?'1':'0')
   else{data[key]=!data[key];save()}
   battle.reset();draw();settings()
- }]).concat([['引导强度 · '+modes[assistance()],modeMenu],['证明本局一步',boardEvidence],['30 秒规则演示',()=>rulesDemo(modal)],['分阶段训练',()=>pathway(level)],[t('入门指引','Beginner guide','入門案内')+' · '+(data.hideTrail||data.showTools?t('恢复','Restore','再開'):t('收起','Hide','閉じる')),()=>{
+ }]).concat([['外屏紧凑布局 · '+(data.compact64===false?'关':'开'),()=>{
+  data.compact64=data.compact64===false;document.body.classList.toggle('fullLayout',!data.compact64);save();settings()
+ }],['成长档案',passport],['新手训练营',apprentice],['引导强度 · '+modes[assistance()],modeMenu],['证明本局一步',boardEvidence],['30 秒规则演示',()=>rulesDemo(modal)],['分阶段训练',()=>pathway(level)],[t('入门指引','Beginner guide','入門案内')+' · '+(data.hideTrail||data.showTools?t('恢复','Restore','再開'):t('收起','Hide','閉じる')),()=>{
   const on=data.hideTrail||data.showTools
   data.hideTrail=!on;data.showTools=false
   if(level===0&&gridId===null&&data.intro!==4){
@@ -2155,7 +2350,7 @@ $('#settings').onclick=function settings(){
   save();draw()
  }]]))
 }
-$('#pause').onclick=()=>modal('远征暂停','<p>当前用时 '+duration(game.seconds)+'</p>',[['继续游戏',null,true]])
+$('#pause').onclick=()=>modal('远征暂停','<p>当前用时 '+duration(game.seconds)+'</p>',[['继续游戏',null,true],['游戏首页',()=>location.assign('./')]])
 $('#restart').onclick=()=>modal('重新开始？','<p>本关填写的数字、笔记和计时将清空。<br>保留金币和通关纪录。</p>',[['重新开始',()=>gridId===null?load(level,true):startGrid(gridId,game.boost?'retryBoost':'restart'),true],['取消']])
 $('#help').onclick=()=>modal('玩法指南',
  '<div class="study"><div class="rulesIntro" translate="no">'+
@@ -2205,13 +2400,21 @@ migrateNotebook(data)
 for(const [l,report] of Object.entries(data.reports)){
  if(!data.notebook[l])collect(data,+l,report,readReport)
 }
+// Direct bookmarks also work when the player is already on play.html.
+window.addEventListener('hashchange',()=>{
+ if(/^#(grid|boost)\/\d{1,2}$/.test(location.hash)){
+  const [type,id]=location.hash.slice(1).split('/')
+  if(gridId!==+id||!!game.boost!==(type==='boost'))startGrid(+id,type==='boost'?'boost':'resume')
+ }
+})
 const launch=location.hash.slice(1)
 const frontier=levels.findIndex((_,i)=>data.best[i]==null)
-if(!focusMode()&&data.intro==null&&(!launch||launch==='campaign'||launch==='intro'||launch==='rules'||launch==='plan')&&!data.best.some(n=>n!=null)&&!data.games[0]?.log?.length&&!data.level)data.intro=0
+if(!focusMode()&&data.intro==null&&(!launch||launch==='campaign'||['camp','profile','intro'].includes(launch)||launch==='rules'||launch==='plan')&&!data.best.some(n=>n!=null)&&!data.games[0]?.log?.length&&!data.level)data.intro=0
+if(launch==='campaign'&&!data.camp64?.completed&&!data.best.some(n=>n!=null))data.direct64=true
 const previousRealm=data.realmResume
 load(launch==='campaign'&&frontier>=0?frontier:data.level)
 // Opening a study menu must not discard the last active realm.
-if(previousRealm&&['map','realms','challenge','help','rules','settings','plan','resume','school','academy','notebook'].includes(launch)){
+if(previousRealm&&['camp','profile','map','realms','challenge','help','rules','settings','plan','resume','school','academy','notebook'].includes(launch)){
  data.realmResume=previousRealm
  save()
 }
@@ -2223,6 +2426,8 @@ else if(launch==='realms'||launch==='drills')map({realm:'front',practice:launch=
 else if(launch==='map')map({j:activeTrail(data)?.j??(frontier<0?4:Math.floor(frontier/10))})
 else if(launch==='challenge')catalog()
 else if(launch==='help')$('#help').click()
+else if(launch==='camp')apprentice()
+else if(launch==='profile')passport()
 else if(launch==='rules')rulesDemo(modal)
 else if(launch==='settings')$('#settings').click()
 else if(launch.split('/')[0]==='coach')classroom.plan()

@@ -101,6 +101,13 @@ export function school(data,save,modal,current,useHint,commit,links){
   clearInterval(timer)
   activePaper=null
   modal(heading,'<div class="study" translate="no">'+html+'</div>')
+  if(document.documentElement.lang==='zh-CN'){
+   const walker=document.createTreeWalker(document.querySelector('dialog article .study'),NodeFilter.SHOW_TEXT)
+   while(walker.nextNode()){
+    const node=walker.currentNode
+    if(!node.parentElement.closest('.studyGrid')&&/R[1-9]C[1-9]/.test(node.data))node.data=node.data.replace(/R([1-9])C([1-9])/g,'第$1行第$2列')
+   }
+  }
   if($('#syllabus'))$('#syllabus').onclick=()=>menu(selected)
   const play=$('.studyPlay')
   if(play&&$('.studyGrid')){

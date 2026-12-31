@@ -2,7 +2,7 @@ import {findLesson} from './course-engine.js'
 import {units,peers,candidates} from './engine.js'
 import {words as t} from './global.js'
 
-// The opening sequence records ink, never correctness.
+// The guided opening advances only on the intended deduction.
 const steps=[
  [16,1,[],t('横着看，蓝色这一排叫行。1–9 各一次，金格缺几？','Use 1–9 once per row. Tap the missing digit.','青い横一列で1〜9を一度ずつ使います。足りない数字をタップ。')],
  [36,9,[],t('竖着看，蓝色这一排叫列。1–9 各一次，还差几？','Scan column 1. Which digit is missing?','次は左端の縦一列。まだない数字は？')],
@@ -30,7 +30,7 @@ export function firstSteps(data,game,active,select,save,draw){
  return {
   focus:i,
   placed(j){
-   if(i!=null?j!==i:!units[k].includes(j))return
+   if(j!==(i??25)||game.a[j]!==[1,9,9,7][data.intro])return
    data.intro++
    const next=steps[data.intro]
    if(next)select(next[0]??j)

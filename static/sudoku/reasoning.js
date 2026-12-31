@@ -23,17 +23,17 @@ export function segment(level){
 }
 export function rulesDemo(modal,stage=0){
  const [name,ask,answer]=[
-  ['行','横着看。同一行只能有一个 2。再点一个 2，可以吗？',false],
-  ['列','竖着看。1 到 9 各出现一次，空格能填 4 吗？',true],
-  ['宫','粗框里的九格叫一宫。这一宫缺 4，能在空格填 6 吗？',false]
+  ['行','横着看。这一行还能再放一个 2 吗？',false],
+  ['列','竖着看。1 到 9 各出现一次，空格能填 7 吗？',true],
+  ['宫','粗框里的九格叫一宫。这里还能再填一个 6 吗？',false]
  ][stage]
- const list=[1,2,3,0,5,6,7,8,9]
+ const list=[[8,2,1,7,0,3,6,9,5],[6,8,5,0,2,4,1,9,3],[2,0,4,1,9,5,7,6,8]][stage]
  modal('30 秒学规则 · '+(stage+1)+'/3','<div class="study"><div class="ruleDemo rule'+stage+'">'+list.map(n=>'<b>'+(n||'？')+'</b>').join('')+'</div><p>'+ask+'</p><p class="studyTrace" id="ruleResult" role="status">行、列、宫都要填齐 1 到 9，每个数只出现一次。</p></div>',
   [[ '可以',()=>judge(true)],['不可以',()=>judge(false)],['跳过，回棋盘']])
  function judge(v){
-  if(v!==answer){rulesDemo(modal,stage);$('#ruleResult').textContent='再试一次。这里已经有 2 和 6，还没有 4。';return}
+  if(v!==answer){rulesDemo(modal,stage);$('#ruleResult').textContent=['这行第 2 格已有 2，同一行不能重复。','这一列只有 7 没出现。','下排中间已有 6，一宫内不能重复。'][stage];return}
   if(stage<2)return rulesDemo(modal,stage+1)
-  modal('规则学会了，试试第一格','<p>蓝色区域是观察范围，金框是目标，绿色标出依据。大数字是落笔，小数字只是可能性。填错时不会提醒，想检查可主动求助。</p>',[['自己试试',null,true],['练习小数字',()=>primer(modal)]])
+  modal('规则学会了，试试第一格','<p>蓝色区域是观察范围，金框是目标，绿色标出依据。大数字是落笔，小数字只是可能性。入门四步会帮你纠错。自主解题时可主动求助，填满后统一验盘。</p>',[['自己试试',null,true],['练习小数字',()=>primer(modal)]])
  }
 }
 const examples={
@@ -115,7 +115,7 @@ export function routeMap(level,links){
  if(end===30)extras.push(['隐性数对 · 数对占位',()=>practice('pair')])
  if(end===45)extras.push(['XY-Chain · 链式排除',()=>preview('chain')])
  if(end===90)for(const k of ['fish','wing','chain','sword','jelly'])extras.push([k+' · 预练',()=>preview(k)])
- modal(bridge?'第 31 关前 · 过渡训练':title,'<div class="study"><p>'+(bridge?'先学删数，再用两盘验证。原第 31 关可能需要连续排除和反证，可随时回主线。':'短练可选，原关卡和存档保留。')+'</p><details><summary>选择阶段 · 1–90 关</summary><div class="routeList">'+titles+'</div></details></div>',[...extras,...items.map(skill),['不指定技巧 · 混合盲测',()=>mix()],['返回主线',links.resume]])
+ modal(bridge?'第 31 关前 · 过渡训练':title,'<div class="study"><p>'+(bridge?'先学删数，再用两盘验证。新题从三数组开始。旧存档保留原盘，可随时回主线。':'短练可选，原关卡和存档保留。')+'</p><details><summary>选择阶段 · 1–90 关</summary><div class="routeList">'+titles+'</div></details></div>',[...extras,...items.map(skill),['不指定技巧 · 混合盲测',()=>mix()],['返回主线',links.resume]])
  for(const b of document.querySelectorAll('[data-route]'))b.onclick=()=>links.pathway(route[+b.dataset.route][0]-1)
 }
 const same=(a,b)=>a.length===b.length&&a.every(i=>b.includes(i))
@@ -150,9 +150,11 @@ export function proveStep(a,x,modal,grid,finish){
  function render(msg=''){
   modal('点格说明 · '+title,'<div class="study studyPlay">'+grid(a,i,[...picked],notes)+'<section><p>'+(x.unit!=null?'点出区域外挡住其他空格的同数。':remove?'选出组成推理图形的所有依据格，不含排除格。':'点出挡住其余空格的同数，或选出八种已知数字，证明只差这一个数。')+'</p><p class="studyTrace" role="status">'+(msg||'已选 '+picked.size+' 格')+'</p></section></div>',
    [['验证依据',()=>{
-    const move=evidenceFor(a,i,n,remove,[...picked],x.run?.proofOnly?x.run.plan[0]:null,x.unit)
+    const move=evidenceFor(a,i,n,remove,[...picked],x.run?.proofOnly?x.run.plan[x.pos??0]:null,x.unit)
     if(move)return finish(move,[...picked])
-    x.error=true;render('依据还不能证明这一步。再检查是否有漏掉的可能位置。')
+    x.error=true
+    const known=new Set([...picked].filter(j=>peers[i].includes(j)&&a[j]).map(j=>a[j])).size
+    render(!remove&&known>=5&&known<8?'已选 '+known+' 种相关数字。要证明只缺一个数，还差 '+(8-known)+' 种。':'依据还不能证明这一步。检查有无漏掉的位置或多选的格子。')
    },true],...(remove?[['用反证说明',trial]]:[]),['返回棋盘']])
   for(const b of document.querySelectorAll('[data-square]'))b.onclick=()=>{
    const j=+b.dataset.square

@@ -1,3 +1,4 @@
+import {mentor} from './mentor.js'
 import {growth} from './growth.js'
 import {trials} from './advanced-check.js'
 import {words as t,lang} from './global.js'
@@ -23,7 +24,7 @@ export function planView(data,{message,links,display,practice,certification,fail
  const queue=[]
  const next=(label,reason,action)=>queue.push({label,reason,action})
  const open=campaignProgress(data),weak=focus(data)
- const due=entries(data).filter(e=>dueNow(e.card))
+ const due=entries(data).filter(e=>dueNow(e.card)&&e.card.cause64!==0)
  const missed=data.school.failures.filter(f=>!f.repaired)
  const advancedSkills=trials(data)
  const expert=advancedSkills.find(v=>v.ready)
@@ -33,6 +34,9 @@ export function planView(data,{message,links,display,practice,certification,fail
  const ridge=current===30||data.best[29]!=null&&data.best[30]==null
  const pick=recommend(data.training),p=data.training[pick]
  const minutes=t(' 分钟',' min','分')
+ const s=mentor(data)
+ if(!field&&s.diagnostic&&!s.reviews)next('3 题摸底','按实际推理推荐 · 5 分钟',links.diagnostic)
+ if(!field&&data.camp64&&!data.camp64.completed&&!data.camp64.skipped&&!s.cleared)next('继续训练营','我的下一站',links.apprentice)
  if(field&&classic.includes(field.p.kind))next(t('继续实战','Finish grid','実戦の続き'),(names[field.p.kind]||skillName(field.p.kind))+' · 10'+minutes,()=>certification(field.p.kind))
  if(document.body.classList.contains('beginner'))next(t('四步入门','First steps','入門'),t('行、列、宫','Rows, columns, boxes','行・列・枠')+' · 2'+minutes,links.resume)
  if(due.length)next(t('错题换新练','Review mistakes','間違いの復習'),academy(due[0].card.kind)+' · 3'+minutes,links.due)
@@ -46,6 +50,12 @@ export function planView(data,{message,links,display,practice,certification,fail
  const active=asked&&!(skills[asked.topic]?.full>=asked.at)&&!(data.reasoning?.[asked.kind]?.proofs?.at(-1)?.at>=asked.at)&&kinds.includes(asked.kind)&&Date.now()-asked.at<7*86400000
  const barrier=data.lastBarrier
  const freq=barrier&&Date.now()-barrier.at<7*86400000?[barrier.kind,barrier.count]:kinds.map(k=>[k,(data.training[k]?.errors||0)+(data.training[k]?.helps||0)+entries(data).filter(e=>e.card.kind===k&&e.card.stage<3).length]).sort((a,b)=>b[1]-a[1])[0]
+ const pendingProof=data.diagnostic64?.pending?.[0]
+ if(pendingProof)next('摸底补练 · '+academy(pendingProof),'换一盘证明 · 3 分钟',()=>links.testProof(pendingProof))
+ if(s.cleared>=10&&data.diagnostic64&&!pendingProof&&!s.reviews){
+  if(s.topic)next('补齐依据 · '+academy(s.topic),'按摸底推荐 · 3 分钟',()=>links.testProof(s.topic))
+  else if(s.missing>=1&&s.missing<=4)next('独立认证','验证陌生整盘',links.certify)
+ }
  if(ridge)next('第 31 关前 · 过渡训练','先练删数和反证 · 5'+minutes,links.bridge)
  if(key&&['line','single'].includes(key))next(names[key],'下一项目标 · 3'+minutes,()=>practice(key))
  if(active)next(asked.topic&&classic.includes(asked.topic)?names[asked.topic]:academy(asked.kind),t('本周求助过','Recent hint','最近のヒント')+' · 3'+minutes,()=>classic.includes(asked.topic)?practice(asked.topic):links.train(asked.kind))
@@ -103,6 +113,7 @@ export function planView(data,{message,links,display,practice,certification,fail
   (links.online?'<a href="studio.html">'+t('创作工坊','Workshop','工房')+' ›</a>':'')+'</div></div>'
  display(t('今日训练','Today','今日の練習'),html)
  const $=s=>document.querySelector(s)
+ $('#passport64').onclick=links.passport
  $('#pathway').onclick=links.pathway
  $('#proveLive').onclick=()=>{document.querySelector('dialog').close();links.boardEvidence()}
  $('#soloExam').onclick=links.certify

@@ -6,19 +6,19 @@
 <meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#43dff4">
 <meta name="darkreader-lock">
-<title>数独远征 V6.3 · 游戏首页 · 超能日志</title>
+<title>数独远征 V6.4 · 游戏首页 · 超能日志</title>
 <meta name="description" content="数独远征游戏首页。从第一格学起，在 90 关远征中练习推理。也可以继续上局、自由选题或进入远征课堂。">
 <link rel="icon" href="sword.svg">
 <script>
 function openRoute(){
 const route=location.hash
-if(/^#(campaign|intro|plan|resume|school|notebook|academy|map|challenge|realms|drills|help|rules|settings|play|(grid|boost|realms)\/\d{1,2}|coach(\/.*)?)$/.test(route))location.replace('play.html'+(route==='#play'?'':route))
+if(/^#(camp|profile|campaign|intro|plan|resume|school|notebook|academy|map|challenge|realms|drills|help|rules|settings|play|(grid|boost|realms)\/\d{1,2}|coach(\/.*)?)$/.test(route))location.replace('play.html'+(route==='#play'?'':route))
 }
 openRoute()
 window.addEventListener("hashchange",openRoute)
 </script>
-<link rel="stylesheet" href="home.css?v=6.3.1">
-<script defer src="home.js?v=6.3.1"></script>
+<link rel="stylesheet" href="home.css?v=6.4.0">
+<script type="module" src="home.js?v=6.4.0"></script>
 </head>
 <body>
 <header>
@@ -57,8 +57,9 @@ window.addEventListener("hashchange",openRoute)
     <span><strong data-label="today">今日训练</strong><small id="training">推荐练习与复习</small></span>
    </a>
   </nav>
+  <a id="myProfile" href="play.html#profile"><b id="rank"></b><span id="record"></span><strong>›</strong></a>
   <div class="extras">
-   <a href="play.html#rules" data-label="rules">新手入门</a>
+   <a id="starter" href="play.html#camp" data-label="rules">新手入门</a>
    <a href="play.html#academy" data-label="practice">技巧练习</a>
    <a href="play.html#notebook" data-label="notes">错题本</a>
    <a href="variants.html" data-label="variants">变体秘境</a>
@@ -69,7 +70,7 @@ window.addEventListener("hashchange",openRoute)
  <img src="knight.svg" class="hero" alt="">
  <canvas width="72" height="60"></canvas>
 </div>
-<footer><span>V6.3</span><i></i><span id="local">进度保存在当前浏览器</span></footer>
+<footer><span>V6.4</span><i></i><span id="local">进度保存在当前浏览器</span></footer>
 <script type="module">
 import {creature} from './battle-art.js'
 const ctx=document.querySelector('canvas').getContext('2d')
