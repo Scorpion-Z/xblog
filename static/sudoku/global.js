@@ -12,7 +12,7 @@ const detected=navigator.language.startsWith('ja')?'ja':navigator.language.start
 export const lang=pref.language||(Object.hasOwn(languages,saved)?saved:detected)
 export const words=(zh,en,ja)=>lang==='en'?en:lang==='ja'?ja:zh
 root.lang=lang
-document.querySelector('.blogHome').textContent=words('‹ 返回博客','‹ Blog','‹ ブログ')
+document.querySelector('.blogHome').textContent=root.dataset.page==='index'?words('‹ 游戏首页','‹ Home','‹ ホーム'):words('‹ 返回博客','‹ Blog','‹ ブログ')
 export function applyTheme(id){
  root.dataset.theme=['dawn','lagoon','aurora'].includes(id)?id:'classic'
 }

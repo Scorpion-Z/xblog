@@ -1,111 +1,80 @@
 <!doctype html>
-<html data-shell="board" data-page="index" lang="zh-CN">
+<html lang="zh-CN">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="only light">
-<meta name="theme-color" content="#e9f4fc">
+<meta name="theme-color" content="#43dff4">
 <meta name="darkreader-lock">
-<title>数独远征 V6.3 · 超能日志</title>
-<meta name="description" content="从第一格开始学数独。跟随四步入门，挑战九域远征，在棋盘上练习推理、复盘错题并用新题检验进步。进度保存在当前浏览器。">
+<title>数独远征 V6.3 · 游戏首页 · 超能日志</title>
+<meta name="description" content="数独远征游戏首页。从第一格学起，在 90 关远征中练习推理。也可以继续上局、自由选题或进入远征课堂。">
 <link rel="icon" href="sword.svg">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="atlas.css">
-<link rel="stylesheet" href="global.css"><link rel="stylesheet" href="design.css"><link rel="stylesheet" href="battle.css">
-<link rel="stylesheet" href="course.css?v=6.3.0">
-<link rel="stylesheet" href="outer-screen.css?v=6.3.0">
+<script>
+function openRoute(){
+const route=location.hash
+if(/^#(campaign|intro|plan|resume|school|notebook|academy|map|challenge|realms|drills|help|rules|settings|play|(grid|boost|realms)\/\d{1,2}|coach(\/.*)?)$/.test(route))location.replace('play.html'+(route==='#play'?'':route))
+}
+openRoute()
+window.addEventListener("hashchange",openRoute)
+</script>
+<link rel="stylesheet" href="home.css?v=6.3.1">
+<script defer src="home.js?v=6.3.1"></script>
+</head>
+<body>
 <header>
- <div class="gameBrand"><a class="blogHome" translate="no" href="../">‹ 返回博客</a><h1><img src="sword.svg" alt=""><span>数独<b>远征</b></span></h1><a id="lobby" href="./" hidden>‹ 大厅</a><span id="sync"></span></div>
- <nav><button id="coins" aria-label="金币商店"><i></i><strong>0</strong><b>+</b></button>
- <button id="challenge">自由挑战</button>
- <button id="map" data-icon="map" aria-label="关卡地图"><span>关卡地图</span></button>
- <button id="settings" data-icon="settings" aria-label="设置"></button></nav>
+ <a class="pill back" href="../"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span data-label="blog">返回博客</span></a>
+ <div class="status">
+  <span class="pill money"><i></i><span id="coins">0</span></span>
+  <select id="language" class="pill" aria-label="语言 / Language"><option value="zh-CN">简体中文</option><option value="en">English</option><option value="ja">日本語</option></select>
+ </div>
 </header>
 <main>
- <section class="panel game">
- <div class="bar"><span data-icon="flag"></span><strong id="stage"></strong><button id="difficulty" aria-label="选择难度" title="自由选择难度"></button><div id="hintScope" role="group" aria-label="提示范围" hidden>
-  <button id="wholeHint">全盘提示</button><button id="cellHint">选中格</button>
- </div><div id="clock" data-icon="clock"><time>00:00</time></div><button id="pause" data-icon="pause" aria-label="暂停"></button></div>
- <div id="board" aria-label="数独棋盘"></div>
- <div id="firstSteps" translate="no" hidden><b></b><span role="status"></span><div class="stepKeys"><button id="skipSteps"></button><button id="rulesDemo">演示</button></div></div>
- <div id="trailCue" translate="no" hidden>
-   <div><b id="trailTitle"></b><span id="trailText" role="status"></span></div>
-   <div class="trailButtons"><button id="lookAround"></button><button id="tryLesson"></button><button id="guideMode"></button><button id="moreTools"></button></div>
-  </div>
- <div id="checkHelp" hidden></div>
- <div id="checkBoard" translate="no" hidden><span role="status"></span><button></button></div>
- <div class="guideKey"><b>观察目标</b><b>推理依据</b><b>排除位置</b></div><div id="quickMarks" role="group" aria-label="辅助标记">
-  <strong id="zoomCell" tabindex="0" role="button" aria-label="放大候选并编辑标记"><span>放大</span>候选</strong>
+ <div class="brand">
+  <h1><img src="sword.svg" alt=""><span data-label="sudoku">数独</span><b data-label="quest">远征</b></h1>
+  <div class="subtitle" aria-hidden="true"><i></i>SUDOKU QUEST<i></i></div>
  </div>
- <div class="modes">
-  <div class="switch">
-   <button id="pen" aria-pressed="true" title="填写答案">填数</button>
-   <button id="note" data-icon="note" aria-pressed="false" title="添加或删除候选数 (N)"><span>标记</span></button>
-   <button id="brush" aria-pressed="false" title="选一个数字，连续点格子添加或取消标记">连标</button>
+ <div class="menu">
+  <a id="play" class="action" href="play.html#campaign">
+   <svg class="flag" viewBox="0 0 40 40"><path fill="#ff6146" d="M9 6h24l-6 8 6 8H9z"/><path d="M8 4v32"/><path stroke="#ffdf9a" d="M13 10h12"/></svg>
+   <span><strong id="primary">开始远征</strong><small id="detail">第 1 关 · 跟着提示学数独</small></span>
+   <svg class="arrow" viewBox="0 0 24 24"><path d="M8 5l7 7-7 7"/></svg>
+  </a>
+  <nav>
+   <a class="action" href="play.html#map">
+    <svg viewBox="0 0 48 48"><path fill="#ffe49a" d="M4 10l13-5 14 5 13-5v33l-13 5-14-5-13 5z"/><path fill="#ffbe54" d="M17 5l14 5v33l-14-5z"/><path d="M10 20l6 6m-6 0 6-6" stroke="#cf3f35"/><path stroke-dasharray="2 5" stroke-width="2.5" d="M21 29q14 10 17-13"/></svg>
+    <span><strong data-label="map">关卡地图</strong><small id="progress">已通过 0 / 90 关</small></span>
+   </a>
+   <a class="action" href="play.html#challenge">
+    <svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="5" fill="#e8f9ff"/><path stroke="none" fill="#69c6ff" d="M17 5h14v12H17zM5 17h12v14H5zm26 14h11v10H31z"/><path d="M17 5v38M31 5v38M5 17h38M5 31h38" stroke-width="2.6"/><path fill="#fff" d="M32 13h3V8h-3"/></svg>
+    <span><strong data-label="free">自由挑战</strong><small data-label="choose">自选难度和题目</small></span>
+   </a>
+   <a class="action" href="play.html#school">
+    <svg viewBox="0 0 48 48"><path fill="#70d8b9" d="M3 11h42v30H3z"/><path fill="#fff1bb" d="M24 11q-6-6-17-5v29q10-1 17 5 7-6 17-5V6q-11-1-17 5z"/><path d="M24 12v27M12 15l7 2m-7 5 7 2m10-7 7-2m-7 9 7-2" stroke-width="2.5"/></svg>
+    <span><strong data-label="school">远征课堂</strong><small data-label="learn">从基础到高阶</small></span>
+   </a>
+   <a class="action" href="play.html#plan">
+    <svg viewBox="0 0 48 48"><circle cx="22" cy="26" r="19" fill="#ff7862"/><circle cx="22" cy="26" r="12" fill="#fff9ec"/><circle cx="22" cy="26" r="4" fill="#ffad31"/><path d="M22 26L40 8"/><path fill="#6fe2d1" d="M32 16V9l8-7v6h6l-7 8z"/></svg>
+    <span><strong data-label="today">今日训练</strong><small id="training">推荐练习与复习</small></span>
+   </a>
+  </nav>
+  <div class="extras">
+   <a href="play.html#rules" data-label="rules">新手入门</a>
+   <a href="play.html#academy" data-label="practice">技巧练习</a>
+   <a href="play.html#notebook" data-label="notes">错题本</a>
+   <a href="variants.html" data-label="variants">变体秘境</a>
   </div>
-  <button id="multi" aria-pressed="false" title="同时编辑多个格子的笔记">多选</button>
-  <button id="auto" aria-pressed="false" title="按行、列、宫自动计算候选数 (A)">自动候选</button>
  </div>
- </section>
- <aside>
- <section id="coach" class="panel" aria-label="分步推理" hidden>
-  <div class="lessonTitle"><strong></strong><small></small><button id="change" hidden>换题</button><button id="leave" aria-label="结束教学">×</button></div>
-  <div id="run" hidden>
-   <button id="continuous" role="switch" aria-checked="false" title="每次答对后，自动分析更新后的棋盘">连续教学</button>
-   <span id="runStatus" aria-live="polite"></span>
-  </div>
-  <div id="progress"></div>
-  <div id="reason" aria-live="polite"></div>
-  <div class="lessonActions"><button id="explain" hidden>看讲解</button><button id="back">上一步</button><button id="next">下一步</button></div>
- </section>
- <section class="panel enemy">
- <div class="scene"><canvas id="duel" width="240" height="112" aria-hidden="true"></canvas><span id="teamSkill" translate="no" role="status" hidden></span></div>
- <div class="stats"><div><strong id="name"></strong><strong class="remaining">待填格数</strong><span id="hp"></span></div><div class="track"><div></div></div>
- <button id="battleInfo" translate="no"><span id="battleGoal"></span><span id="seals" aria-hidden="true"></span><span id="battleCaption" role="status"></span><b aria-hidden="true">?</b></button></div>
- </section>
- <div class="tools">
- <button id="undo" data-icon="undo">撤销</button>
- <button id="redo" data-icon="undo">重做</button>
- <button id="erase" data-icon="erase">擦除</button>
- <button id="hint" data-icon="hint">提示</button>
- </div>
- <div id="pad"></div>
- <section id="realmTrack" class="panel" translate="no" hidden>
-  <canvas width="320" height="216" aria-hidden="true"></canvas>
-  <div><b></b><span></span></div>
- </section>
- <section id="playback" class="panel" aria-label="步骤回放" hidden>
-  <b id="playSource"></b>
-  <select id="jump" aria-label="跳转到解题步骤"></select>
-  <div class="lessonActions"><button id="earlier">上一步</button><button id="later">下一步</button></div>
-  <div class="lessonActions"><button id="returnReport">复盘总览</button><button id="retrain">练此技巧</button></div>
- </section>
- </aside>
 </main>
-<footer><button id="todayPlan" translate="no"></button><span>◆</span><button id="school" translate="no"></button><span>◆</span><button id="academy" data-icon="hint">技巧练习</button><span>◆</span><button id="help" data-icon="help">玩法指南</button><span>◆</span><button id="restart" data-icon="restart">重新开始</button></footer>
-<dialog><form method="dialog"><button aria-label="关闭">×</button></form><article></article></dialog>
-<div id="toast" role="status"></div>
-<script type="importmap">
-{
-  "imports": {
-    "./atlas.js": "./atlas.js?v=6.3.0",
-    "./blind.js": "./blind.js?v=6.3.0",
-    "./bridge.js": "./bridge.js?v=6.3.0",
-    "./course-engine.js": "./course-engine.js?v=6.3.0",
-    "./course-words.js": "./course-words.js?v=6.3.0",
-    "./course.js": "./course.js?v=6.3.0",
-    "./first-steps.js": "./first-steps.js?v=6.3.0",
-    "./game.js": "./game.js?v=6.3.0",
-    "./growth.js": "./growth.js?v=6.3.0",
-    "./notebook.js": "./notebook.js?v=6.3.0",
-    "./notes.js": "./notes.js?v=6.3.0",
-    "./reasoning.js": "./reasoning.js?v=6.3.0",
-    "./review.js": "./review.js?v=6.3.0",
-    "./study-plan.js": "./study-plan.js?v=6.3.0",
-    "./tutor.js": "./tutor.js?v=6.3.0",
-    "./warmup.js": "./warmup.js?v=6.3.0"
-  }
-}
+<div class="actors" aria-hidden="true">
+ <img src="knight.svg" class="hero" alt="">
+ <canvas width="72" height="60"></canvas>
+</div>
+<footer><span>V6.3</span><i></i><span id="local">进度保存在当前浏览器</span></footer>
+<script type="module">
+import {creature} from './battle-art.js'
+const ctx=document.querySelector('canvas').getContext('2d')
+ctx.translate(-141,-40)
+creature(ctx,{boss:null},1,0,0)
 </script>
-<script type="module" src="global.js"></script>
-<script type="module" src="game.js?v=6.3.0"></script>
+</body>
 </html>

@@ -455,6 +455,7 @@ function load(l,reset=false,trip=activeTrail(data,l)){
  data.expedition.active=trip?.id??null
  if(coach)closeLesson()
  data.level=level=l
+ delete data.realmResume
  free=l>=offset
  world=free?tierOf(l):Math.floor(l/10)
  if(free){
@@ -541,6 +542,7 @@ function playGrid(id,campaign,puzzle,meta){
  dialog.close()
  if(coach)closeLesson()
  gridId=id
+ data.realmResume={id,boost:!!meta.boost}
  free=false
  // Reuse one of the five battle scenes, never its save slot or reward ledger.
  level=id+10;world=Math.floor(level/10)
@@ -2205,8 +2207,14 @@ for(const [l,report] of Object.entries(data.reports)){
 }
 const launch=location.hash.slice(1)
 const frontier=levels.findIndex((_,i)=>data.best[i]==null)
-if(!focusMode()&&data.intro==null&&(!launch||launch==='campaign'||launch==='intro'||launch==='plan')&&!data.best.some(n=>n!=null)&&!data.games[0]?.log?.length&&!data.level)data.intro=0
+if(!focusMode()&&data.intro==null&&(!launch||launch==='campaign'||launch==='intro'||launch==='rules'||launch==='plan')&&!data.best.some(n=>n!=null)&&!data.games[0]?.log?.length&&!data.level)data.intro=0
+const previousRealm=data.realmResume
 load(launch==='campaign'&&frontier>=0?frontier:data.level)
+// Opening a study menu must not discard the last active realm.
+if(previousRealm&&['map','realms','challenge','help','rules','settings','plan','resume','school','academy','notebook'].includes(launch)){
+ data.realmResume=previousRealm
+ save()
+}
 if(launch)history.replaceState(null,'',location.pathname)
 if(/^realms\/\d{1,2}$/.test(launch))startStation(Number(launch.split('/')[1]))
 else if(/^boost\/\d{1,2}$/.test(launch))startGrid(Number(launch.split('/')[1]),'boost')
@@ -2214,6 +2222,9 @@ else if(/^grid\/\d{1,2}$/.test(launch))startGrid(Number(launch.split('/')[1]))
 else if(launch==='realms'||launch==='drills')map({realm:'front',practice:launch==='drills'})
 else if(launch==='map')map({j:activeTrail(data)?.j??(frontier<0?4:Math.floor(frontier/10))})
 else if(launch==='challenge')catalog()
+else if(launch==='help')$('#help').click()
+else if(launch==='rules')rulesDemo(modal)
+else if(launch==='settings')$('#settings').click()
 else if(launch.split('/')[0]==='coach')classroom.plan()
 else if(launch==='plan')classroom.plan()
 else if(launch==='resume')classroom.resume()
