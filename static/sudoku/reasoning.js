@@ -1,3 +1,4 @@
+import {feedback65} from './observer.js'
 import {digits,units,peers,candidates} from './engine.js'
 import {techniques,verifyMove,place,frames} from './tutor.js'
 import {warmup,primer} from './warmup.js'
@@ -131,7 +132,7 @@ export function evidenceFor(a,i,n,remove,selected,preferred,unit){
   }
   return
  }
- const single=selected.every(j=>a[j]&&peers[i].includes(j))&&new Set(selected.map(j=>a[j])).size===8
+ const single=selected.length===8&&selected.every(j=>a[j]&&peers[i].includes(j))&&new Set(selected.map(j=>a[j])).size===8
  if(single&&preferred==='single')return {kind:'single',i,n,c}
  for(const [k,u] of units.entries()){
   if(!u.includes(i)||unit!=null&&unit!==k)continue
@@ -144,18 +145,24 @@ export function evidenceFor(a,i,n,remove,selected,preferred,unit){
 // A trial is checked against the actual last position in the temporary branch.
 export function proveStep(a,x,modal,grid,finish){
  const {selected:i,digit:n,remove}=x
+ let failures=0
  const picked=new Set()
  const notes=a.map((v,j)=>v?0:candidates(a,j).reduce((b,d)=>b|1<<d,0))
  const title=place(i)+(remove?' 排除 ':' 填入 ')+n
  function render(msg=''){
-  modal('点格说明 · '+title,'<div class="study studyPlay">'+grid(a,i,[...picked],notes)+'<section><p>'+(x.unit!=null?'点出区域外挡住其他空格的同数。':remove?'选出组成推理图形的所有依据格，不含排除格。':'点出挡住其余空格的同数，或选出八种已知数字，证明只差这一个数。')+'</p><p class="studyTrace" role="status">'+(msg||'已选 '+picked.size+' 格')+'</p></section></div>',
+  modal('点格说明 · '+title,'<div class="study studyPlay proof65">'+grid(a,i,[...picked],notes)+'<section><p>'+(x.unit!=null?'点出区域外挡住其他空格的同数。':remove?'选出组成推理图形的所有依据格，不含排除格。':'点出挡住其余空格的同数，或选出八种已知数字，证明只差这一个数。')+'</p><p class="studyTrace" role="status">'+(msg||'已选 '+picked.size+' 格')+'</p></section></div>',
    [['验证依据',()=>{
     const move=evidenceFor(a,i,n,remove,[...picked],x.run?.proofOnly?x.run.plan[x.pos??0]:null,x.unit)
     if(move)return finish(move,[...picked])
     x.error=true
     const known=new Set([...picked].filter(j=>peers[i].includes(j)&&a[j]).map(j=>a[j])).size
-    render(!remove&&known>=5&&known<8?'已选 '+known+' 种相关数字。要证明只缺一个数，还差 '+(8-known)+' 种。':'依据还不能证明这一步。检查有无漏掉的位置或多选的格子。')
+    if(!remove&&known>=3)return render(feedback65(a,i,[...picked],++failures))
+    render('依据还不能证明这一步。检查有无漏掉的位置或多选的格子。')
    },true],...(remove?[['用反证说明',trial]]:[]),['返回棋盘']])
+  if(!remove&&new Set([...picked].map(j=>a[j])).size>=3){
+   const note=feedback65(a,i,[...picked],failures)
+   if(!msg)document.querySelector('.proof65 .studyTrace').textContent=note
+  }
   for(const b of document.querySelectorAll('[data-square]'))b.onclick=()=>{
    const j=+b.dataset.square
    if(j===i)return

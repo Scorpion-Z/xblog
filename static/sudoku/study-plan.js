@@ -79,12 +79,16 @@ export function planView(data,{message,links,display,practice,certification,fail
  const score=k=>data.training[k]?.score||0
  const plus=t('十项专项','Academy','学院')
  const realm=t('九域远征','Nine realms','九域遠征')
+ const match=queue.findIndex(v=>v.label===s.task.label)
+ if(match>=0)queue.splice(match,1)
+ queue.unshift({label:s.task.label,reason:s.task.reason,action:()=>links.act(s.task)})
  const planned=queue.slice(0,1)
- const estimate=planned.reduce((v,q)=>v+Number(q.reason.match(/(\d+)\s*(?:分钟|min|分)/)?.[1]||3),0)
+ const estimate=({diagnostic:5,exam:15,field:10,steps:5,mixed:8,advanced:8})[s.task.mode]||3
  const optional=(run?'<button id="timedResume">继续计时挑战 · 计时中</button>':'')+(missed.length?'<button id="repairNow">课堂错题 × '+missed.length+'</button>':'')+(field&&!classic.includes(field.p.kind)?'<button id="fieldResume">继续实战 · '+(names[field.p.kind]||skillName(field.p.kind))+'</button>':'')
  const taskRow=({label,reason},j)=>'<button data-task="'+j+'" class="'+(!j?'primary':'')+'"><b>'+label+'</b><span>'+reason+' ›</span></button>'
  const html='<div class="road">'+growth(data)+(message?'<p>'+message+'</p>':'')+'<p>'+t('先做这一项 · 约 '+estimate+' 分钟','Today · ~'+estimate+' min','今日の目安 '+estimate+' 分')+'</p><div class="studyStage">'+taskRow(queue[0],0)+(queue.length>1?'<details><summary>其他练习建议</summary>'+queue.slice(1,3).map((q,j)=>taskRow(q,j+1)).join('')+'</details>':'')+'</div>'+
   '<div class="studyRow"><button id="pathway">'+t('分阶段训练','Skill path','段階練習')+'</button><button id="soloExam">'+t('独立认证','Solo exam','自力認定')+'</button></div>'+optional+
+  '<div class="studyRow"><button id="lab65">推理训练室</button><button id="graduate65">毕业报告</button></div>'+
   '<button id="proveLive">'+t('证明本局一步 · 先在棋盘选空格','Prove a move · select a blank first','空きマスを選び一手を証明')+'</button>'+
   (planned.some(q=>q.action===links.resume)?'':'<button id="backToBoard">'+t('继续远征','Resume quest','冒険に戻る')+' ›</button>')+
   '<div class="studyRow"><button id="syllabus">'+title+'</button><button id="planAcademy">'+plus+'</button><button id="planBook">'+t('错题本','Mistakes','復習帳')+'</button></div>'+
@@ -113,6 +117,8 @@ export function planView(data,{message,links,display,practice,certification,fail
   (links.online?'<a href="studio.html">'+t('创作工坊','Workshop','工房')+' ›</a>':'')+'</div></div>'
  display(t('今日训练','Today','今日の練習'),html)
  const $=s=>document.querySelector(s)
+ $('#lab65').onclick=links.lab
+ $('#graduate65').onclick=links.graduation
  $('#passport64').onclick=links.passport
  $('#pathway').onclick=links.pathway
  $('#proveLive').onclick=()=>{document.querySelector('dialog').close();links.boardEvidence()}

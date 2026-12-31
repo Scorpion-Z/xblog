@@ -556,6 +556,18 @@ export function school(data,save,modal,current,useHint,commit,links){
   if(e.key.toLowerCase()==='n')$('#pencil')?.click()
  })
  return {
+  mystery(returnTo){
+   const score=data.blind65??={wins:0,attempts:0}
+   const pool=['fish','wing','chain','sword','jelly'].filter(k=>k!==score.last)
+   const kind=pool[Math.floor(Math.random()*pool.length)]
+   const task=challenge(kind,[score.seed])
+   score.seed=task.p.seed;score.last=kind;save()
+   expert(task,{display,grid,pad,btn,back:'返回训练室',plan:returnTo,again:()=>this.mystery(returnTo),mystery:true,finish:proof=>{
+    score.attempts++
+    if(proof)score.wins++
+    save(false,true)
+   }},skillName(kind))
+  },
   preview(k){
    const task=challenge(k,[progress.lastPreview])
    progress.lastPreview=task.p.seed

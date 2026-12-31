@@ -54,3 +54,36 @@ body.learning #toast{pointer-events:none}
 [data-page=index] #trailCue .trailButtons:has(#proofNow:not([hidden])){gap:3px}
 [data-page=index] #trailCue .trailButtons:has(#proofNow:not([hidden])) button{flex:auto}
 @media(max-width:430px){[data-page=index] #trailCue .trailButtons:has(#proofNow:not([hidden])) button{font-size:12px;padding-inline:1px}}
+/* V6.5. An unverified selection is blue. Only successful proofs turn green. */
+dialog .step65{display:grid;gap:10px;text-align:center;justify-items:center;line-height:1.45}
+dialog .step65 .studyGrid,dialog .confirmed65 .studyGrid{width:min(100%,410px,51svh);margin:0 auto}
+dialog .step65 .choices64{gap:3px}
+dialog .step65 .choices64 button{min-height:42px}
+dialog .step65 button[aria-pressed=true]{background:#155693;color:white}
+dialog .proof65 .studyGrid button.pick{background:#c6e8ff;box-shadow:inset 0 0 0 2px #1667ae}
+dialog .proof65 .studyGrid button.pick:after{content:none}
+dialog .proof65 .studyGrid button.extra65{background:#ffe0b0;box-shadow:inset 0 0 0 2px #bb5200}
+dialog .proof65 .studyGrid button.extra65:after{content:'!';color:#923500}
+dialog .proof65 .explain64:not(:empty){background:#eef5ff;border-color:#3274b4}
+[data-page=index] #quickMarks:has(#filter65:not([hidden])){grid-template-columns:auto auto repeat(9,minmax(0,1fr));gap:2px}
+[data-page=index] #quickMarks #filter65{font:750 12px/1.1 system-ui;padding:2px;width:34px;color:#084688;background:#d8edff;white-space:normal}
+[data-page=index] #quickMarks #filter65[hidden]{display:none}
+[data-page=index] .quiet65{background:#f3f8fe!important}
+[data-page=index] .quiet65 .enemy,[data-page=index] .quiet65 header h1{display:none!important}
+@media(max-width:520px){
+ dialog:has(.step65,.scaffold64,.proof65){max-height:calc(100dvh - 14px);overscroll-behavior:contain}
+ dialog:has(.step65,.scaffold64,.proof65) article>button.primary{position:sticky;bottom:2px;z-index:3}
+ dialog .step65{gap:5px;font-size:14px}
+ dialog .step65 .choices64 button{min-height:39px;font-size:16px}
+ dialog :is(.step65,.proof65) .explain64{padding:5px 8px;font-size:14px;line-height:1.4}
+ [data-page=index] #quickMarks #filter65{font-size:11px;width:27px;padding:0}
+}
+[data-page=index] #checkHelp:not([hidden]){display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+[data-page=index] #checkHelp:not([hidden]) span{flex:1 1 100%;text-align:left}
+[data-page=index] #checkHelp:not([hidden]) button{min-height:34px;margin:0}
+@media(max-width:520px){
+ [data-page=index] body:not(.fullLayout):has(#checkHelp:not([hidden])){--size:min(100vw - 32px,max(260px,100svh - 316px))}
+ [data-page=index] #checkHelp:not([hidden]){font-size:13px;line-height:1.3}
+ [data-page=index] .quiet65 header{min-height:44px}
+ [data-page=index] .quiet65 .gameBrand{display:flex}
+}

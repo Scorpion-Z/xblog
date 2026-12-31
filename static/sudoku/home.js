@@ -30,7 +30,8 @@ function show(){
  $('.money').title=t('金币','Coins','コイン')
  $('#progress').textContent=t('已通过 '+count+' / 90 关',count+' / 90 cleared',count+' / 90 クリア')
  $('#local').textContent=t('进度保存在当前浏览器','Progress saved in this browser','このブラウザに保存')
- $('#training').textContent=d.school?.run?t('继续计时挑战','Resume exam','試験を続ける'):t(stats.reviews?'到期复测 '+stats.reviews+' 项':stats.diagnostic?'先做 3 题摸底':d.school?.field?'继续实战验证':stats.missing===0?'先学行、列、宫':stats.missing===1?'独立解一盘':stats.missing===2?'练习点格举证':stats.missing===3?'练区块和数对':stats.missing===4?'练翼形排除':'混合盲测','Practice & review','おすすめと復習')
+ $('#training').textContent=t(stats.task.label,'Practice & review','おすすめと復習')
+ $('#training').title=stats.task.reason
  const info=d.realmResume
  const g=info&&realm?.games?.[info.boost?'boost':info.id]
  const l=d.level??0
@@ -45,6 +46,15 @@ function show(){
  }
  const starter=$('#starter')
  starter.href='play.html#camp'
+ if(stats.task.mode==='steps'){
+  starter.textContent=t('直接闯关','Skip intro','すぐ遊ぶ')
+  starter.href='play.html#campaign'
+  return play(t('五盘过渡训练','Guided grids','橋渡し練習'),stats.task.label,'#steps')
+ }
+ if(l>=50||g?.a?.includes(0)){
+  starter.textContent=t('返回主线','Campaign','本編')
+  starter.href='play.html#campaign'
+ }
  if(!count&&!d.direct64&&!d.camp64?.completed&&!d.camp64?.skipped&&!d.intro&&!l&&!current?.seconds&&!current?.log?.length&&!current?.history?.length){
   starter.textContent=t('直接闯关','Skip intro','すぐ遊ぶ')
   starter.href='play.html#campaign'
@@ -54,7 +64,7 @@ function show(){
  const resume=t('继续游戏','Continue','続きから')
  if(g?.a?.includes(0))return play(resume,(info.boost?t('强化训练','Practice','強化練習'):stage(51+info.id))+' · '+clock,(info.boost?'#boost/':'#grid/')+info.id)
  if(current?.a&&(current.a.includes(0)||d.best?.[l]==null)&&(l||count||d.direct64||current.history?.length||current.log?.length||current.seconds||d.intro)){
-  const name=l<50?stage(l+1):t('自由挑战','Free play','自由挑戦')+' #'+((l-50)%60+1)
+  const name=l<50?stage(l+1):(current.guideMode==='cert'?t('独立认证','Solo exam','認定'):t('自由挑战','Free play','自由挑戦'))+' #'+((l-50)%60+1)
   return play(resume,name+' · '+clock,'')
  }
  const next=best.indexOf(false)

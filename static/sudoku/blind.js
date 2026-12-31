@@ -1,3 +1,4 @@
+import {skillName} from './realm-adaptive.js'
 import {gridLesson} from './realm-lesson.js'
 import {kinds,proofs} from './realm-rules.js'
 import {matches} from './advanced-check.js'
@@ -98,7 +99,7 @@ export function blind(p,{display,grid,pad,btn,back,finish,field,plan,again}){
 }
 
 // No named technique, highlighted digit or source cells before submission.
-export function expert({p,a,c,solutions},{display,grid,pad,btn,back,finish,field,plan,again},label){
+export function expert({p,a,c,solutions},{display,grid,pad,btn,back,finish,field,plan,again,mystery},label){
  const notes=c.map(list=>list.reduce((v,d)=>v|1<<d,0))
  let n=0,removing=false,filter=false,inspect=false,zoom=-1
  const pattern=[],targets=[]
@@ -114,6 +115,7 @@ export function expert({p,a,c,solutions},{display,grid,pad,btn,back,finish,field
    '<div class="proofChoices"><strong>'+(removing?eliminate:choose)+' · '+(n||'?')+'</strong><span>已选 '+selected.length+' 格</span><button id="undoProof" '+(selected.length?'':'disabled')+'>撤销</button></div>'+
    (removing?btn('revise',choose):pad())+btn('verifyMove',removing?t('提交推理','Submit','提出'):eliminate,true)+
    btn('revealMove',t('看示范 · 转练习','Show example','例を見る'))+btn('syllabus',back)+'</section></div>')
+  if(mystery)$('#syllabus').onclick=plan
   if(zoom>=0)$('[data-square="'+zoom+'"]').classList.add('examined')
   $('#filterDigit').onclick=()=>{filter=!filter;show()}
   $('#zoomProof').onclick=()=>{inspect=!inspect;zoom=-1;show()}
@@ -145,10 +147,10 @@ export function expert({p,a,c,solutions},{display,grid,pad,btn,back,finish,field
   const m=match||alternate||solutions[0]
   const outcome=finish(match?{n,evidence:pattern,targets}:alternate?'alternate':null)
   const status=match?t('独立通过','Verified','合格'):alternate?t('其他有效解法','Valid alternative','別解'):t('示范','Example','例')
-  display(status+' · '+label,'<div class="studyPlay">'+grid(p,a,{notes,good:m.pattern,bad:m.targets})+
+  display(status+' · '+(alternate?skillName(m.kind):label),'<div class="studyPlay">'+grid(p,a,{notes,good:m.pattern,bad:m.targets})+
    '<section><strong>− '+m.n+' · '+m.targets.map(name).join(' ')+'</strong><p>'+gridLesson({...m,c}).steps.slice(0,-1).map(s=>s.text.replaceAll('金格','绿格').replaceAll('gold cells','green cells').replaceAll('金色','緑色')).join(' ')+'</p>'+
-   (outcome==='field'?btn('takeField',t('继续整盘','Finish grid','全盤へ'),true):!match?btn('newProof',t('换新题','Try again','再挑戦')):'')+
-   btn('returnPlan',t('今日训练','Today','今日の練習'))+'</section></div>')
+   (outcome==='field'?btn('takeField',t('继续整盘','Finish grid','全盤へ'),true):!match||mystery?btn('newProof',t('换新题','Try again','再挑戦')):'')+
+   btn('returnPlan',mystery?'返回高手训练':t('今日训练','Today','今日の練習'))+'</section></div>')
   if($('#takeField'))$('#takeField').onclick=field
   if($('#newProof'))$('#newProof').onclick=again
   $('#returnPlan').onclick=plan

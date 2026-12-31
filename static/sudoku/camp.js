@@ -47,7 +47,7 @@ export function makeItem(stage,q){
  return {a,size}
 }
 const $=s=>document.querySelector(s)
-export function camp(data,modal,save,play,profile){
+export function camp(data,modal,save,play,profile,steps){
  const c=data.camp64??={stage:0,q:0}
  const saveNow=()=>save(false,true)
  function skip(){
@@ -66,8 +66,8 @@ export function camp(data,modal,save,play,profile){
  function render(){
   if(c.stage===9){
    c.completed=true;saveNow()
-   return modal('✦ 训练营毕业','<div class="mentorNote"><b>获得徽章 · 观察小骑士</b><p>你已完成两盘迷你数独和一盘九宫格。接下来，在大棋盘上找出重复限制，再自己选一格说明理由。</p></div>',[
-    ['进入远征',play,true],['我的成长档案',profile],['换题再练',()=>{c.stage=c.q=0;render()}]])
+   return modal('✦ 训练营毕业','<div class="mentorNote"><b>获得徽章 · 观察小骑士</b><p>你已完成两盘迷你数独和一盘九宫格。下一步，从 16 个空格练到 33 个，自己选位置、找依据。</p></div>',[
+    ['五盘过渡训练 · 从 16 格开始',steps,true],['进入远征',skip],['我的成长档案',profile],['换题再练',()=>{c.stage=c.q=0;render()}]])
   }
   const s=c.stage,q=c.q
   const x=c.item??=makeItem(s,q)
