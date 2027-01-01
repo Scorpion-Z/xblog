@@ -1,3 +1,5 @@
+import {startSync,labels} from './sync.js'
+let status='local'
 import {mentor} from './mentor.js'
 const $=s=>document.querySelector(s)
 const languages=['zh-CN','en','ja']
@@ -29,7 +31,7 @@ function show(){
  $('#coins').textContent=Number(d.coins)||0
  $('.money').title=t('金币','Coins','コイン')
  $('#progress').textContent=t('已通过 '+count+' / 90 关',count+' / 90 cleared',count+' / 90 クリア')
- $('#local').textContent=t('进度保存在当前浏览器','Progress saved in this browser','このブラウザに保存')
+ $('#local').textContent=t(...labels[status])
  $('#training').textContent=t(stats.task.label,'Practice & review','おすすめと復習')
  $('#training').title=stats.task.reason
  const info=d.realmResume
@@ -78,3 +80,11 @@ $('#language').onchange=e=>{
 show()
 window.addEventListener('pageshow',show)
 window.addEventListener('storage',show)
+window.addEventListener('progress-updated',show)
+const ready=startSync(state=>{status=state;show()})
+$('#play').addEventListener('click',async e=>{
+ if(status!=='busy'||e.metaKey||e.ctrlKey)return
+ e.preventDefault()
+ await ready
+ location.assign($('#play').href)
+})

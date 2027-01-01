@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#43dff4">
+<meta name="darkreader-lock">
+<meta name="referrer" content="no-referrer">
+<title>跨设备同步 · 数独远征</title>
+<link rel="icon" href="sword.svg">
+<link rel="stylesheet" href="sync.css">
+<script type="module" src="transfer.js"></script>
+</head>
+<body>
+<main>
+<nav><a href="./">‹ 游戏首页</a><strong>数独<span>远征</span></strong></nav>
+<article>
+<header><img src="sword.svg" alt=""><h1>跨设备同步</h1></header>
+<div class="snapshot"><b id="state">本机存档</b><p id="here"></p></div>
+<p id="notice" role="status" aria-live="polite"></p>
+<section id="choose" hidden>
+<h2>保留哪份进度？</h2>
+<p>两份存档不同，已暂停同步。选定后两台设备将使用同一份进度，另一份会备份在本机。请先暂停其他设备上的游戏。</p>
+<div class="snapshot"><b>本机</b><p id="mine"></p><button id="push">保留本机并更新云端</button></div>
+<div class="snapshot"><b id="when">云端</b><p id="theirs"></p><button id="pull">使用云端并更新本机</button></div>
+<button id="cancel" class="plain">暂不选择</button>
+</section>
+<section id="connected" hidden>
+<p id="time"></p>
+<button class="primary" id="check">立即同步</button>
+<button id="copy">复制配对码</button>
+<p>在另一台设备打开「跨设备同步」，粘贴配对码即可。填数、做笔记和学习进度都会自动同步。切换设备前请等到首页显示「已同步」。</p>
+<details><summary>管理这台设备</summary>
+<p>断开后保留当前进度。重新连接需要配对码，请先妥善保存。</p>
+<button id="disconnect" class="plain">断开本机同步</button></details>
+</section>
+<section id="setup" hidden>
+<p>两台设备只需配置一次云端。建议先在电脑上配置，再用手机配对。手机已有的进度可以保留。</p>
+<label for="code">已有配对码</label>
+<input id="code" type="password" placeholder="粘贴 SQ1. 开头的配对码" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button class="primary" id="pair">连接并同步</button>
+<details id="create"><summary>首次使用 · 配置云端</summary>
+<p><b>1　创建项目</b></p>
+<p>登录 <a href="https://supabase.com/dashboard" target="_blank" rel="noopener noreferrer">Supabase 控制台 ↗</a>，新建一个个人项目，启用 Data API。打开项目的 Connect 或 Settings，找到项目地址和公开密钥。</p>
+<label for="project">项目地址或项目 ID</label>
+<input id="project" placeholder="https://项目ID.supabase.co" autocapitalize="off" spellcheck="false">
+<label for="api">Publishable key（仅公开密钥）</label>
+<input id="api" placeholder="sb_publishable_…" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button id="generate">生成专属脚本</button>
+<div id="scriptBox" hidden>
+<p><b>2　初始化个人存档</b></p>
+<p>复制脚本，打开项目的 SQL Editor，粘贴并点击 Run。成功后回到此页。每个存档只需执行一次。</p>
+<textarea id="script" readonly rows="4" aria-label="个人存档脚本"></textarea>
+<button id="copySql">复制脚本</button>
+<a id="editor" target="_blank" rel="noopener noreferrer">打开 SQL Editor ↗</a>
+<p><b>3　启用同步</b></p>
+<p>接入后请复制配对码，在另一台设备上粘贴。请勿在第二台设备重新生成脚本。</p>
+<button class="primary" id="enable">已运行脚本，启用同步</button>
+</div>
+</details>
+</section>
+<div id="manual" hidden><label for="text">请长按或全选复制</label><textarea id="text" readonly rows="4"></textarea><button id="hide" class="plain">隐藏</button></div>
+<p class="privacy">配对码可以读写存档，请只在私人设备上使用并妥善保管。连接后，存档在浏览器内加密，再发送到你的 Supabase 项目。配对码保存在此浏览器中。</p>
+<details id="files"><summary>备份与恢复</summary>
+<p>导出的文件包含游戏进度，不含配对码。导入或恢复会断开本机同步，不会改动云端。请先保存配对码，仅导入自己导出的文件。</p>
+<button id="download">导出本机存档</button>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<button id="upload">导入存档文件</button>
+<button id="restore" hidden>恢复上一份存档</button>
+<div id="preview" hidden class="snapshot"><p id="target"></p>
+<button id="accept">确认替换本机存档并断开同步</button>
+<button id="dismiss" class="plain">取消</button></div>
+</details>
+</article>
+</main>
+</body>
+</html>

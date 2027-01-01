@@ -1,0 +1,33 @@
+*{box-sizing:border-box}
+:root{color-scheme:only light;font:16px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#192f4d;background:#84dbfc;-webkit-text-size-adjust:100%}
+body{margin:0}
+body:before{content:'';position:fixed;inset:0;background:url(world.png) center/cover;z-index:-1}
+main{width:min(100% - 24px,530px);margin:0 auto;padding:clamp(12px,4vh,42px) 0 max(32px,env(safe-area-inset-bottom))}
+nav,header{display:flex;align-items:center;gap:10px}
+nav{justify-content:space-between;margin-bottom:14px}
+nav a,nav strong{background:#192f4d;color:white;border-radius:28px;padding:11px 18px;text-decoration:none;font-weight:800;font-size:15px}
+nav span{color:#ffdd64}
+header{margin-bottom:16px}
+img{width:40px}
+h1,h2{font-size:24px;margin:0}
+h2{font-size:19px}
+article{background:#fffdf4;border:3px solid #192f4d;border-radius:22px;padding:clamp(15px,4vw,27px);box-shadow:0 6px #192f4d}
+p{margin:.65em 0;font-size:15px}
+.snapshot{padding:12px 14px;background:#e4f4ff;border-radius:14px;margin:10px 0;overflow-wrap:anywhere}
+.snapshot p{margin:2px 0}
+details{border-top:1px solid #b7ccd7;margin-top:14px;padding-top:7px}
+summary,label,button,a{font-weight:750;touch-action:manipulation}
+summary,button{cursor:pointer}
+summary{padding:12px 0}
+a,summary{color:#125392}
+label{display:block;margin-top:14px}
+input,textarea,button{width:100%;font:inherit;display:block;padding:11px 13px;color:inherit;border:2px solid #7491aa;border-radius:12px;background:white;margin:6px 0 10px}
+[hidden]{display:none!important}
+button{font-weight:800;border-color:#192f4d;box-shadow:0 3px #192f4d;background:#f4fbff;margin:13px 0}
+button:disabled{opacity:.6}
+button:active{box-shadow:none;transform:translateY(2px)}
+.primary{background:#ffdc60}
+.plain{background:transparent;border-color:transparent;box-shadow:none;font-size:15px;margin:4px 0}
+#notice:not(:empty){background:#fff1be;color:#633c02;padding:10px;border-radius:10px;font-weight:700;overflow-wrap:anywhere}
+.privacy{font-size:13px;color:#435b72}
+#editor{display:block;text-align:center;padding:10px}

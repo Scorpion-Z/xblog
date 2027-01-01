@@ -2473,11 +2473,11 @@ $('#coins').onclick=()=>{
  article.querySelectorAll('button').forEach((b,i)=>b.style.background=colors[i])
 }
 $('#settings').onclick=function settings(){
- modal('游戏设置','<p translate="no">'+t('进度仅保存在当前浏览器。清除网站数据会删除存档。','Progress is saved in this browser. Clearing site data erases it.','進捗はこのブラウザ内に保存されます。サイトデータを消すと失われます。')+'</p>',[['focus','纯净数独'],['highlight','高亮同行、同列和同宫'],['counts','显示数字剩余数量'],['classicHints64','直接分步讲解（跳过五级提示）']].map(([key,name])=>[name+' · '+((key==='focus'?focusMode():data[key])?'开':'关'),()=>{
+ modal('游戏设置','<p translate="no">'+t('进度会自动保存在本机。换设备前，请确认同步完成或导出存档。','Saved locally. Check sync or export before changing devices.','端末を替える前に同期を確認するか、保存データを書き出してください。')+'</p>',[['focus','纯净数独'],['highlight','高亮同行、同列和同宫'],['counts','显示数字剩余数量'],['classicHints64','直接分步讲解（跳过五级提示）']].map(([key,name])=>[name+' · '+((key==='focus'?focusMode():data[key])?'开':'关'),()=>{
   if(key==='focus')localStorage.setItem('quest.focus',document.body.classList.toggle('focusBoard')?'1':'0')
   else{data[key]=!data[key];save()}
   battle.reset();draw();settings()
- }]).concat([['外屏专注模式 · '+(data.quiet65?'开':'关'),()=>{data.quiet65=!data.quiet65;document.body.classList.toggle('quiet65',data.quiet65);save();settings()}],['外屏紧凑布局 · '+(data.compact64===false?'关':'开'),()=>{
+ }]).concat([[t('跨设备同步与备份','Sync & backup','同期とバックアップ'),()=>{save(false,true);location.assign('sync.html')}],['外屏专注模式 · '+(data.quiet65?'开':'关'),()=>{data.quiet65=!data.quiet65;document.body.classList.toggle('quiet65',data.quiet65);save();settings()}],['外屏紧凑布局 · '+(data.compact64===false?'关':'开'),()=>{
   data.compact64=data.compact64===false;document.body.classList.toggle('fullLayout',!data.compact64);save();settings()
  }],['成长档案',passport],['新手训练营',apprentice],['引导强度 · '+modes[assistance()],modeMenu],['证明本局一步',boardEvidence],['30 秒规则演示',()=>rulesDemo(modal)],['分阶段训练',()=>pathway(level)],[t('入门指引','Beginner guide','入門案内')+' · '+(data.hideTrail||data.showTools?t('恢复','Restore','再開'):t('收起','Hide','閉じる')),()=>{
   const on=data.hideTrail||data.showTools
