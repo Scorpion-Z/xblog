@@ -1,6 +1,9 @@
 import {raw,read,key,config,backup,base,parseCode,makeCode,setupId,exchange,summary,fingerprint,replace,pack,unpack} from './progress.js'
 import {linked,anchor,reconcile} from './sync.js'
 
+// Pairing credentials stay in the URL fragment only until this page opens.
+const incoming=location.hash.startsWith('#pair=')?location.hash.slice(6):''
+if(incoming)history.replaceState(null,'',location.pathname+location.search)
 const $=id=>document.getElementById(id)
 const draft=key+':draft'
 const date=value=>new Date(value).toLocaleString('zh-CN',{hour12:false})
@@ -48,6 +51,37 @@ async function copy(text){
 }
 on('hide',()=>{$('manual').hidden=true;$('text').value=''})
 on('copy',()=>copy(linked()))
+const pairLabel=async c=>'配对编号 '+(await setupId(c)).slice(0,8).toUpperCase()
+let expiry
+function hideQR(){
+ clearTimeout(expiry)
+ $('qrDialog').close()
+ $('qr').width=0
+}
+$('qrDialog').onclose=()=>{clearTimeout(expiry);$('qr').width=0}
+$('closeQR').onclick=hideQR
+window.addEventListener('pagehide',hideQR)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hideQR()})
+on('showQR',async()=>{
+ const {qrcode}=await import('./qr-2.0.4.js')
+ const c=parseCode(linked())
+ const qr=qrcode(0,'M')
+ qr.addData(new URL('sync.html?v=2',location.href).href+'#pair='+c.code)
+ qr.make()
+ const n=qr.getModuleCount(),canvas=$('qr'),scale=7
+ canvas.width=canvas.height=(n+8)*scale
+ const ctx=canvas.getContext('2d')
+ ctx.fillStyle='#fff'
+ ctx.fillRect(0,0,canvas.width,canvas.height)
+ ctx.fillStyle='#111827'
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  if(qr.isDark(y,x))ctx.fillRect((x+4)*scale,(y+4)*scale,scale,scale)
+ }
+ $('tag').textContent=await pairLabel(c)
+ if(document.hidden||linked()!==c.code)return hideQR()
+ $('qrDialog').showModal()
+ expiry=setTimeout(hideQR,120000)
+})
 on('copySql',()=>copy($('script').value))
 function disconnect(){
  localStorage.removeItem(config)
@@ -123,6 +157,8 @@ async function finish(p,push){
  localStorage.setItem(config,JSON.stringify({code:c.code}))
  localStorage.removeItem(draft)
  $('code').value=''
+ $('guide').hidden=false
+ $('scanned').hidden=true
  $('scriptBox').hidden=true
  $('create').open=false
  pending=null
@@ -176,9 +212,11 @@ on('accept',()=>{
  render()
  notice('已恢复本机存档。自动同步已关闭。')
 })
+$('code').oninput=()=>{$('scanned').hidden=true;$('guide').hidden=false}
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 window.addEventListener('storage',e=>{
  if([key,config,base].includes(e.key)&&!busy){
+  hideQR()
   pending=null
   $('preview').hidden=true
   render()
@@ -186,7 +224,18 @@ window.addEventListener('storage',e=>{
  }
 })
 render()
-if(linked())run(check)
+if(incoming)run(async()=>{
+ const c=parseCode(incoming)
+ if(linked()){
+  if(linked()===c.code)return check()
+  return notice('此浏览器已连接其他存档。请先核对进度，原有连接已保留。')
+ }
+ $('guide').hidden=true
+ $('scanned').textContent=await pairLabel(c)+'。请确认这是你自己设备上显示的编号。连接后，两台设备都能读取和修改进度。'
+ $('scanned').hidden=false
+ $('code').value=c.code
+})
+else if(linked())run(check)
 else if(localStorage.getItem(draft))run(async()=>{
  await prepare(parseCode(localStorage.getItem(draft)))
  $('create').open=true

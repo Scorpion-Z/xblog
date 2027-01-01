@@ -31,3 +31,7 @@ button:active{box-shadow:none;transform:translateY(2px)}
 #notice:not(:empty){background:#fff1be;color:#633c02;padding:10px;border-radius:10px;font-weight:700;overflow-wrap:anywhere}
 .privacy{font-size:13px;color:#435b72}
 #editor{display:block;text-align:center;padding:10px}
+#qrDialog{color:inherit;width:min(390px,94vw);padding:20px;border:3px solid #192f4d;border-radius:20px;background:#fffdf4;text-align:center}
+#qrDialog::backdrop{background:#162c49a8}
+#qr{display:block;margin:0 auto 10px;width:min(100%,310px);height:auto;image-rendering:pixelated}
+#tag{letter-spacing:1px}

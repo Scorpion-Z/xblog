@@ -9,8 +9,8 @@
 <meta name="referrer" content="no-referrer">
 <title>跨设备同步 · 数独远征</title>
 <link rel="icon" href="sword.svg">
-<link rel="stylesheet" href="sync.css">
-<script type="module" src="transfer.js"></script>
+<link rel="stylesheet" href="sync.css?v=2">
+<script type="module" src="transfer.js?v=2"></script>
 </head>
 <body>
 <main>
@@ -29,14 +29,24 @@
 <section id="connected" hidden>
 <p id="time"></p>
 <button class="primary" id="check">立即同步</button>
+<button id="showQR">手机扫码配对</button>
+<dialog id="qrDialog" aria-labelledby="qrTitle">
+<h2 id="qrTitle">用手机相机扫码</h2>
+<p>请用存有游戏进度的浏览器打开，核对两端编号后再连接。</p>
+<canvas id="qr" aria-label="私人配对二维码"></canvas>
+<b id="tag"></b>
+<p class="privacy">二维码包含长期配对码，请勿截图或分享。两分钟后自动隐藏。</p>
+<button id="closeQR">关闭二维码</button>
+</dialog>
 <button id="copy">复制配对码</button>
-<p>在另一台设备打开「跨设备同步」，粘贴配对码即可。填数、做笔记和学习进度都会自动同步。切换设备前请等到首页显示「已同步」。</p>
+<p>可用手机扫码，或在另一台设备粘贴配对码。填数、做笔记和学习进度都会自动同步。切换设备前请等到首页显示「已同步」。</p>
 <details><summary>管理这台设备</summary>
 <p>断开后保留当前进度。重新连接需要配对码，请先妥善保存。</p>
 <button id="disconnect" class="plain">断开本机同步</button></details>
 </section>
 <section id="setup" hidden>
-<p>两台设备只需配置一次云端。建议先在电脑上配置，再用手机配对。手机已有的进度可以保留。</p>
+<p id="guide">两台设备只需配置一次云端。建议先在电脑上配置，再用手机配对。手机已有的进度可以保留。</p>
+<p id="scanned" class="snapshot" hidden></p>
 <label for="code">已有配对码</label>
 <input id="code" type="password" placeholder="粘贴 SQ1. 开头的配对码" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button class="primary" id="pair">连接并同步</button>
