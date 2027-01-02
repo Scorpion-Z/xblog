@@ -10,13 +10,14 @@
 <title>跨设备同步 · 数独远征</title>
 <link rel="icon" href="sword.svg">
 <link rel="stylesheet" href="sync.css?v=2">
-<script type="module" src="transfer.js?v=2"></script>
+<script type="module" src="transfer.js?v=6.6"></script>
 </head>
 <body>
 <main>
 <nav><a href="./">‹ 游戏首页</a><strong>数独<span>远征</span></strong></nav>
 <article>
 <header><img src="sword.svg" alt=""><h1>跨设备同步</h1></header>
+<p>换设备直接登录同一账号即可。<a href="account.html">登录或注册 ›</a></p>
 <div class="snapshot"><b id="state">本机存档</b><p id="here"></p></div>
 <p id="notice" role="status" aria-live="polite"></p>
 <section id="choose" hidden>
@@ -45,7 +46,7 @@
 <button id="disconnect" class="plain">断开本机同步</button></details>
 </section>
 <section id="setup" hidden>
-<p id="guide">两台设备只需配置一次云端。建议先在电脑上配置，再用手机配对。手机已有的进度可以保留。</p>
+<p id="guide">以下为旧版配对。两台设备只需配置一次云端。建议先在电脑上配置，再用手机配对。手机已有的进度可以保留。</p>
 <p id="scanned" class="snapshot" hidden></p>
 <label for="code">已有配对码</label>
 <input id="code" type="password" placeholder="粘贴 SQ1. 开头的配对码" autocomplete="off" autocapitalize="off" spellcheck="false">

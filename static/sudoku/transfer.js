@@ -1,7 +1,10 @@
-import {raw,read,key,config,backup,base,parseCode,makeCode,setupId,exchange,summary,fingerprint,replace,pack,unpack} from './progress.js'
-import {linked,anchor,reconcile} from './sync.js'
+import {player,trackIdentity} from './identity.js'
+import {raw,read,key,config,backup,base,parseCode,makeCode,setupId,exchange,summary,fingerprint,replace,pack,unpack} from './progress.js?v=6.6'
+import {linked,anchor,reconcile} from './sync.js?v=6.6'
 
 // Pairing credentials stay in the URL fragment only until this page opens.
+if(player)location.replace('account.html')
+trackIdentity()
 const incoming=location.hash.startsWith('#pair=')?location.hash.slice(6):''
 if(incoming)history.replaceState(null,'',location.pathname+location.search)
 const $=id=>document.getElementById(id)

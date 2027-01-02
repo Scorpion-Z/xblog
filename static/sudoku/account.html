@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="only light">
+<meta name="darkreader-lock">
+<meta name="referrer" content="no-referrer">
+<title>我的账号 · 数独远征 V6.6</title>
+<link rel="icon" href="sword.svg">
+<link rel="stylesheet" href="sync.css?v=2">
+<link rel="stylesheet" href="center.css">
+<script type="module" src="account.js"></script>
+</head>
+<body>
+<main>
+<nav><a href="./">‹ 游戏首页</a><a href="growth.html">成长中心 ›</a></nav>
+<article>
+<header><img src="sword.svg" alt=""><h1 id="title">我的账号</h1></header>
+<div class="snapshot"><b id="who">本机存档</b><p id="summary"></p></div>
+<p id="notice" role="status" aria-live="polite"></p>
+<section id="login" hidden>
+<div class="switch66"><button id="signin" aria-pressed="true">登录</button><button id="signup" aria-pressed="false">注册</button></div>
+<form id="form">
+<label for="name">用户名</label>
+<input id="name" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required maxlength="24" placeholder="字母开头，4–24 位字母、数字或下划线">
+<label for="password">密码</label>
+<input type="password" id="password" name="password" autocomplete="current-password" required placeholder="请输入密码">
+<div id="newUser" hidden>
+<p class="privacy">至少 10 位，包含字母和数字。无需邮箱，请用密码管理器保存。忘记密码后暂时无法通过邮箱找回。</p>
+<label for="repeat">确认密码</label>
+<input type="password" id="repeat" autocomplete="new-password" placeholder="再次输入密码">
+</div>
+<button id="submit" class="primary">登录并继续</button>
+</form>
+<button id="expired" class="plain" hidden>退出此设备，返回游客模式</button>
+<button id="github">使用 GitHub 登录</button>
+<p class="privacy" id="socialHint">首次使用 GitHub 会建立独立账号。请在两台设备上使用同一种登录方式。</p>
+<p class="privacy">账号存档包含棋盘、笔记、金币和学习记录，会同步到数独远征的 Supabase 项目。建议在个人设备上保持登录。</p>
+</section>
+<section id="compare" hidden>
+<h2 id="why"></h2>
+<p id="explain"></p>
+<div class="snapshot"><b id="localTitle"></b><p id="local"></p><button id="push"></button></div>
+<div class="snapshot"><b id="remoteTitle"></b><p id="remote"></p><button id="pull"></button></div>
+<button id="cancel" class="plain">暂不选择</button>
+</section>
+<section id="member" hidden>
+<a class="big66" href="./">回首页继续游戏 ›</a>
+<button id="check">立即同步</button>
+<p id="stamp" class="privacy"></p>
+<details id="history"><summary>历史备份与恢复</summary>
+<p>最多保留 5 份云端快照。恢复前会先展示进度，并备份当前云存档。</p>
+<div id="versions"></div>
+<button id="last" hidden>查看上份本机存档</button>
+<button id="importGuest" hidden>导入游客或旧版配对进度</button>
+</details>
+<details><summary>账号管理</summary>
+<form id="change" hidden>
+<label for="old">当前密码</label><input id="old" type="password" autocomplete="current-password" required>
+<label for="fresh">新密码</label><input id="fresh" type="password" autocomplete="new-password" required placeholder="至少 10 位，包含字母和数字">
+<button>修改密码</button>
+</form>
+<p class="privacy">退出后将返回原来的游客存档。此浏览器会保留本机副本，使用共用设备后请清理浏览数据。</p>
+<button id="logout">退出此设备</button>
+</details>
+</section>
+<section id="retry" hidden><button id="again">重新检查连接</button><button id="back" class="plain">返回游客模式</button></section>
+<details id="files">
+<summary>导出与导入存档</summary>
+<p>文件包含本机游戏进度，不包含密码或登录凭据。只导入自己导出的文件。</p>
+<button id="download">导出本机存档</button>
+<input type="file" id="file" accept=".json,application/json" hidden><button id="upload">导入存档文件</button>
+</details>
+<a id="legacy" class="link66" href="sync.html">旧版扫码配对与备份 ›</a>
+<a class="link66" id="guest" href="./">以游客身份继续 ›</a>
+</article>
+</main>
+</body>
+</html>

@@ -1,5 +1,6 @@
 // The public blog never receives the pairing code. This module runs on the device.
-export const key='sudoku-quest-v1'
+import {saveKey} from './identity.js'
+export const key=saveKey
 export const config=key+':cloud1', backup=key+':previous',base=key+':anchor'
 export const raw=()=>localStorage.getItem(key)
 export function read(k){

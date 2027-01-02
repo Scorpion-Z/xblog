@@ -1,4 +1,5 @@
-import {startSync,labels} from './sync.js'
+import {player,saveKey} from './identity.js'
+import {startSync,labels} from './sync.js?v=6.6'
 let status='local'
 import {mentor} from './mentor.js'
 const $=s=>document.querySelector(s)
@@ -20,18 +21,20 @@ function show(){
  document.documentElement.lang=$('#language').value=languages[index]
  for(const el of document.querySelectorAll('[data-label]'))el.textContent=t(...strings[el.dataset.label])
  let d={}
- try{d=JSON.parse(get('sudoku-quest-v1'))||{}}catch{}
+ try{d=JSON.parse(get(saveKey))||{}}catch{}
  const stats=mentor(d)
- $('#myProfile').setAttribute('aria-label',t('成长档案','My progress','成長記録'))
+ $('#myProfile').setAttribute('aria-label',t('个人成长中心','My progress','成長記録'))
  $('#rank').textContent=t(stats.title,'My progress','成長記録')
- $('#record').textContent=t('成长档案 · 举证 '+stats.verified+' · 掌握 '+stats.retained,'Proofs '+stats.verified+' · Retained '+stats.retained,'証明 '+stats.verified+' · 定着 '+stats.retained)
+ $('#record').textContent=t('成长中心 · 举证 '+stats.verified+' · 掌握 '+stats.retained,'Proofs '+stats.verified+' · Retained '+stats.retained,'証明 '+stats.verified+' · 定着 '+stats.retained)
  const best=Array.from({length:50},(_,i)=>d.best?.[i]!=null)
  const realm=d.realms?.campaign
  const count=best.filter(Boolean).length+(realm?.marks?.filter(Boolean).length||0)
  $('#coins').textContent=Number(d.coins)||0
  $('.money').title=t('金币','Coins','コイン')
  $('#progress').textContent=t('已通过 '+count+' / 90 关',count+' / 90 cleared',count+' / 90 クリア')
- $('#local').textContent=t(...labels[status])
+ $('#entry66').textContent=player?t('账号','Account','アカウント'):t('登录','Sign in','ログイン')
+ $('#local').href=player||status==='local'?'account.html':'sync.html'
+ $('#local').textContent=status==='local'?t('注册 · 云存档','Register · Cloud saves','登録・クラウド保存'):status==='done'&&player?t('已同步 · 我的账号','Synced · Account','同期済み・設定'):t(...labels[status])
  $('#training').textContent=t(stats.task.label,'Practice & review','おすすめと復習')
  $('#training').title=stats.task.reason
  const info=d.realmResume

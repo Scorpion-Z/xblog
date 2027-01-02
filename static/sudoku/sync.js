@@ -1,4 +1,5 @@
-import {key,raw,read,base,config,parseCode,exchange,replace,fingerprint} from './progress.js'
+import {player,current,trackIdentity,accountRPC} from './identity.js'
+import {parseSave,key,raw,read,base,config,parseCode,exchange,replace,fingerprint} from './progress.js?v=6.6'
 
 export const labels={
  local:['跨设备同步','Sync devices','端末間同期'],
@@ -8,23 +9,24 @@ export const labels={
  conflict:['进度不同 · 选择存档','Choose a save','セーブを選択']
 }
 export function anchor(c,remote,hash){
- localStorage.setItem(base,JSON.stringify({id:c.project+c.secret.slice(-10),rev:remote.rev,hash,time:remote.time}))
+ localStorage.setItem(base,JSON.stringify({id:player||c.project+c.secret.slice(-10),rev:remote.rev,hash,time:remote.time}))
 }
 export function linked(){
- return read(config)?.code
+ return player||read(config)?.code
 }
 // Only advance the anchor for the snapshot sent, even if another move arrived in flight.
 export async function reconcile(){
  const code=linked()
  if(!code)return 'local'
- const c=parseCode(code),b=read(base)
- if(b?.id!==c.project+c.secret.slice(-10)||!Number.isSafeInteger(b.rev)||typeof b.hash!=='string')return 'conflict'
+ const c=player?null:parseCode(code),b=read(base)
+ if(b?.id!==(player||c.project+c.secret.slice(-10))||!Number.isSafeInteger(b.rev)||typeof b.hash!=='string')return 'conflict'
  const before=raw(),hash=await fingerprint(before)
- const valid=()=>linked()===code&&JSON.stringify(read(base))===JSON.stringify(b)
+ const valid=()=>current()===player&&linked()===code&&JSON.stringify(read(base))===JSON.stringify(b)
  if(!valid())return 'retry'
  const dirty=hash!==b.hash
  if(dirty&&!before)return 'conflict'
- const r=await exchange(c,b.rev,dirty?before:null)
+ if(dirty)parseSave(before)
+ const r=player?await accountRPC(player,b.rev,dirty?before:null):await exchange(c,b.rev,dirty?before:null)
  if(!valid())return 'retry'
  if(r.saved){
   anchor(c,r,hash)
@@ -45,6 +47,7 @@ let timer,running,again,report
 export function schedule(){
  if(!linked())return
  clearTimeout(timer)
+ report?.('busy')
  timer=setTimeout(()=>{timer=null;check()},650)
 }
 function check(){
@@ -59,6 +62,7 @@ function check(){
  return running
 }
 export function startSync(update){
+ trackIdentity()
  report=update
  window.addEventListener('online',check)
  window.addEventListener('focus',()=>{if(linked()&&!document.hidden&&!running)check()})

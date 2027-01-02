@@ -87,3 +87,7 @@ dialog .proof65 .explain64:not(:empty){background:#eef5ff;border-color:#3274b4}
  [data-page=index] .quiet65 header{min-height:44px}
  [data-page=index] .quiet65 .gameBrand{display:flex}
 }
+dialog article .logic66 b{display:block;border:2px solid #669abd;border-radius:12px;padding:15px 6px;background:#eaf6ff;color:#124d87;text-align:center;font-size:clamp(16px,4.5vw,21px);white-space:pre-wrap}
+dialog article .logic66 p{font-size:16px;line-height:1.6}
+dialog:has(.logic66) article>button{white-space:normal;line-height:1.45;height:auto;min-height:46px;padding:10px}
+dialog article .register66{display:block;color:#174e85;text-decoration:underline;padding:12px;background:#e7f5ff;border-radius:10px;margin:8px 0;font-size:15px}

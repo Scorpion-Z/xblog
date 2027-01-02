@@ -7,7 +7,7 @@ function conclusion(m){
 }
 import {cells,digits,peers,row,col} from './engine.js'
 import {lessons,example,generate,types,where,candidatesFor,step} from './variant-engine.js'
-import {connect,tiers,time,escapeText as esc} from './platform.js?v=6.5.1'
+import {connect,tiers,time,escapeText as esc} from './platform.js?v=6.6'
 const $=id=>document.getElementById(id)
 const store=await connect()
 const data=store.data||{level:0,games:{},best:[]}

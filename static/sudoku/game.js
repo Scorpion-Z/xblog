@@ -1,3 +1,5 @@
+import {player} from './identity.js'
+import {compareLesson,finishBoard,suggest} from './logic66.js'
 import {steps} from './steps.js'
 import {casebook,judgeLab,advancedLab} from './workshop.js'
 import {bridgeLesson} from './bridge.js'
@@ -344,6 +346,10 @@ function act(task=mentor(data).task){
  default:return lab()
  }
 }
+const center66=()=>location.assign('growth.html')
+function judge66(k){
+ compareLesson(data,k,{modal,save,prove:kind=>testProof(kind,center66),back:center66})
+}
 function graduation(){
  const s=mentor(data)
  const items=[...s.classic,...s.advanced].map(k=>{
@@ -376,7 +382,7 @@ function passport(){
  modal(medal,'<section class="passport64" translate="no"><div class="mentorNote"><strong>'+note+'</strong><p>远征 '+s.campaign+'　独立解盘 '+s.solo+' 个难度</p><p>推理举证 '+s.verified+' 项　跨日掌握 '+s.retained+' 项</p><small>新盘认证 '+s.exams+' 盘。专项举证和课堂验证分别统计。</small></div>'+
   (honours.length?'<p>✦ '+honours.join('　✦ ')+'</p>':'')+
   '<ol>'+list+'</ol>'+makeup+'<details><summary>证明与复测 · '+proof+'</summary><p>在新题选出依据。次日及满七天后再换题验证。看过答案或重试只记练习。</p>'+rows+'</details></section>',[
-   [...step,true],['毕业报告',graduation],['推理训练室',lab],['五盘过渡训练',foothills],['查看今日训练',()=>classroom.plan()],...(s.task.mode==='diagnostic'?[]:[['3 题摸底',diagnostic]]),...(s.task.mode==='camp'?[]:[['新手训练营',apprentice]]),['过渡训练',crossing],['30 秒规则演示',()=>rulesDemo(modal)],['返回游戏首页',()=>location.assign('./')]])
+   [...step,true],['个人成长中心',center66],['对照练习 · 判断依据',()=>judge66(suggest(data).kind)],['毕业报告',graduation],['推理训练室',lab],['五盘过渡训练',foothills],['查看今日训练',()=>classroom.plan()],...(s.task.mode==='diagnostic'?[]:[['3 题摸底',diagnostic]]),...(s.task.mode==='camp'?[]:[['新手训练营',apprentice]]),['过渡训练',crossing],['30 秒规则演示',()=>rulesDemo(modal)],['返回游戏首页',()=>location.assign('./')]])
  for(const b of article.querySelectorAll('[data-retake]'))b.onclick=()=>checkpoint(+b.dataset.retake,passport,true)
  for(const b of article.querySelectorAll('[data-probe]'))b.onclick=()=>testProof(b.dataset.probe,passport)
 }
@@ -960,7 +966,9 @@ function victory(fresh){
  const previousGear=prior&&wardrobeState(data)
  const reward=free?(world+1)*10:level%10===9?50:10
  if(fresh){
-  if(!game.errors&&!game.hints&&!game.assisted&&!game.auto&&!game.withdrawn&&game.log.length&&!game.origin&&game.log.every(e=>e[2]==null)){
+  const independent=!game.errors&&!game.hints&&!game.assisted&&!game.auto&&!game.withdrawn&&game.log.length&&!game.origin&&game.log.every(e=>e[2]==null)
+  finishBoard(data,game,!!independent)
+  if(independent){
    data.soloBoards??={}
    data.soloBoards[world]=true
    if(assistance()==='cert')(data.certificates??={})[level]={tier:world,at:Date.now()}
@@ -1061,6 +1069,21 @@ function victory(fresh){
   insight.onclick=()=>faultView(level,data.reports[level])
  }
  article.querySelector('h2').after(insight)
+ if(!focusMode()){
+  const topic=Object.hasOwn(subjects,practice)?practice:checkpoints[level]||suggest(data).kind
+  const challenge=document.createElement('button')
+  challenge.id='decision66'
+  challenge.textContent='判断依据 · '+subjects[topic]+' ›'
+  challenge.onclick=()=>{dialog.close();judge66(topic)}
+  insight.after(challenge)
+  if(first&&fresh&&!player&&level===0){
+   const account=document.createElement('a')
+   account.className='register66'
+   account.href='account.html#register'
+   account.textContent='首关完成！注册后可跨设备继续，也可以继续做游客。'
+   challenge.after(account)
+  }
+ }
  if(!free&&!focusMode()&&level%5===4){
   const gaps=pendingTests(data).filter(l=>+l<=level)
   const report=document.createElement('button')
@@ -2477,7 +2500,7 @@ $('#settings').onclick=function settings(){
   if(key==='focus')localStorage.setItem('quest.focus',document.body.classList.toggle('focusBoard')?'1':'0')
   else{data[key]=!data[key];save()}
   battle.reset();draw();settings()
- }]).concat([[t('跨设备同步与备份','Sync & backup','同期とバックアップ'),()=>{save(false,true);location.assign('sync.html')}],['外屏专注模式 · '+(data.quiet65?'开':'关'),()=>{data.quiet65=!data.quiet65;document.body.classList.toggle('quiet65',data.quiet65);save();settings()}],['外屏紧凑布局 · '+(data.compact64===false?'关':'开'),()=>{
+ }]).concat([[t('我的账号与云存档','Account & cloud saves','アカウント'),()=>{save(false,true);location.assign('account.html')}],['个人成长中心',center66],[t('跨设备同步与备份','Sync & backup','同期とバックアップ'),()=>{save(false,true);location.assign('sync.html')}],['外屏专注模式 · '+(data.quiet65?'开':'关'),()=>{data.quiet65=!data.quiet65;document.body.classList.toggle('quiet65',data.quiet65);save();settings()}],['外屏紧凑布局 · '+(data.compact64===false?'关':'开'),()=>{
   data.compact64=data.compact64===false;document.body.classList.toggle('fullLayout',!data.compact64);save();settings()
  }],['成长档案',passport],['新手训练营',apprentice],['引导强度 · '+modes[assistance()],modeMenu],['证明本局一步',boardEvidence],['30 秒规则演示',()=>rulesDemo(modal)],['分阶段训练',()=>pathway(level)],[t('入门指引','Beginner guide','入門案内')+' · '+(data.hideTrail||data.showTools?t('恢复','Restore','再開'):t('收起','Hide','閉じる')),()=>{
   const on=data.hideTrail||data.showTools
@@ -2548,6 +2571,8 @@ window.addEventListener('hashchange',()=>{
  }
 })
 const launch=location.hash.slice(1)
+const [intent66,kind66]=launch.split('/')
+const lesson66=['prove','judge'].includes(intent66)&&Object.hasOwn(subjects,kind66)
 const frontier=levels.findIndex((_,i)=>data.best[i]==null)
 if(!focusMode()&&data.intro==null&&(!launch||launch==='campaign'||['steps','camp','profile','intro'].includes(launch)||launch==='rules'||launch==='plan')&&!data.best.some(n=>n!=null)&&!data.games[0]?.log?.length&&!data.level)data.intro=0
 if(launch==='campaign'&&!data.best.some(n=>n!=null)){
@@ -2557,7 +2582,7 @@ if(launch==='campaign'&&!data.best.some(n=>n!=null)){
 const previousRealm=data.realmResume
 load(launch==='campaign'&&frontier>=0?frontier:data.level)
 // Opening a study menu must not discard the last active realm.
-if(previousRealm&&['steps','camp','profile','map','realms','challenge','help','rules','settings','plan','resume','school','academy','notebook'].includes(launch)){
+if(previousRealm&&(lesson66||launch==='next'||['steps','camp','profile','map','realms','challenge','help','rules','settings','plan','resume','school','academy','notebook'].includes(launch))){
  data.realmResume=previousRealm
  save()
 }
@@ -2571,6 +2596,9 @@ else if(launch==='challenge')catalog()
 else if(launch==='help')$('#help').click()
 else if(launch==='camp')apprentice()
 else if(launch==='steps')foothills()
+else if(launch==='next')act()
+else if(lesson66&&intent66==='judge')judge66(kind66)
+else if(lesson66)testProof(kind66,center66)
 else if(launch==='profile')passport()
 else if(launch==='rules')rulesDemo(modal)
 else if(launch==='settings')$('#settings').click()

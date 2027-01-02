@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="only light">
+<meta name="darkreader-lock">
+<title>个人成长中心 · 数独远征 V6.6</title>
+<link rel="icon" href="sword.svg">
+<link rel="stylesheet" href="sync.css?v=2">
+<link rel="stylesheet" href="center.css">
+<script type="module" src="center.js"></script>
+</head>
+<body>
+<main class="growth66">
+<nav><a href="./">‹ 游戏首页</a><a href="account.html" id="cloud">我的账号 ›</a></nav>
+<article>
+<header><img src="knight.svg" alt=""><h1>个人成长中心</h1></header>
+<div id="hero"><strong id="rank"></strong><b id="counts"></b></div>
+<div id="stats"><div><b id="verified">0</b>举证记录</div><div><b id="retained">0</b>跨日掌握</div><div><b id="solo">—</b>独立解盘率</div></div>
+<section class="snapshot">
+<b>今天先练什么？</b>
+<p id="next"></p>
+<a id="goal" class="big66" href="play.html#next"></a>
+<a id="review" class="link66" href="play.html#notebook"></a>
+</section>
+<section id="judgement">
+<h2>先判断，再举证</h2>
+<p id="reason"></p>
+<a id="contrast" class="big66"></a>
+<p class="privacy">两道题只改一个关键条件。判断能不能下结论，再说明理由。最后换一盘亲自找出依据，才计入举证。</p>
+</section>
+<details open><summary>推理能力 · 10 项</summary>
+<p class="privacy">点技巧名练判断，点「新题」直接举证。换题复测安排在次日和满七天后。</p>
+<div id="skills"></div>
+</details>
+<details><summary>我的远征 · 六阶段目标</summary>
+<div id="route"></div>
+<a class="link66" href="play.html#profile">查看徽章、补考与毕业报告 ›</a>
+<a class="link66" href="play.html#map">继续闯关 ›</a>
+</details>
+<details open><summary>近 7 天 · 练习记录</summary>
+<div id="bars"></div>
+<div id="detail66" aria-live="polite"></div>
+<p id="totals"></p>
+<p class="privacy">从 V6.6 起统计经典和自由挑战完盘。独立解盘要求无误填、无引导、无提示、未开自动候选。推理判断、通关和实战举证分开计数。旧版的徽章与掌握记录保留。</p>
+</details>
+<a class="link66" href="play.html#plan">今日训练与复习计划 ›</a>
+<a class="link66" href="play.html#academy">技巧练习 ›</a>
+</article>
+</main>
+</body>
+</html>

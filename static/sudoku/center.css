@@ -1,0 +1,36 @@
+.switch66{display:flex;border-radius:14px;background:#e3ecf5;padding:4px;gap:6px;margin-top:16px}
+.switch66 button{margin:0;padding:9px 5px;border:none;box-shadow:none;background:none}
+.switch66 button[aria-pressed=true]{background:white;box-shadow:0 2px 4px #16325528;color:#135897}
+.link66,.big66{display:block;text-align:center;padding:11px 8px;margin-top:6px;text-decoration:none}
+.big66{color:#192f4d;background:#ffdc60;border:2px solid #192f4d;border-radius:12px;box-shadow:0 3px #192f4d}
+button[disabled],form[aria-busy=true]{cursor:wait}
+#github{background:#192f4d;color:white}
+#who{overflow-wrap:anywhere}
+input::placeholder{color:#54677a;opacity:1}
+#name::placeholder{font-size:13px}
+#versions button{font-size:14px;text-align:left}
+#history summary,#files summary{min-height:44px}
+.growth66{width:min(100% - 20px,590px)}
+.growth66 header img{width:48px;height:48px}
+#hero,#stats,.skillRow,#bars{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#hero{padding:10px 13px;background:#1c3b59;color:white;border-radius:13px}
+#hero strong{color:#ffe17c}
+#hero b{font-size:13px}
+#stats{margin:16px 0;text-align:center}
+#stats div{flex:1;font-size:13px;font-weight:650}
+#stats div+div{border-left:1px solid #c1cedb}
+#stats b{display:block;font-size:22px;color:#14559c}
+#judgement{margin:20px 0 13px}
+#contrast{background:#bcf2d3}
+.skillRow{border-top:1px dashed #bdcad7;font-size:14px;min-height:46px}
+.skillRow a,.skillRow span{padding:10px 0}
+.skillRow span{flex:1;text-align:center;font-size:13px}
+.skillRow a:first-child{width:32%}
+.skillRow a:last-child{min-width:46px;text-align:center}
+#route p{background:#edf3f8;padding:9px 12px;border-radius:10px}
+#route .passed{background:#d7f7e6}
+#route .now{background:#ffecae}
+#bars button{flex:1;border:0;background:#edf4fa;border-radius:9px;font-size:13px;padding:7px 0;box-shadow:none;margin:2px 0 12px;min-height:84px}
+#bars i{display:block;width:55%;margin:3px auto;background:#3279ba;border-radius:4px}
+#bars button[aria-pressed=true]{background:#ffe597;outline:2px solid #1c3b59}
+#detail66{background:#e3f2ff;padding:10px 12px;border-radius:12px;font-size:14px}

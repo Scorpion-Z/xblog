@@ -1,4 +1,5 @@
-import {startSync,schedule,linked,labels} from './sync.js'
+import {saveKey,player,current as currentId,accountLink} from './identity.js'
+import {startSync,schedule,linked,labels} from './sync.js?v=6.6'
 import {translate} from './locales.js'
 function message(s){
  const lang=globalThis.document?.documentElement?.lang
@@ -7,7 +8,7 @@ function message(s){
  return translate(s,lang)
 }
 export const tiers=['简单','中等','困难','专家','魔鬼']
-export const guest='sudoku-quest-v1'
+export const guest=saveKey
 export const accountKey=id=>guest+':player:'+id
 export const time=ms=>[Math.floor(ms/60000),Math.floor(ms/1000)%60].map(x=>String(x).padStart(2,'0')).join(':')
 export const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -37,7 +38,7 @@ function visitor(){
  window.addEventListener('progress-updated',stale)
  window.addEventListener('pageshow',e=>{if(e.persisted&&last!==localStorage.getItem(guest))stale()})
  return {data,save(raw,passive){
-  if(stopped)return
+  if(stopped||currentId()!==player)return
   // Keep camp edits from other tabs. Conflicting board or bond progress requires a reload.
   const value=localStorage.getItem(guest)
   const current=value&&value!==last?local(guest):null
@@ -71,7 +72,7 @@ export async function connect(){
    if(!link){
     link=document.createElement('a')
     link.id='syncAlert'
-    link.href='sync.html'
+    link.href=accountLink
     link.style.cssText='position:fixed;z-index:2000;top:max(5px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#192f4d;color:#fff09d;padding:9px 14px;border-radius:20px;font:bold 13px system-ui;white-space:nowrap'
     document.body.append(link)
    }
